@@ -17,6 +17,7 @@ use App\Services\Stats\LpHistory;
 use App\Services\Stats\PairStats;
 use App\Services\Stats\PerformanceStats;
 use App\Services\Stats\PerformanceTrend;
+use App\Services\Stats\PlayerCoach;
 use App\Services\Stats\PlayerQuips;
 use App\Services\Stats\RankGoal;
 use Carbon\CarbonInterface;
@@ -76,6 +77,8 @@ class PlayerController extends Controller
             'liveGame' => $player->liveGame()->current()->first(),
             // Jokes about the player (all modes).
             'quips' => app(PlayerQuips::class)->for($player),
+            // "Saran Pelatih" pop-up; follows the mode filter.
+            'coach' => app(PlayerCoach::class)->for($player, $queue),
             'challengeBadges' => app(WeeklyChallenges::class)->badges($player),
             'topChampions' => $stats->topChampions($player->id, $queue, self::TOP_CHAMPIONS),
             'roles' => $stats->roles($player->id, $queue),

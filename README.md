@@ -100,7 +100,8 @@ On wide screens the averages, performance trend, top champions, lanes and record
 - **LP over time** from stored rank snapshots (a line chart of the climb)
 - Averages: KDA, CS/min, damage/min, gold/min and vision/min
 - **Performance trend**: the last 10 games against the up to 40 games before them for KDA, CS/min, damage/min, vision/min and winrate, with the change in percent
-- **Header menu**: buttons for the season recap, champion mastery and achievements, each opening as a pop-up; top champions and lanes sit side by side
+- **Header menu**: buttons for the season recap, champion mastery, achievements and the coach; mastery, achievements and the coach open as pop-ups (`?panel=mastery`, `achievements` or `coach` opens one right away)
+- **Saran Pelatih** (coach pop-up): the last 20 games with a lane, each against the opponent in the same position. Up to three weaknesses (kill participation, deaths, vision, CS, damage; at least 10% behind) with a joke and things to practise, one thing that is already good, and tips for the main lane. Needs 10 games; ARAM and remakes do not count, supports are not judged on CS and damage, and it follows the game mode filter. Jokes and tips are in `config/coach.php`
 - **Lanes**: games, share, KDA and winrate per lane
 - **Rank goal**: the admin can set a Solo/Duo target (for example Gold I); the page shows the progress, the LP to go and an estimate of the days left from the pace of the last 14 days
 - **Achievements**: 13 badges computed from stored data (100 and 500 games, 10 wins in a row, a deathless win, 20 kills, 25 assists, 100 vision score, 50 games on one champion, 20 different champions, and reaching Gold, Platinum, Emerald and Diamond)

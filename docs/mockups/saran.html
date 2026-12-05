@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Saran pelatih</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#020617;color:#f1f5f9;font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .wrap{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+  .coach{border-radius:22px;border:1px solid #3730a3;background:linear-gradient(180deg,#1e1b4b99,#0b1224 45%);overflow:hidden}
+  .head{position:relative;display:flex;gap:14px;align-items:center;padding:18px 20px;overflow:hidden}
+  .head>img{position:absolute;right:0;top:0;height:100%;width:55%;object-fit:cover;object-position:center 22%;opacity:.45;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%)}
+  .whistle{position:relative;font-size:34px}
+  .head div{position:relative}h2{font-size:21px}.head p{font-size:13px;color:#cbd5e1}
+  .verdict{margin:0 20px 14px;border-left:4px solid #818cf8;background:#020617a6;border-radius:0 12px 12px 0;padding:10px 14px;font-style:italic}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 20px}
+  .tip{display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#0b1224),#0b1224 65%);padding:14px;transition:.2s}.tip:hover{transform:translateY(-4px);box-shadow:0 14px 30px -16px var(--c)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top b{font-size:15px}
+  .pri{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:2px 9px;background:var(--c);color:#020617;white-space:nowrap}
+  .num{display:flex;align-items:baseline;gap:8px;margin-top:8px}.num strong{font-size:28px;color:var(--c)}.num span{font-size:12px;color:#94a3b8}
+  .bar{position:relative;height:7px;border-radius:9px;background:#1e293b;margin-top:6px}.bar i{display:block;height:100%;border-radius:9px;background:var(--c)}.bar u{position:absolute;top:-3px;width:2px;height:13px;background:#fff}
+  .say{margin-top:12px;font-style:italic;color:#e2e8f0}
+  .todo{margin-top:auto;padding-top:12px}.todo small{display:block;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8;margin-bottom:4px}
+  .todo ul{margin-left:17px;font-size:13px;color:#cbd5e1}.todo li::marker{color:var(--c)}
+  .good{display:flex;gap:12px;align-items:center;margin:14px 20px 0;border:1px solid #047857;background:#022c2299;border-radius:14px;padding:12px 14px}.good span{font-size:24px}.good b{color:#6ee7b7}.good p{font-size:13px;color:#d1fae5cc}
+  .foot{padding:12px 20px 16px;font-size:11px;color:#64748b}
+  .role{margin:14px 20px 0;border:1px solid #0e7490;border-radius:16px;background:linear-gradient(135deg,#083344cc,#0b1224 60%);padding:14px 16px}
+  .rhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.rico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid #22d3ee;background:#020617;font-size:22px}
+  .rhead b{font-size:16px;color:#a5f3fc;display:block}.rhead small{color:#94a3b8;font-size:12px}.rsay{margin-top:10px;font-style:italic}
+  .rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.rt{border-radius:12px;background:#020617b3;border:1px solid #164e63;padding:10px 12px;transition:.2s}.rt:hover{transform:translateY(-3px);border-color:#22d3ee}
+  .rt b{display:block;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9;margin-bottom:4px}.rt p{font-size:13px;color:#cbd5e1}
+  @media(max-width:800px){.role{margin-left:14px;margin-right:14px}.rgrid{grid-template-columns:1fr}}
+  @media(max-width:800px){.grid{grid-template-columns:1fr;padding:0 14px}.head{padding:14px}.verdict,.good{margin-left:14px;margin-right:14px}.foot{padding:12px 14px}h2{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN, angka dan nama dummy</div>
+<div class="wrap" id="app"></div>
+<script>
+const art=c=>`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${c}_0.jpg`;
+const tip=([c,icon,title,pri,val,vs,w,mark,say,todo])=>`<article class="tip" style="--c:${c}"><div class="top"><b>${icon} ${title}</b><span class="pri">${pri}</span></div><div class="num"><strong>${val}</strong><span>${vs}</span></div><div class="bar"><i style="width:${w}%"></i><u style="left:${mark}%"></u></div><p class="say">💬 ${say}</p><div class="todo"><small>Coba ini</small><ul>${todo.map(t=>`<li>${t}</li>`).join('')}</ul></div></article>`;
+document.getElementById('app').innerHTML=`<section class="coach">
+<div class="head"><img src="${art('LeeSin')}" alt=""><span class="whistle">📣</span><div><h2>Kata Pelatih untuk Raka</h2><p>Dari 20 game terakhir, dibandingkan dengan lawan satu lane di game yang sama.</p></div></div>
+<p class="verdict">"Tanganmu jago, Rak. Matamu yang masih cuti."</p>
+<div class="grid">${[
+['#fb7185','👁️','Vision','Paling urgent','0,62','/menit · lawan 0,98',42,67,'Map-mu gelap banget, jungler lawan sampai merasa di rumah sendiri.',['Support dan jungler: tukar ke Oracle Lens untuk menyapu ward lawan.','Beli Control Ward tiap pulang kalau ada sisa 75 gold.','Pasang ward 1 menit sebelum dragon atau grub muncul.']],
+['#fbbf24','🤝','War bersama','Perlu diperbaiki','41%','ikut kill · lawan 56%',41,56,'Tim lagi perang, kamu lagi asyik bertani. Panennya bagus?',['Lihat minimap tiap kali last hit wave.','Dorong wave dulu, baru jalan bantu tim.','Datang ke objective 30 detik lebih awal.']],
+['#f97316','💀','Terlalu sering mati','Perlu diperbaiki','7,8','mati/game · lawan 5,6',78,56,'Layar abu-abu bukan mode hemat baterai.',['Kalau jungler lawan tidak kelihatan, anggap dia ada di dekatmu.','Jangan kejar musuh melewati sungai tanpa vision.','Pulang saat HP tipis, wave bisa menyusul.']],
+].map(tip).join('')}</div>
+<div class="good"><span>🌟</span><div><b>Yang sudah bagus: CS 7,1 per menit, di atas lawan lane (6,2)</b><p>Farming-mu rapi. Sekarang pakai item hasil panen itu buat bantu tim.</p></div></div>
+<div class="role"><div class="rhead"><span class="rico">🌿</span><div><b>Tips role utama: Jungle</b><small>12 dari 20 game terakhir · 58% menang · andalan Lee Sin, Vi</small></div></div>
+<p class="rsay">💬 "Hutan itu rumahmu, Rak. Sesekali tengok juga tetangga di lane."</p>
+<div class="rgrid">${[['Early game','Tentukan rute dari awal: lane mana yang paling gampang di-gank, lalu akhiri clear di dekat sana.'],['Gank','Gank saat wave dekat tower sendiri atau saat lawan sudah pakai Flash. Kalau tidak ada peluang, lanjut farm.'],['Objective','Lihat timer dragon dan grub. Ajak lane terdekat dorong wave dulu sebelum mulai.'],['Lacak lawan','Perhatikan di sisi mana jungler lawan muncul, lalu ambil kesempatan di sisi sebaliknya.']].map(([h,t])=>`<div class="rt"><b>${h}</b><p>${t}</p></div>`).join('')}</div></div>
+<p class="foot">Saran dihitung otomatis dari data match. "Map awareness" hanya bisa diperkirakan dari vision, ward, dan jumlah mati, karena posisi pemain tidak disimpan. Mengikuti filter mode di atas halaman.</p>
+</section>`;
+</script>
+</body>
+</html>
