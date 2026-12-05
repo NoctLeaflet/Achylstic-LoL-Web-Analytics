@@ -11,6 +11,8 @@
 |   verdict  celetukan utama kalau hal ini kelemahan terbesar
 |   jokes    celetukan di kartu kelemahan
 |   tips     saran perbaikan (3 yang tampil; tambahkan lagi biar bergantian)
+|   close    celetukan kartu "Bisa diasah": tertinggal tipis atau setara
+|   ahead    celetukan kartu "Bisa diasah": sudah unggul, tinggal dilebarkan
 |   praise   pujian kalau hal ini justru yang paling bagus
 */
 
@@ -34,6 +36,14 @@ return [
                 'Datang ke objective 30 detik lebih awal.',
                 'Simpan Teleport atau ultimate untuk war yang penting.',
             ],
+            'close' => [
+                'Dikit lagi, {name}. War berikutnya jangan datang pas sudah selesai.',
+                'War-mu nyaris setara. Datang lima detik lebih cepat, beres.',
+            ],
+            'ahead' => [
+                'Sudah rajin war, {name}. Sekarang pastikan hadirnya yang berdampak.',
+                'Kehadiran war aman. Berikutnya: jadi yang membuka jalan.',
+            ],
             'praise' => [
                 'Kamu rajin hadir pas war. Tim senang punya teman sepertimu.',
             ],
@@ -54,6 +64,14 @@ return [
                 'Jangan kejar musuh melewati sungai tanpa vision.',
                 'Pulang saat HP tipis, wave bisa menyusul.',
                 'Hitung spell penting lawan sebelum maju.',
+            ],
+            'close' => [
+                'Tinggal kurangi satu mati yang tidak perlu, {name}.',
+                'Nyawamu hampir sehemat lawan. Satu kali sabar lagi.',
+            ],
+            'ahead' => [
+                'Sudah susah dibunuh, {name}. Coba pertahankan sambil lebih berani bantu tim.',
+                'Jumlah matimu aman. Jangan lengah di menit akhir.',
             ],
             'praise' => [
                 'Kamu susah dibunuh. Lawan sampai capek mengincar.',
@@ -76,6 +94,14 @@ return [
                 'Pasang ward 1 menit sebelum dragon atau grub muncul.',
                 'Pakai trinket begitu cooldown selesai, jangan ditimbun.',
             ],
+            'close' => [
+                'Vision-mu nyaris setara, {name}. Satu ward lagi, lewat deh lawanmu.',
+                'Map-mu sudah remang-remang. Tinggal dinyalakan sedikit lagi.',
+            ],
+            'ahead' => [
+                'Vision sudah unggul, {name}. Sekarang sapu juga ward lawan.',
+                'Map-mu terang. Ajak tim memanfaatkannya buat objective.',
+            ],
             'praise' => [
                 'Map terang benderang. Jungler lawan susah cari celah.',
             ],
@@ -97,6 +123,14 @@ return [
                 'Habis gank atau war, cari wave atau camp terdekat sebelum pulang.',
                 'Pulang setelah mendorong wave, supaya minion tidak hangus.',
             ],
+            'close' => [
+                'CS tinggal selisih tipis, {name}. Beberapa minion lagi.',
+                'Farming hampir setara. Jangan biarkan wave samping mubazir.',
+            ],
+            'ahead' => [
+                'CS-mu sudah di depan, {name}. Coba lebarkan jaraknya.',
+                'Panen aman. Pastikan item hasilnya dibawa ke war.',
+            ],
             'praise' => [
                 'Farming-mu rapi. Sekarang pakai item hasil panen itu buat bantu tim.',
             ],
@@ -117,6 +151,14 @@ return [
                 'Serang target terdekat yang aman, tidak harus carry lawan.',
                 'Jangan simpan ultimate terlalu lama, pakai saat ada war.',
                 'Utamakan item damage inti sebelum item pelengkap.',
+            ],
+            'close' => [
+                'Damage-mu tinggal sedikit lagi menyalip, {name}.',
+                'Hampir setara damage-nya. Satu poke tambahan tiap war.',
+            ],
+            'ahead' => [
+                'Damage sudah unggul, {name}. Sekarang arahkan ke target yang tepat.',
+                'Pukulanmu terasa. Tantangan berikutnya: kena lebih sering, matinya tidak.',
             ],
             'praise' => [
                 'Damage-mu mantap. Lawan terasa kalau kamu ada.',

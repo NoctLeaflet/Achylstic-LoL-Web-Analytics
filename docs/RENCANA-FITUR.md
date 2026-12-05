@@ -34,7 +34,7 @@ Disusun 5 Desember 2026. Upload ke hosting dilakukan sekali di akhir, setelah se
 | 7j | Revisi: halaman Pemain dan animasi (pindah halaman, hover) | Sedang | Diterapkan, commit beef827 |
 | 7k | Revisi: tampilan baru Admin dan Login | Sedang | Diterapkan dan di-commit |
 | 8 | Upload ke achylstic.online dan cek akhir | Ringan | Diunggah 2026-12-05, halaman publik sudah dicek |
-| 9 | Kata Pelatih: saran dan celetukan di halaman Pemain | Sedang | Diterapkan dan di-commit |
+| 9 | Kata Pelatih: saran dan celetukan di halaman Pemain | Sedang | Diunggah 2026-12-05, halaman pemain sudah dicek |
 
 Urutannya dari yang ringan dan cepat terasa. Tahap boleh dilewati atau ditukar.
 
@@ -103,3 +103,4 @@ Contoh tampilan: [admin.html](mockups/admin.html) (tambahkan `?login` untuk hala
 
 ### 9. Kata Pelatih
 Contoh tampilan: [saran.html](mockups/saran.html). Usulan: 20 game terakhir dibandingkan dengan lawan satu lane; paling banyak tiga kelemahan (war bersama, CS, jumlah mati, vision, damage) dengan celetukan dan langkah latihan, plus satu pujian; minimal 10 game; ARAM dan remake tidak dihitung; support tidak dinilai CS dan damage. Ditambah kartu tips untuk role utama (role terbanyak di 20 game itu), empat tips per role. Letak: tombol "Saran Pelatih" di halaman Pemain yang membuka pop-up seperti Mastery dan Achievement. Disetujui dan diterapkan (`PlayerCoach`, `config/coach.php`, `partials/coach.blade.php`). Sebuah angka disebut kelemahan kalau tertinggal minimal 10% dari lawan lane. Tanpa migrasi.
+Revisi: kalau tidak ada kelemahan, tampil satu kartu "Bisa diasah" (angka yang paling tipis keunggulannya atau tertinggal sedikit) dengan celetukan halus dan saran.

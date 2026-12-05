@@ -81,6 +81,7 @@ class PlayerCoachTest extends TestCase
 
         $this->assertTrue($coach['enough']);
         $this->assertSame(['deaths', 'vision'], array_column($coach['weaknesses'], 'key'));
+        $this->assertNull($coach['sharpen']);
         $this->assertSame('Paling urgent', $coach['weaknesses'][0]['priority']);
         $this->assertSame('8.0', $coach['weaknesses'][0]['value']);
         $this->assertSame('0.50', $coach['weaknesses'][1]['value']);
@@ -106,6 +107,50 @@ class PlayerCoachTest extends TestCase
         $this->assertCount(PlayerCoach::MAX_WEAKNESSES, $first['weaknesses']);
         $this->assertNull($first['praise']);
         $this->assertSame($first, $this->coach($player));
+    }
+
+    public function test_without_a_weakness_the_closest_number_is_offered_to_sharpen(): void
+    {
+        $player = $this->makePlayer();
+
+        for ($i = 0; $i < 10; $i++) {
+            // Level or ahead everywhere, except vision which is a little behind.
+            $this->duelGame($player, ['deaths' => 3, 'vision_score' => 28, 'total_minions_killed' => 260]);
+        }
+
+        $coach = $this->coach($player);
+
+        $this->assertSame([], $coach['weaknesses']);
+        $this->assertSame('vision', $coach['sharpen']['key']);
+        $this->assertSame('Bisa diasah', $coach['sharpen']['priority']);
+        $this->assertCount(3, $coach['sharpen']['tips']);
+        $this->assertContains($coach['sharpen']['joke'], array_map(
+            fn (string $line) => str_replace('{name}', $player->name, $line),
+            config('coach.metrics.vision.close'),
+        ));
+
+        $this->get(route('players.show', $player))->assertOk()->assertSee('Bisa diasah')->assertSee('Coba ini');
+    }
+
+    public function test_a_player_ahead_everywhere_gets_the_smallest_lead_as_next_challenge(): void
+    {
+        $player = $this->makePlayer();
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->duelGame($player, [
+                'kills' => 10, 'assists' => 10, 'deaths' => 2, 'vision_score' => 60,
+                'total_minions_killed' => 300, 'total_damage_dealt_to_champions' => 22000,
+            ]);
+        }
+
+        $coach = $this->coach($player);
+
+        $this->assertSame('damage', $coach['sharpen']['key']);
+        $this->assertContains($coach['sharpen']['joke'], array_map(
+            fn (string $line) => str_replace('{name}', $player->name, $line),
+            config('coach.metrics.damage.ahead'),
+        ));
+        $this->assertStringNotContainsString('Damage', $coach['praise']['title']);
     }
 
     public function test_nothing_is_judged_with_too_few_games_but_the_role_is_known(): void

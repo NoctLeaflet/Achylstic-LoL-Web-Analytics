@@ -18,8 +18,9 @@ use Throwable;
  * remakes do not count. Jokes and tips live in config/coach.php.
  *
  * A number is a weakness when it is at least GAP worse than the opponents'.
- * Supports are not judged on CS and damage. Like PerformanceStats, rates are
- * ratios of totals.
+ * Without a weakness, the number with the least to spare is offered as something
+ * to sharpen, so there is always advice. Supports are not judged on CS and
+ * damage. Like PerformanceStats, rates are ratios of totals.
  */
 final class PlayerCoach
 {
@@ -43,6 +44,8 @@ final class PlayerCoach
     /** Colors of the weakness cards, most urgent first. */
     private const COLORS = ['#fb7185', '#fbbf24', '#f97316'];
 
+    private const SHARPEN_COLOR = '#38bdf8';
+
     /** Metric key => how it is shown. {value} and {foe} are filled in. */
     private const METRICS = [
         'kill_participation' => [
@@ -51,7 +54,8 @@ final class PlayerCoach
             'praise' => 'Ikut {value} kill tim, di atas lawan lane ({foe})',
         ],
         'deaths' => [
-            'icon' => '💀', 'title' => 'Terlalu sering mati', 'decimals' => 1, 'unit' => '', 'lower' => true,
+            // "calm" names the card when it is not a weakness.
+            'icon' => '💀', 'title' => 'Terlalu sering mati', 'calm' => 'Jumlah mati', 'decimals' => 1, 'unit' => '', 'lower' => true,
             'caption' => 'mati/game · lawan {foe}',
             'praise' => 'Mati {value} kali per game, lebih jarang dari lawan lane ({foe})',
         ],
@@ -80,6 +84,7 @@ final class PlayerCoach
      *     enough: bool,
      *     verdict: string|null,
      *     weaknesses: list<array{key: string, icon: string, title: string, priority: string, color: string, value: string, caption: string, bar: float, marker: float, joke: string, tips: list<string>}>,
+     *     sharpen: array<string, mixed>|null,
      *     praise: array{title: string, text: string}|null,
      *     role: array{label: string, icon: string, games: int, winrate: int, champions: list<string>, joke: string, tips: array<string, string>}|null
      * }
@@ -101,6 +106,11 @@ final class PlayerCoach
 
         $best = $judged->filter(fn (array $m) => $m['gap'] <= -self::PRAISE_GAP)->sortBy('gap')->first();
 
+        // Only when nothing is weak: the number closest to the opponents', never the praised one.
+        $closest = $weaknesses->isEmpty()
+            ? $judged->reject(fn (array $m) => $m['key'] === ($best['key'] ?? null))->sortByDesc('gap')->first()
+            : null;
+
         $verdict = null;
 
         if ($enough) {
@@ -117,6 +127,7 @@ final class PlayerCoach
             'weaknesses' => $weaknesses
                 ->map(fn (array $m, int $index) => $this->card($m, $index, $seed, $player))
                 ->all(),
+            'sharpen' => $closest === null ? null : $this->sharpenCard($closest, $seed, $player),
             'praise' => $best === null ? null : [
                 'title' => $this->fill(self::METRICS[$best['key']]['praise'], $best),
                 'text' => $this->line((array) config("coach.metrics.{$best['key']}.praise"), $seed.':praise', $player),
@@ -255,6 +266,25 @@ final class PlayerCoach
             'joke' => $this->line((array) config("coach.metrics.{$key}.jokes"), $seed.':'.$key, $player),
             'tips' => $this->rotate((array) config("coach.metrics.{$key}.tips"), $seed.':'.$key.':tips', self::SHOWN_TIPS),
         ];
+    }
+
+    /**
+     * A gentle card for a number that is not weak: slightly behind (or level), or ahead.
+     *
+     * @param  array{key: string, value: float, foe: float, gap: float}  $metric
+     * @return array<string, mixed>
+     */
+    private function sharpenCard(array $metric, string $seed, Player $player): array
+    {
+        $key = $metric['key'];
+        $tone = $metric['gap'] >= 0 ? 'close' : 'ahead';
+
+        return [
+            'title' => self::METRICS[$key]['calm'] ?? self::METRICS[$key]['title'],
+            'priority' => 'Bisa diasah',
+            'color' => self::SHARPEN_COLOR,
+            'joke' => $this->line((array) config("coach.metrics.{$key}.{$tone}"), $seed.':'.$key.':'.$tone, $player),
+        ] + $this->card($metric, 0, $seed, $player);
     }
 
     /**

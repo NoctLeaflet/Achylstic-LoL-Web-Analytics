@@ -12,13 +12,17 @@
 @else
     <p class="rounded-r-xl border-l-4 border-indigo-400 bg-slate-950/60 px-3.5 py-2.5 italic text-slate-100">"{{ $coach['verdict'] }}"</p>
 
+    @php $cards = $coach['weaknesses'] ?: array_filter([$coach['sharpen']]); @endphp
+
     @if ($coach['weaknesses'] === [])
         <p class="mt-3 rounded-xl border border-emerald-700 bg-emerald-950/60 p-4 text-sm text-emerald-100">
             Tidak ada kelemahan yang mencolok: tidak ada angka yang tertinggal {{ (int) round(\App\Services\Stats\PlayerCoach::GAP * 100) }}% atau lebih dari lawan lane.
         </p>
-    @else
-        <ul @class(['mt-3 grid gap-3', 'md:grid-cols-2' => count($coach['weaknesses']) === 2, 'md:grid-cols-3' => count($coach['weaknesses']) === 3])>
-            @foreach ($coach['weaknesses'] as $weak)
+    @endif
+
+    @if ($cards !== [])
+        <ul @class(['mt-3 grid gap-3', 'md:grid-cols-2' => count($cards) === 2, 'md:grid-cols-3' => count($cards) === 3])>
+            @foreach ($cards as $weak)
                 <li class="fx-lift flex flex-col rounded-2xl border p-3.5" style="--fx:{{ $weak['color'] }};border-color:{{ $weak['color'] }};background:linear-gradient(180deg,color-mix(in srgb,{{ $weak['color'] }} 16%,#0b1224),#0b1224 65%)">
                     <div class="flex items-start justify-between gap-2">
                         <h3 class="font-bold text-white"><span aria-hidden="true">{{ $weak['icon'] }}</span> {{ $weak['title'] }}</h3>
