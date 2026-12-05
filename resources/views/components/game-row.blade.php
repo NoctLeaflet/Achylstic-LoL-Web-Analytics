@@ -1,26 +1,37 @@
 {{-- One game of a tracked player; $game comes from App\Services\Stats\GameRows. Links to the match page.
      With GameRows::build(..., detailed: true) it also shows items, spells, runes and both line-ups. --}}
-@props(['game', 'box' => 'border-slate-800 bg-slate-900/50'])
+@props(['game', 'box' => 'border-slate-800 bg-slate-900/50', 'avatar' => true])
 
 @php
     $g = $game;
     $detailed = isset($g['items']);
+    // A remake has no result, score or badge.
+    $remake = $g['is_remake'] ?? false;
+    $badge = $remake ? null : $g['badge'];
+    $box = $remake ? 'border-slate-700 bg-slate-900/50' : $box;
 @endphp
 
 <a href="{{ route('matches.show', $g['match_id']) }}"
    @class([
        'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border p-3 transition hover:brightness-125 sm:flex-nowrap',
        $box,
-       'glow-mvp' => $g['badge'] === 'MVP',
-       'glow-ace' => $g['badge'] === 'ACE',
+       'glow-mvp' => $badge === 'MVP',
+       'glow-ace' => $badge === 'ACE',
    ])>
     <div class="flex shrink-0 items-center gap-3">
         {{-- Summoner (profile) icon of the player's account --}}
-        <x-profile-icon :player="$g['player']" size="size-12" />
+        @if ($avatar)
+            <x-profile-icon :player="$g['player']" size="size-12" />
+        @endif
         <div class="w-28 text-xs text-slate-400">
-            <p class="truncate text-sm font-semibold text-sky-300">{{ $g['player']->name }}</p>
+            @if ($avatar)
+                <p class="truncate text-sm font-semibold text-sky-300">{{ $g['player']->name }}</p>
+            @elseif (! empty($g['role']))
+                {{-- On the player's own page the lane says more than their name again. --}}
+                <p class="truncate text-sm font-semibold text-sky-300" data-role>{{ $g['role'] === 'Bot' ? 'ADC' : $g['role'] }}</p>
+            @endif
             <p class="mt-0.5"><span class="font-semibold text-slate-200">{{ \App\Support\Format::duration($g['duration']) }}</span> · {{ $g['started_at']->diffForHumans(short: true) }}</p>
-            <p class="truncate">{{ $g['queue'] }}{{ ! empty($g['role']) ? ' · '.$g['role'] : '' }}</p>
+            <p class="truncate">{{ $g['queue'] }}{{ $avatar && ! empty($g['role']) ? ' · '.$g['role'] : '' }}</p>
         </div>
     </div>
 
@@ -85,18 +96,22 @@
     @endif
 
     <div class="ml-auto w-14 shrink-0 text-right">
-        <p @class([
-            'text-3xl font-extrabold tabular-nums',
-            'text-violet-300' => $g['score'] >= 70,
-            'text-slate-300' => $g['score'] < 70,
-        ])>{{ $g['score'] }}</p>
-        @if ($g['badge'])
-            <p class="text-xs font-bold tracking-wide text-amber-300">{{ $g['badge'] }}</p>
+        @if ($remake)
+            <p class="text-sm font-semibold text-slate-400">Remake</p>
         @else
-            <p @class(['text-xs', 'text-emerald-400' => $g['win'], 'text-rose-400' => ! $g['win']])>{{ $g['win'] ? 'Win' : 'Lose' }}</p>
-        @endif
-        @if ($g['rank'] && ! $g['badge'])
-            <p class="text-xs font-semibold tabular-nums text-slate-400" title="Urutan skor di match ini">#{{ $g['rank'] }}</p>
+            <p data-score @class([
+                'text-3xl font-extrabold tabular-nums',
+                'text-violet-300' => $g['score'] >= 70,
+                'text-slate-300' => $g['score'] < 70,
+            ])>{{ $g['score'] }}</p>
+            @if ($badge)
+                <p class="text-xs font-bold tracking-wide text-amber-300">{{ $badge }}</p>
+            @else
+                <p @class(['text-xs', 'text-emerald-400' => $g['win'], 'text-rose-400' => ! $g['win']])>{{ $g['win'] ? 'Win' : 'Lose' }}</p>
+            @endif
+            @if ($g['rank'] && ! $badge)
+                <p class="text-xs font-semibold tabular-nums text-slate-400" title="Urutan skor di match ini">#{{ $g['rank'] }}</p>
+            @endif
         @endif
     </div>
 </a>

@@ -69,6 +69,10 @@ ada perubahan database.
 
 Buka web dengan **Ctrl+F5**, lalu login admin. Cron utama tidak perlu diubah.
 
+Pasang di HP: buka `https://achylstic.online` di HP, menu **Lainnya** → **📲 Pasang di HP**. Pastikan
+`manifest.json`, `sw.js`, dan `offline.html` ada di `public_html`. Setelah terpasang, coba mode pesawat:
+harus muncul halaman "Tidak ada koneksi".
+
 ## Menjalankan perintah sekali
 
 Tambahkan cron **baru** dengan jadwal **Once Per Minute**, tunggu 1 sampai 2 menit, lalu hapus. Jangan lupa
@@ -83,6 +87,7 @@ cd /home/achylstia8p4/achylstic && /opt/cpanel/ea-php83/root/usr/bin/php artisan
 | `db:backup` | Backup database sekarang |
 | `discord:test` | Kirim pesan tes ke Discord |
 | `players:relink` | Perbaiki pemain setelah ganti API key dari aplikasi lain |
+| `challenges:close` | Hitung pemenang tantangan 4 minggu ke belakang (sekali setelah fitur tantangan pertama kali diupload; selanjutnya otomatis tiap pagi) |
 | `migrate --force` | Terapkan perubahan database |
 
 Password admin diganti dengan `admin:set-password`, tetapi perintahnya meminta input. Tanpa Terminal, ganti

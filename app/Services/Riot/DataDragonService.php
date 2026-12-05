@@ -13,6 +13,9 @@ use Throwable;
  * a public CDN, so it does not use RiotClient, the API key or its rate limits.
  * When the version cannot be determined the URL helpers return null and the
  * views fall back to a placeholder.
+ *
+ * Pages ask for many icons, so cache reads are memoised for the request or job:
+ * with the database cache store every read would otherwise be a query.
  */
 class DataDragonService
 {
@@ -22,7 +25,7 @@ class DataDragonService
 
     public function version(): ?string
     {
-        $cached = Cache::get(self::VERSION_KEY);
+        $cached = Cache::memo()->get(self::VERSION_KEY);
 
         if (is_string($cached)) {
             return $cached;
@@ -31,17 +34,17 @@ class DataDragonService
         $latest = $this->fetchLatestVersion();
 
         if ($latest !== null) {
-            Cache::put(self::VERSION_KEY, $latest, now()->addHours(6));
-            Cache::forever(self::LAST_KNOWN_KEY, $latest);
+            Cache::memo()->put(self::VERSION_KEY, $latest, now()->addHours(6));
+            Cache::memo()->forever(self::LAST_KNOWN_KEY, $latest);
 
             return $latest;
         }
 
         // Data Dragon is unreachable: reuse the last known version and retry soon.
-        $lastKnown = Cache::get(self::LAST_KNOWN_KEY);
+        $lastKnown = Cache::memo()->get(self::LAST_KNOWN_KEY);
 
         if (is_string($lastKnown)) {
-            Cache::put(self::VERSION_KEY, $lastKnown, now()->addMinutes(5));
+            Cache::memo()->put(self::VERSION_KEY, $lastKnown, now()->addMinutes(5));
 
             return $lastKnown;
         }
@@ -60,6 +63,24 @@ class DataDragonService
         $file ??= $championName;
 
         return $file ? $this->asset('champion', "{$file}.png") : null;
+    }
+
+    /** The wide splash art of a champion's base skin. These are not versioned. */
+    public function championSplash(?string $championName, ?int $championId = null): ?string
+    {
+        $file = $championId ? ($this->championFiles()[$championId] ?? null) : null;
+        $file ??= $championName;
+
+        return $file ? $this->baseUrl().'/cdn/img/champion/splash/'.rawurlencode($file).'_0.jpg' : null;
+    }
+
+    /** The tall loading-screen art of a champion's base skin. Not versioned either. */
+    public function championLoading(?string $championName, ?int $championId = null): ?string
+    {
+        $file = $championId ? ($this->championFiles()[$championId] ?? null) : null;
+        $file ??= $championName;
+
+        return $file ? $this->baseUrl().'/cdn/img/champion/loading/'.rawurlencode($file).'_0.jpg' : null;
     }
 
     /**
@@ -99,6 +120,33 @@ class DataDragonService
             }
 
             return $names;
+        });
+    }
+
+    /**
+     * What Data Dragon says about each champion, by numeric id. "attack" and
+     * "magic" are its 0-10 ratings. Empty when Data Dragon cannot be reached.
+     *
+     * @return array<int, array{file: string, name: string, tags: list<string>, attack: int, magic: int, range: int}>
+     */
+    public function championTraits(): array
+    {
+        return $this->staticData('champion-traits', function (string $version) {
+            $champions = Http::timeout(10)->get($this->baseUrl()."/cdn/{$version}/data/en_US/champion.json")->json('data') ?? [];
+            $traits = [];
+
+            foreach ($champions as $champion) {
+                $traits[(int) $champion['key']] = [
+                    'file' => (string) $champion['id'],
+                    'name' => (string) ($champion['name'] ?? $champion['id']),
+                    'tags' => array_values($champion['tags'] ?? []),
+                    'attack' => (int) ($champion['info']['attack'] ?? 0),
+                    'magic' => (int) ($champion['info']['magic'] ?? 0),
+                    'range' => (int) ($champion['stats']['attackrange'] ?? 0),
+                ];
+            }
+
+            return $traits;
         });
     }
 
@@ -189,6 +237,36 @@ class DataDragonService
     }
 
     /**
+     * Where an item stands in a build, by item id: its price, whether it is a
+     * finished pair of boots, and whether it is a finished big item (nothing left
+     * to buy from it), as opposed to a component. Empty when Data Dragon cannot be reached.
+     *
+     * @return array<int, array{gold: int, boots: bool, finished: bool}>
+     */
+    public function itemTiers(): array
+    {
+        return $this->staticData('item-tiers', function (string $version) {
+            $items = Http::timeout(10)->get($this->baseUrl()."/cdn/{$version}/data/en_US/item.json")->json('data') ?? [];
+            $result = [];
+
+            foreach ($items as $id => $item) {
+                $gold = (int) ($item['gold']['total'] ?? 0);
+                $upgraded = (int) ($item['depth'] ?? 1) >= 2;
+                $boots = in_array('Boots', $item['tags'] ?? [], true);
+                $buyable = array_filter($item['into'] ?? [], fn ($next) => $items[$next]['gold']['purchasable'] ?? false);
+
+                $result[(int) $id] = [
+                    'gold' => $gold,
+                    'boots' => $boots && $upgraded,
+                    'finished' => ! $boots && $upgraded && $gold >= 2000 && $buyable === [],
+                ];
+            }
+
+            return $result;
+        });
+    }
+
+    /**
      * The rune trees (Precision, Domination, ...) with their rows of runes,
      * by tree id. Icons are paths for perkImage(). Empty when Data Dragon cannot be reached.
      *
@@ -241,7 +319,7 @@ class DataDragonService
         }
 
         $key = "ddragon.{$name}.{$version}";
-        $cached = Cache::get($key);
+        $cached = Cache::memo()->get($key);
 
         if (is_array($cached)) {
             return $cached;
@@ -253,7 +331,7 @@ class DataDragonService
             $data = [];
         }
 
-        Cache::put($key, $data, $data === [] ? now()->addMinutes(5) : now()->addDay());
+        Cache::memo()->put($key, $data, $data === [] ? now()->addMinutes(5) : now()->addDay());
 
         return $data;
     }

@@ -95,7 +95,8 @@ class LivePageTest extends TestCase
         $this->assertArrayNotHasKey('Ghost', $rows->all());
         // In game first, then just played, then the rest.
         $this->assertSame(['Playing', 'Recent', 'Idle'], array_map(fn ($r) => $r['player']->name, $response->viewData('rows')));
-        $response->assertSee('Baru selesai main')->assertSee('Tidak sedang main')->assertSee('Terakhir: Ahri · Win');
+        $response->assertSeeInOrder(['Baru selesai main', 'Recent', 'Main hari ini', 'Idle']);
+        $this->assertSame(['in_game' => 1, 'recent' => 1, 'idle' => 1], $response->viewData('counts'));
     }
 
     public function test_it_says_so_when_nobody_plays_and_explains_that_riot_has_no_online_status(): void
@@ -108,6 +109,45 @@ class LivePageTest extends TestCase
             ->assertSee('Tidak ada yang sedang bermain')
             ->assertSee('Riot tidak menyediakan status online')
             ->assertSee('href="'.route('live').'"', false);
+    }
+
+    public function test_players_are_grouped_by_how_long_ago_they_played(): void
+    {
+        Http::fake();
+        $this->makePlayer('Never');
+        $old = $this->makePlayer('Old');
+        $earlier = $this->makePlayer('Earlier');
+        $today = $this->makePlayer('Today');
+        $this->addGame($old, startedAt: now()->subDays(3));
+        $this->addGame($earlier, startedAt: now()->subHours(9));
+        $this->addGame($today, startedAt: now()->subHours(2));
+
+        $response = $this->get('/live')->assertOk();
+        $names = fn (string $group) => array_map(fn (array $row) => $row['player']->name, $response->viewData('groups')[$group]);
+
+        // Newest first inside a group; a player without any game sits at the very end.
+        $this->assertSame([], $names('recent'));
+        $this->assertSame(['Today', 'Earlier'], $names('today'));
+        $this->assertSame(['Old', 'Never'], $names('away'));
+        $response->assertDontSee('Baru selesai main')->assertSee('Sudah lama tidak kelihatan')->assertSee('Belum ada game tersimpan');
+    }
+
+    public function test_the_banner_names_who_is_playing_and_keeps_its_joke(): void
+    {
+        Http::fake();
+        $alpha = $this->makePlayer('Alpha');
+
+        $this->get('/live')->assertSee('Rift lagi sepi');
+
+        $this->liveGame($alpha);
+        $first = $this->get('/live')->assertSee('Alpha sedang di Rift')->assertSee('img/champion/loading/', false);
+
+        $this->assertNotNull($first->viewData('joke'));
+        $this->assertSame($first->viewData('joke'), $this->get('/live')->viewData('joke'));
+
+        $this->liveGame($this->makePlayer('Beta'));
+
+        $this->get('/live')->assertSee('2 teman sedang di Rift');
     }
 
     public function test_a_game_without_the_player_list_says_it_is_coming(): void

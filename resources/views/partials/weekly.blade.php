@@ -1,60 +1,4 @@
-{{-- "Best this week", "This week" and "Role coverage" sections of the leaderboard page. --}}
-@php
-    $tints = [
-        'carry' => ['border-amber-500/30 bg-amber-500/5', 'bg-amber-500/15 text-amber-300'],
-        'comeback' => ['border-sky-500/30 bg-sky-500/5', 'bg-sky-500/15 text-sky-300'],
-        'chaos' => ['border-rose-500/30 bg-rose-500/5', 'bg-rose-500/15 text-rose-300'],
-        'tilt' => ['border-slate-600/50 bg-slate-800/40', 'bg-slate-700 text-slate-300'],
-    ];
-@endphp
-
-@if (count($weekly['best']) > 0 || $bestMode !== null || $weekly['games'] > 0)
-    <section class="mt-10" aria-labelledby="best-week" id="best">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <h2 id="best-week" class="text-xl font-semibold tracking-tight text-white">Best this week</h2>
-                <p class="mt-1 text-sm text-slate-400">Game paling menonjol dari semua pemain dalam {{ \App\Services\Stats\WeeklyHighlights::DAYS }} hari terakhir.</p>
-            </div>
-
-            <form method="GET" action="{{ route('leaderboard') }}#best">
-                <input type="hidden" name="queue" value="{{ $queue->slug() }}">
-                <input type="hidden" name="period" value="{{ $period->value }}">
-                <label for="best-mode" class="sr-only">Mode game</label>
-                <select id="best-mode" name="best" onchange="this.form.submit()"
-                        class="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500">
-                    <option value="">Semua mode</option>
-                    @foreach ($trackedModes as $mode)
-                        <option value="{{ $mode->slug() }}" @selected($bestMode === $mode)>{{ $mode->label() }}</option>
-                    @endforeach
-                </select>
-                <noscript><button type="submit" class="ml-2 rounded-md border border-slate-700 px-3 py-1.5 text-sm text-slate-200">Terapkan</button></noscript>
-            </form>
-        </div>
-
-        @if (count($weekly['best']) === 0)
-            <p class="mt-4 rounded-xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
-                Belum ada game {{ $bestMode?->label() }} minggu ini.
-            </p>
-        @endif
-
-        <div class="mt-4 space-y-3">
-            @foreach ($weekly['best'] as $item)
-                @php
-                    $g = $item['game'];
-                    [$box, $chip] = $tints[$item['key']];
-                @endphp
-                <div>
-                    <p class="mb-1.5 flex items-center gap-2 text-sm text-slate-400">
-                        <span class="rounded px-2 py-0.5 text-xs font-bold tracking-wide {{ $chip }}">{{ $item['label'] }}</span>
-                        {{ $item['blurb'] }}
-                    </p>
-                    <x-game-row :game="$g" :box="$box" />
-                </div>
-            @endforeach
-        </div>
-    </section>
-@endif
-
+{{-- "This week" awards and "Role coverage". --}}
 <div class="mt-10 grid gap-8 lg:grid-cols-2">
     <section aria-labelledby="this-week">
         <h2 id="this-week" class="text-xl font-semibold tracking-tight text-white">This week</h2>
@@ -94,7 +38,10 @@
         <div class="mt-4 divide-y divide-slate-800/70 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/50">
             @foreach ($roles as $role)
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2 p-3">
-                    <p class="w-20 shrink-0 font-semibold text-white">{{ $role['label'] }}</p>
+                    <p class="flex w-8 shrink-0 justify-center">
+                        <x-role-icon :role="$role['position']" class="size-5" />
+                        <span class="sr-only">{{ $role['label'] }}</span>
+                    </p>
                     <p class="w-24 shrink-0 text-xs text-slate-400">
                         <span class="font-semibold text-slate-200">{{ count($role['mains']) }}</span> main · {{ count($role['fills']) }} fill
                     </p>

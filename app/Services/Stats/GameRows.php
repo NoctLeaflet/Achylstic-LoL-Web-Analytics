@@ -63,6 +63,8 @@ final class GameRows
                 'champion_id' => $p->champion_id,
                 'champion_name' => $p->champion_name,
                 'role' => RoleCoverage::ROLES[$p->team_position] ?? null,
+                'position' => $p->team_position,
+                'is_remake' => $match->isRemake(),
                 'win' => $p->win,
                 'kills' => $p->kills,
                 'deaths' => $p->deaths,

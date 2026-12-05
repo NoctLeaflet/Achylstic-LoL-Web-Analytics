@@ -13,7 +13,7 @@ Leaderboard, weekly highlights, LP history, head-to-head records and match break
 ![Alpine.js](https://img.shields.io/badge/Alpine.js-3-8BC0D0?logo=alpinedotjs&logoColor=white)
 ![Chart.js](https://img.shields.io/badge/Chart.js-4-FF6384?logo=chartdotjs&logoColor=white)
 
-<img src="docs/screenshots/home.png" alt="Landing page that introduces the app" width="860">
+<img src="docs/screenshots/home.png" alt="Home page with headline numbers and the highlights of the week" width="860">
 
 <sub>Screenshots use made-up demo players, not real accounts.</sub>
 
@@ -33,7 +33,7 @@ Inspired by the guild pages of [dorans.bot](https://dorans.bot) and the match pa
 
 ### Landing page
 
-The home page introduces the app with its logo, the number of tracked players and matches, what you can see here and how it works, and leads to the leaderboard.
+The home page opens with the logo over champion splash art and four headline numbers (tracked players, stored matches, hours played, total kills). Below it: a strip naming the friends who are in a game right now, three highlights of the week (climber, best single game, best pair), the top three of the leaderboard, picture tiles to every page and the latest matches.
 
 ### Leaderboard
 
@@ -47,6 +47,38 @@ Everyone in the group ranked by tier, division and LP. Switch between Solo/Duo a
 - **Top champion grup**, **Duo terbaik** (best winrate together, at least 3 games) and **Winrate per role**.
 - **When the Server Plays**: a weekday-by-hour heatmap (Indonesian time, WIB) coloured from bad days (red) to good days (green), and a per-hour bar chart of wins and losses.
 
+The layout puts **Best this week** and **When the Server Plays** beside the table on wide screens, shows lane icons, adds **Rekor grup** (most kills, assists, damage, deaths, best score and longest win streak ever) and, under every player, a **joke** about their recent form in red, green or grey. A player's joke stays the same until they have a new match or rank change. On a phone every player becomes a card and the menu moves to the bottom.
+
+### Weekly summary card
+
+`/rangkuman` is a card of the last 7 days made to be screenshotted and shared: climber, best game, most LP lost, most deaths in a game and best duo, each with a joke.
+
+### Duel
+
+`/duel` puts two friends against each other, round by round: average score, KDA, damage per minute, CS per minute, vision per minute, winrate and, when they have met on opposite teams, their record against each other. The page ends with the points, a verdict (landslide, narrow or draw) and a joke. It counts the last 30 days or all time, can be limited to Solo/Duo, Flex or Normal Draft, needs at least 5 games per player and leaves ARAM and remakes out. The address keeps the choice, so a duel can be shared as a link. Reach it from Compare, the **Tantang** button on a player page or the phone menu.
+
+### Tim Building
+
+`/tim-building` helps three to five friends who are about to play. It deals a lane to each from their history (how often they play it, then how well), and shows the champions they use there with games and winrate. A click on a name moves or swaps the role; lanes set by hand stay in the shared link until **Reset role**. Pick champions (or any other one from the search) for the friends and optionally for players outside the group, and the page shows:
+
+- **what the team lacks**: physical or magic damage, tank, engage, ranged damage and a protector for a marksman, with champions that would fill the gap
+- **suggested bans**, only from the stored games: champions that beat the picks or beat these friends often (marked when they rest on few games)
+- **proven combos**: picked champions that won more than they lost together (at least 2 games)
+
+**Salin draft untuk Discord** copies the draft as text and **Salin link** keeps it in the address. ARAM and remakes do not count. Damage types and tags come from Data Dragon; the engage and protector champions are a hand-kept list in [config/draft.php](config/draft.php). The suggestions are estimates, not a promise of a win.
+
+### Best five
+
+`/formasi` shows groups of five friends who really played on one team at least 5 times, over all stored games without ARAM and remakes. The group with the best record is shown in full: one lane each (following what they played most together), average score, KDA and champions in those games. The next four groups are listed with their record. Winrates from few games are pulled towards 50% before ranking. Reach it from the Synergy page or the phone menu.
+
+### Weekly challenges
+
+`/tantangan` sets three missions every Monday (Indonesian time), taken in turn from a pool of eight, for example the highest vision score in one game or the longest win streak of the week. ARAM and remakes do not count; a player needs 3 games, or 5 for the missions based on averages, and on equal values whoever got there first is ahead. The page shows the top 3 of each mission, last week's winners with a joke and a badge board; a player page shows that player's badges. Winners are stored, so badges stay even if the rules change; the first run also fills in the last 4 weeks.
+
+### Monthly recap
+
+`/bulanan` tells one month of the group (Indonesian time) as cards made for screenshots, swiped on a phone: totals, MVP, biggest LP climber, champions, best duo, the wildest game, unlucky moments, the busiest and the latest-night player and the badge collector. The last finished month opens by default; any month with games can be picked. Games and hours count every mode, judging leaves ARAM out, and a card without enough data is left out. On the 1st of the month Discord gets a short note with the link.
+
 ### Matches
 
 <img src="docs/screenshots/matches.png" alt="Match list with most played champions and roles" width="860">
@@ -55,9 +87,13 @@ Every stored game of the group, newest first and grouped by day, with each playe
 
 ### Live
 
-`/live` shows who of the group is in a game right now (queue, running timer, both teams with the friends highlighted, and bans), plus a status for every player: in a game, just finished, or not playing. Riot has no "online" status, so that is all that can be known. The page refreshes itself every 30 seconds.
+`/live` opens with a status banner (how many friends are playing, just finished or resting). A running game shows its queue, a running timer, both teams as champion loading-screen cards with the friends framed in gold, and the bans. Everybody else is grouped into just finished (30 minutes), played today (24 hours) and not seen for a while, newest first, each card with the last champion, result and mode. Riot has no "online" status, so that is all that can be known. The page refreshes itself every 30 seconds.
 
 ### Player page
+
+The page opens with a hero: the most played champion as splash art, the profile icon framed in the rank colour, a winrate ring with the LP bar, and tags for the main lane, the running streak and challenge badges. Below it are the last ten results, the averages with a marker for the average of the group, and the top three champions as picture cards.
+
+On wide screens the averages, performance trend, top champions, lanes and record with friends sit in a column on the right. The last 20 matches are drawn like the match history (spells, runes, items, line-ups, score and place), grouped by day and without the avatar. The player's jokes are at the top, and the season recap card shows one too. **Nemesis dan mangsa** lists up to three lane opponents (same position, met at least 3 times) the player mostly loses to and mostly beats, each list with a joke; it follows the game mode filter.
 
 <img src="docs/screenshots/player.png" alt="Player page with LP chart and average stats" width="860">
 
@@ -78,17 +114,19 @@ Every stored game of the group, newest first and grouped by day, with each playe
 
 <img src="docs/screenshots/champions.png" alt="Champion table with most played, best winrate and best KDA" width="860">
 
-What the group plays: games, winrate and KDA per champion across all friends, who plays each one most, and highlights for the most played champion, best winrate and best KDA (at least 5 games). Sort by games, winrate or KDA and filter by game mode.
+What the group plays. Four splash-art **highlights** (most played, best winrate, best KDA and the champion that loses most, each with a joke; all but the first need at least 5 games), then one card per champion with its usual lane, games, winrate, KDA and the friends who play it most. Filter by **lane**, search by name, sort by games, winrate or KDA, filter by game mode, and click a card to open the build. Below, **each member's favourite champion**.
 
 ### Member builds
 
-What the friends actually play on a champion, from their own games (never from strangers in the same matches): the most used **rune pages** (keystone, picks, secondary tree and shards) with games and winrate, the most bought **final items** with the winrate of the games that had them, the most used **summoner spell pairs** with their winrate, the **ability order** as a level 1 to 18 table with the ability icons (taken from the game that follows the common pattern most closely), and **Top Players** on the champion, sorted by winrate and then by games. Pick a champion and filter by member and game mode; a member who never played it gets a friendly "never played" page with links to widen the selection. The sample is small by nature, so the page says so and warns when a champion has fewer than 5 games. This is not a global tier list: Riot offers no global statistics, and collecting them would need tens of thousands of matches per patch.
+The **start page** has a banner with search and member filter, the three best **winning recipes** (at least 8 games), one row per champion that already shows its usual keystone, item path and spells (filter by lane, sort by games, winrate or last played), and the group's favourite items and keystones.
 
-### Best duos
+What the friends actually play on a champion, from their own games (never from strangers in the same matches). A champion page opens with splash art, the key numbers and member filter chips, then a **usual build** card (runes, spells, item path with the average minute, skill max order) that can be copied for Discord. Below it: **starting item, boots, first item and later items** from the match timelines (finished items only; ARAM only when that mode is chosen), the **lane opponents** mostly beaten and mostly lost to (at least 3 meetings), a **member comparison** (games, winrate, KDA, CS/min, damage/min, first item), the most used **rune pages** and **summoner spell pairs** with their winrate, the **ability order** as a level 1 to 18 table, and **Top Players**. A member who never played the champion gets a friendly page with links to widen the selection. The sample is small by nature, so the page says so and warns below 5 games. This is not a global tier list: Riot offers no global statistics, and collecting them would need tens of thousands of matches per patch.
 
-<img src="docs/screenshots/duos.png" alt="Duo ranking with the most played duo and biggest rivalry" width="860">
+### Synergy
 
-Pairs of friends ranked by their winrate on the same team (at least 3 games together), with their record against each other, the **most played duo** and the **biggest rivalry**. Filter by game mode.
+<img src="docs/screenshots/duos.png" alt="Synergy page with a podium of pairs and a compatibility map" width="860">
+
+How well every two friends do on the same team (at least 3 games together; remakes do not count). A **podium** shows the three best pairs with winrate ring, label, lanes, favourite champions and a joke, followed by the pair that plays together **most**, the one on a **win streak** and the one that **needs therapy**. The full list can be sorted by winrate, games or worst first, and a **compatibility map** colours every pair from red to green. Winrates from few games are pulled towards 50% before ranking. Filter by game mode.
 
 ### Compare 2 to 5 players
 
@@ -103,7 +141,7 @@ LP chart of everyone in one graph, a radar chart (KDA, CS/min, damage/min, visio
 - Scoreboard of all 10 players with an own **score (normally 0 to 100, and more than 100 for an outstanding game)**, an **MVP** badge for the best player of the winning team and an **ACE** for the best of the losing team. MVP and ACE rows get a colour wash, a glow and a slow shimmer (it stops for people who prefer reduced motion), also in the match lists and on the player page
 - Click a player to open their **build**: item purchases by minute, skill order and runes
 - **Compare lane**: put each role against the same role of the other team in a radar chart and a metric table
-- **Metrics**: a pop-up line chart of **gold, damage, exp and CS** of all ten players after every minute; click a champion icon to show or hide a line
+- **Metrics**: a pop-up line chart of **gold, damage, exp and CS** of all ten players after every minute (the exp chart also shows champion levels); click a champion icon to show or hide a line
 - **Lanes**: a pop-up with the five lane matchups of the game side by side
 - **Performance**: a pop-up with a gold-difference chart and per-player performance of the game
 
@@ -134,12 +172,16 @@ More messages:
 - **New game**: "🎮 Sedang bermain" when friends start a game (one message per game, only for games that just started).
 - **Achievements**: "🏅 Pencapaian baru!" when a player earns a badge (only recent ones, so the history of a new player stays quiet).
 
-- **Weekly summary**, every Monday at 09:00: the top climber, the standout games and the awards of the past 7 days. Send it by hand with `php artisan discord:weekly`.
+- **Weekly summary**, every Monday at 09:00 WIB: the top climber, the standout games and the awards of the past 7 days, last week's challenge winners and the new missions. Send it by hand with `php artisan discord:weekly`.
 - **API key warning**: when Riot rejects the key, Discord hears about it once (not every 15 minutes) and the admin page shows a red banner until the key works again.
+
+### Motion
+
+Changing page sweeps the new page in (cross-document view transitions: Chrome, Edge and Safari; other browsers just change page), menu links and cards react to the pointer, and everything stays still for visitors who ask for reduced motion.
 
 ### Made for phones too
 
-Dark theme and a responsive layout that works on a small screen. Links to the site show a card with the logo when shared in Discord, WhatsApp and the like (when the site is reachable from the internet). After an update, run `php artisan migrate` to add the new columns.
+Dark theme and a responsive layout that works on a small screen. The site can be added to a phone's home screen and opens like an app: Android shows its own install dialog from **📲 Pasang di HP** in the "Lainnya" menu (long press the icon for shortcuts), and iPhone gets the steps for Safari. Nothing is stored for offline use except a "no connection" page, so numbers are never stale. Installing needs HTTPS (or localhost). Links to the site show a card with the logo when shared in Discord, WhatsApp and the like (when the site is reachable from the internet). After an update, run `php artisan migrate` to add the new columns.
 
 <p align="center">
   <img src="docs/screenshots/mobile.png" alt="Leaderboard and match page on a phone" width="560">
@@ -266,7 +308,9 @@ Which game modes are fetched is set in `config/services.php` (`riot.tracked_queu
 | `db:backup` | Dumps the database to a compressed file in `storage/app/backups` and keeps the newest 14 | nightly 03:30 |
 | `discord:test` | Sends a test message to the configured webhook | |
 | `discord:register-commands` | Registers the bot's slash commands at Discord (again after they change) | |
-| `discord:weekly` | Sends the weekly summary to the webhook | Mondays 09:00 |
+| `discord:weekly` | Sends the weekly summary to the webhook | Mondays 09:00 WIB |
+| `discord:monthly` | Tells Discord that last month's recap is ready | 1st of the month 09:00 WIB |
+| `challenges:close {--weeks=4}` | Stores the winners of finished weekly challenges that are not stored yet | daily 08:30 WIB |
 | `admin:set-password {username}` | Creates an admin or changes their password | |
 
 ## Discord webhook

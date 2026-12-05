@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh tampilan Leaderboard baru</title>
+<style>
+  :root{--bg:#020617;--panel:#0a1022;--panel2:#0f172a;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--green:#34d399;--red:#fb7185;--sky:#38bdf8;--gold:#c8aa6e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+  img{display:block}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  header{border-bottom:1px solid var(--line);background:#0b1222}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+  .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#1d4ed8,#0f172a);display:grid;place-items:center;font-weight:800}
+  nav.top{display:flex;gap:4px;color:var(--muted);font-weight:500;font-size:13px}
+  nav.top span{padding:6px 11px;border-radius:7px}
+  nav.top .on{background:var(--line);color:#fff}
+  nav.top .admin{border:1px solid #075985;color:#7dd3fc;background:#082f49;margin-left:8px}
+  h1{font-size:21px}
+  h2{font-size:17px}
+  .sub{color:var(--muted);font-size:13px}
+  .headline{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:24px 0 12px;flex-wrap:wrap}
+  .seg{display:inline-flex;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:4px;font-size:13px;font-weight:600;color:var(--muted)}
+  .seg span{padding:4px 12px;border-radius:6px}
+  .seg .on{background:#0c4a6e80;color:#7dd3fc}
+  .period{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.06em}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+
+  .climber{margin-top:16px;padding:14px;border-color:#065f46;background:#04211c}
+  .climber .row{display:flex;align-items:center;gap:14px}
+  .eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.04em}
+  .gain{margin-left:auto;text-align:right;color:var(--green);font-size:22px;font-weight:800}
+  .gain small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .climber .chips{border-top:1px solid #064e3b;margin-top:12px;padding-top:12px}
+  .chip{display:flex;align-items:center;gap:7px;background:#02061799;border-radius:9px;padding:4px 10px 4px 4px;font-size:12px;white-space:nowrap}
+  .chip b{font-weight:700}
+  .chip em{font-style:normal;color:var(--dim)}
+  .champ{width:28px;height:28px;border-radius:7px;border:1px solid #334155;background:var(--line)}
+  .role{width:17px;height:17px;flex:none;color:var(--gold)}
+
+  .board{margin-top:16px;overflow:hidden}
+  .cols{display:grid;grid-template-columns:18px minmax(125px,1fr) 92px 101px 58px 66px 56px 62px 84px;gap:8px;align-items:center}
+  .tren svg{width:60px;height:24px;display:block}
+  .cols:not(.thead) .games em{display:block}
+  .form{gap:6px}.dots{grid-template-columns:repeat(5,11px)}.dot{width:11px;height:11px}
+  .target{font-size:11px;color:#cbd5e1}.target em{font-style:normal;color:var(--dim)}.target .bar{width:80px}
+  .quip{display:flex;gap:8px;align-items:flex-start;margin:9px 0 0 26px;border-radius:9px;padding:7px 11px;font-size:12.5px;font-style:italic;border-left:3px solid}
+  .quip.bad{background:#4c051938;border-color:var(--red);color:#fecdd3}
+  .quip.good{background:#064e3b40;border-color:var(--green);color:#a7f3d0}
+  .quip.flat{background:#1e293b66;border-color:#64748b;color:#cbd5e1}
+  .tabs{display:flex;gap:6px;justify-content:center;padding:10px;background:#111a2e;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tabs button{background:transparent;border:1px solid #334155;color:var(--muted);border-radius:99px;padding:5px 15px;font:600 12.5px system-ui,sans-serif;cursor:pointer}
+  .tabs button.on{background:#0c4a6e;border-color:#0ea5e9;color:#e0f2fe}
+  .page{display:none}.page.on{display:block}
+  .hero{display:flex;gap:16px;align-items:center;padding:18px;margin-top:24px;flex-wrap:wrap}
+  .hero .avatar{width:72px;height:72px}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+  .stats .card{padding:14px}.stats .v{font-size:22px;font-weight:800;margin:3px 0}
+  .share{max-width:430px;margin:26px auto 0;border-radius:18px;padding:20px;border:1px solid #6d28d9;background:linear-gradient(160deg,#1e1b4b,#0a1022 45%,#04211c);box-shadow:0 0 40px #6d28d944}
+  .hl{display:flex;gap:12px;align-items:center;margin-top:14px;background:#02061780;border-radius:12px;padding:11px}
+  .hl .avatar{width:44px;height:44px}
+  .hl .k{font-size:10px;font-weight:800;letter-spacing:.06em}
+  .hl .n{font-weight:700}
+  .hl .say{font-size:12px;font-style:italic;color:#cbd5e1}
+  .hl .num{margin-left:auto;font-size:19px;font-weight:800;white-space:nowrap}
+  .thead{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--dim);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+  .player{border-bottom:1px solid var(--line);padding:11px 14px}
+  .player:last-child{border:0}
+  .pos{color:var(--dim)}
+  .who{display:flex;align-items:center;gap:10px;min-width:0}
+  .avatar{width:40px;height:40px;border-radius:50%;border:1px solid #334155;background:var(--line);flex:none}
+  .who strong{display:block;font-size:14px}
+  .who span{display:block;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;border:1px solid}
+  .EMERALD{color:#5eead4;background:#042f2e;border-color:#115e59}
+  .PLATINUM{color:#67e8f9;background:#083344;border-color:#155e75}
+  .GOLD{color:#fcd34d;background:#2a2006;border-color:#713f12}
+  .SILVER{color:#e2e8f0;background:#1e293b;border-color:#475569}
+  .lp{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+  .form{display:flex;align-items:center;gap:8px}
+  .dots{display:grid;grid-template-columns:repeat(5,12px);gap:3px}
+  .dot{width:12px;height:12px;border-radius:3px}
+  .w{background:var(--green)}.l{background:var(--red)}
+  .streak{font-size:11px;font-weight:800;border-radius:5px;padding:2px 6px}
+  .streak.W{color:#6ee7b7;background:#064e3b66}.streak.L{color:#fda4af;background:#4c051966}
+  .bar{height:5px;width:62px;border-radius:9px;background:var(--line);margin-top:4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--sky)}
+  .games{text-align:right}
+  .games em{font-style:normal;color:var(--dim);font-size:11px}
+  .lpweek{text-align:right;font-weight:700;white-space:nowrap}
+  .up{color:var(--green)}.down{color:var(--red)}
+  .player .chips{margin:9px 0 0 30px}
+
+  aside h2{margin-bottom:2px}
+  .select{display:inline-block;margin-top:10px;border:1px solid #334155;border-radius:8px;padding:5px 12px;font-size:13px}
+  .tag{display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:2px 7px;margin-right:7px}
+  .label{display:flex;align-items:center;color:var(--muted);font-size:13px;margin:12px 0 6px}
+  .best{display:flex;align-items:center;gap:11px;padding:11px;border-radius:11px;border:1px solid var(--line)}
+  .best .champ{width:46px;height:46px;border-radius:9px}
+  .best .nm{color:#7dd3fc;font-weight:700;font-size:13px}
+  .kda{font-size:17px;font-weight:800}.kda i{font-style:normal;color:var(--dim)}.kda b{color:#fda4af}
+  .meta{font-size:11px;color:var(--muted)}
+  .score{margin-left:auto;text-align:right;font-size:22px;font-weight:800}
+  .score small{display:block;font-size:11px}
+  .carry{background:linear-gradient(100deg,#1e2163,#3b1a55 55%,#33231a);border-color:#a16207;box-shadow:0 0 16px #a1620755}
+  .carry .score{color:#c4b5fd}.carry .score small{color:#fcd34d}
+  .come{background:#081a30;border-color:#0c4a6e}.chaos{background:#1c0b1c;border-color:#4c0519}.tilt{background:#111a2e}
+  .side-block{margin-top:30px}
+  .heat{padding:14px;margin-top:10px}
+  .totals{font-size:12px;color:var(--muted)}.totals b{color:#fff}.totals b.up{color:var(--green)}.totals b.down{color:var(--red)}
+  .hrow{display:grid;grid-template-columns:26px repeat(24,1fr);gap:3px;align-items:center;margin-top:5px;font-size:10px;color:var(--dim)}
+  .cell{height:15px;border-radius:4px;background:#111a2e}
+  .legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin-top:10px;flex-wrap:wrap}
+  .grad{width:90px;height:7px;border-radius:9px;background:linear-gradient(90deg,var(--red),#94a3b8,var(--green))}
+  .hours{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:170px;align-items:end;margin-top:12px}
+  .hours div{display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden}
+  .axis{display:grid;grid-template-columns:repeat(8,1fr);font-size:10px;color:var(--dim);margin-top:4px}
+
+  .section{margin-top:36px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .awards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .award{padding:14px}
+  .award .t{font-size:11px;color:var(--dim);font-weight:800;text-transform:uppercase}
+  .award .v{font-size:19px;font-weight:800;margin:3px 0 12px}
+  .mini{display:flex;align-items:center;gap:9px}
+  .mini .avatar{width:32px;height:32px}
+  .mini span{display:block;color:var(--dim);font-size:12px}
+  .roles{margin-top:12px}
+  .rolerow{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .rolerow:last-child{border:0}
+  .rolerow .count{font-size:12px;color:var(--muted);width:90px}
+  .pills{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{background:#334155;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:600}
+  .pill.fill{background:#111a2e;color:var(--muted)}
+  .five{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px}
+  .five .card{padding:15px}
+  .five .role{width:21px;height:21px}
+  .pct{font-size:22px;font-weight:800;margin-top:8px}
+  .five .bar{width:100%;margin-top:9px}
+  .records{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .record{padding:14px;display:flex;gap:12px;align-items:center}
+  .record .champ{width:46px;height:46px;border-radius:9px}
+  .record .v{font-size:20px;font-weight:800;color:#fcd34d}
+  .new{font-size:10px;font-weight:800;color:#0b1222;background:#fcd34d;border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+  .list{padding:15px}
+  .item{display:flex;align-items:center;gap:11px;margin-top:11px}
+  .item .champ{width:40px;height:40px}
+  .item .r{margin-left:auto;text-align:right;font-size:13px}
+  .item span{display:block;color:var(--dim);font-size:12px}
+  .pair{display:flex}.pair .avatar+.avatar{margin-left:-12px}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 16px;text-align:center;font-size:11px;color:var(--dim)}
+  .bottom{display:none}
+
+  /* Tablet: sidebar moves under the table */
+  @media (max-width:980px){
+    .grid{grid-template-columns:minmax(0,1fr)}
+    .two{grid-template-columns:1fr}
+    .five{grid-template-columns:repeat(3,1fr)}
+    .records{grid-template-columns:1fr 1fr}
+  }
+  /* Phone: every player becomes a card and the menu moves to the bottom */
+  @media (max-width:640px){
+    nav.top{display:none}
+    body{padding-bottom:62px}
+    .thead{display:none}
+    .board{background:transparent;border:0}
+    .player{background:var(--panel);border:1px solid var(--line)!important;border-radius:12px;margin-bottom:10px;padding:12px}
+    .cols.line{grid-template-columns:18px minmax(0,1fr) auto;grid-template-areas:"pos who rank" ". form lpw" ". win games";row-gap:10px}
+    .line .pos{grid-area:pos}.line .who{grid-area:who}.line .rk{grid-area:rank;text-align:right}
+    .cols.line{grid-template-areas:"pos who rank" ". form lpw" ". win games" ". tren target"}
+    .line .form{grid-area:form}.line .lpweek{grid-area:lpw}.line .wr{grid-area:win}.line .games{grid-area:games}
+    .line .tren{grid-area:tren}.line .target{grid-area:target;justify-self:end;text-align:right}
+    .tren svg{width:120px}
+    .quip{margin-left:0}
+    .stats{grid-template-columns:1fr 1fr}
+    .wr .bar{width:110px}
+    .player .chips{margin:10px 0 0;flex-wrap:nowrap;overflow-x:auto}
+    .climber .chips{flex-wrap:nowrap;overflow-x:auto}
+    .awards,.records{grid-template-columns:1fr}
+    .five{grid-template-columns:1fr 1fr}
+    .rolerow .count{width:auto}
+    .bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#0b1222;border-top:1px solid var(--line);text-align:center;font-size:11px;color:var(--muted);z-index:5}
+    .bottom span{padding:9px 0 11px}
+    .bottom b{display:block;font-size:16px;line-height:1.2}
+    .bottom .on{color:#7dd3fc}
+  }
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN untuk dikonfirmasi. Semua nama dan angka di sini dummy.</div>
+<header><div class="wrap">
+  <div class="brand"><div class="logo">A</div>Achylstic</div>
+  <nav class="top"><span class="on">Leaderboard</span><span>Live</span><span>Matches</span><span>Duo</span><span>Champion</span><span>Build</span><span>Compare</span><span class="admin">Login Admin</span></nav>
+</div></header>
+
+<div class="tabs">
+  <button class="on" data-page="lb">1. Leaderboard</button>
+  <button data-page="profile">2. Profil pemain</button>
+  <button data-page="summary">3. Kartu rangkuman</button>
+</div>
+
+<main class="wrap page" id="profile">
+  <div class="card hero" id="hero"></div>
+  <div class="section" style="margin-top:18px"><h2>Celetukan</h2><div id="profilequips"></div></div>
+  <div class="section" style="margin-top:24px"><h2>Performa terakhir</h2><p class="sub">10 game terakhir dibanding 40 sebelumnya.</p><div class="stats" id="stats"></div></div>
+  <div class="section two"><div class="card list"><h2>Champion terakhir dimainkan</h2><div id="lastchamps"></div></div>
+  <div class="card list"><h2>Bagian lain di profil</h2><p class="sub">Grafik LP, lane, pencapaian, mastery, dan 20 match terakhir tetap seperti sekarang.</p></div></div>
+</main>
+
+<main class="wrap page" id="summary">
+  <div class="share" id="share"></div>
+  <p class="sub" style="text-align:center;margin-top:12px">Tinggal di-screenshot lalu dibagikan ke WhatsApp.</p>
+</main>
+
+<main class="wrap page on" id="lb">
+  <div class="headline">
+    <div><h1>Leaderboard</h1><p class="sub">Peringkat Ranked Solo/Duo, diperbarui otomatis.</p></div>
+    <div class="seg"><span class="on">Solo/Duo</span><span>Flex</span></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="period">PERIODE <div class="seg"><span>Hari</span><span class="on">Minggu</span><span>Bulan</span><span>All Time</span></div></div>
+      <div class="card climber" id="climber"></div>
+      <div class="card board" id="board"></div>
+    </div>
+
+    <aside>
+      <h2>Best this week</h2>
+      <p class="sub">Game paling menonjol dari semua pemain dalam 7 hari terakhir.</p>
+      <span class="select">Semua mode ▾</span>
+      <div id="best"></div>
+
+      <div class="side-block">
+        <h2>When the Server Plays</h2>
+        <p class="sub">Paling ramai <b style="color:#fff">Rab 21.00-22.00</b> · 11 main</p>
+        <div class="card heat"><p class="totals">Total <b>330</b> main · <b class="up">178</b> menang · <b class="down">152</b> kalah</p><div id="heat"></div>
+          <div class="legend">Bad day <span class="grad"></span> Good day</div></div>
+        <div class="card heat"><p class="totals"><b>Per jam</b> · Hijau = menang, merah = kalah</p><div class="hours" id="hours"></div>
+          <div class="axis"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span></div></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="section two">
+    <div><h2>This week</h2><p class="sub">Penghargaan 7 hari terakhir (minimal 3 game).</p><div class="awards" id="awards"></div></div>
+    <div><h2>Role Coverage</h2><p class="sub">Siapa main di lane mana, dan lane mana yang masih kosong.</p><div class="card roles" id="coverage"></div></div>
+  </div>
+
+  <div class="section"><h2>Winrate per role</h2><p class="sub">Total menang dan kalah semua pemain grup di tiap lane.</p><div class="five" id="rolewin"></div></div>
+
+  <div class="section"><h2>Rekor grup<span class="new">BARU</span></h2><p class="sub">Catatan terbaik dari semua match tersimpan.</p><div class="records" id="records"></div></div>
+
+  <div class="section two">
+    <div class="card list"><h2>Top champion grup</h2><p class="sub">Paling sering dimainkan, semua mode.</p><div id="topchamps"></div></div>
+    <div class="card list"><h2>Duo terbaik</h2><p class="sub">Winrate saat satu tim, minimal 3 game bersama.</p><div id="duos"></div></div>
+  </div>
+</main>
+
+<footer>Data dari Riot Games API, aset dari Data Dragon.</footer>
+<div class="bottom"><span class="on"><b>🏆</b>Rank</span><span><b>●</b>Live</span><span><b>⚔</b>Matches</span><span><b>👥</b>Duo</span><span><b>☰</b>Lainnya</span></div>
+
+<script>
+const DD = 'https://ddragon.leagueoflegends.com/cdn/16.23.1/img';
+const champ = (n, cls='champ') => `<img class="${cls}" src="${DD}/champion/${n}.png" alt="${n}">`;
+const face = id => `<img class="avatar" src="${DD}/profileicon/${id}.png" alt="">`;
+// Lane icons, drawn here so no extra image source is needed.
+const ROLE = {
+  top:'<path d="M3 3h18l-4 4H7v10l-4 4z" fill="currentColor"/><path d="M10 10h8v8h-8z" fill="currentColor" opacity=".35"/>',
+  jg:'<path d="M12 22c-1-6-4-11-8-14 5 1 7 4 8 7 1-5 1-9-1-13 4 4 5 8 4 13 1-3 3-6 6-7-3 3-5 8-5 14z" fill="currentColor"/>',
+  mid:'<path d="M16 3h5v5L8 21H3v-5z" fill="currentColor"/><path d="M3 3h10L3 13zM21 21H11l10-10z" fill="currentColor" opacity=".35"/>',
+  bot:'<path d="M21 21H3l4-4h10V7l4-4z" fill="currentColor"/><path d="M6 6h8v8H6z" fill="currentColor" opacity=".35"/>',
+  sup:'<path d="M9 6h6l-1.5 3L15 19l-3 3-3-3 1.5-10zM2 7h6l1 3-3 3-1-3zM22 7h-6l-1 3 3 3 1-3z" fill="currentColor"/>'
+};
+const role = r => `<svg class="role" viewBox="0 0 24 24">${ROLE[r]}</svg>`;
+const chips = list => `<div class="chips">${list.map(([n,r,g]) => `<span class="chip">${champ(n)}<b>${n}</b>${role(r)}<em>${g} game</em></span>`).join('')}</div>`;
+
+const players = [
+ [1,'Sari','SariSupp#SG2',588,'EMERALD','Emerald IV',0,'LLWWLWWWLL','L2',54.5,'220','120W 100L',29,[['Orianna','sup',3],['Garen','sup',2],['Jhin','sup',1]]],
+ [2,'Nanda','NandaAD#SG2',29,'PLATINUM','Platinum III',47,'LWLLLLLWWW','W3',51.9,'135','70W 65L',18,[['Caitlyn','bot',5],['Darius','bot',5],['Ashe','bot',4]]],
+ [3,'Dewi','DewiMid#SG2',23,'PLATINUM','Platinum IV',12,'WWWWWLLLLW','',52.7,'167','88W 79L',6,[['Darius','mid',6],['Caitlyn','mid',1],['Jinx','mid',1]]],
+ [4,'Tika','TikaJung#SG2',4567,'GOLD','Gold I',63,'WLWLWLLLWL','',51.0,'102','52W 50L',40,[['Yasuo','jg',6],['Jinx','jg',3],['Jhin','mid',1]]],
+ [5,'Raka','RakaGG#SG2',7,'GOLD','Gold II',54,'WWLWWLLWWW','W3',54.0,'113','61W 52L',8,[['Jinx','mid',7],['Darius','sup',4],['Jhin','mid',4]]],
+ [6,'Lia','LiaSupport#SG2',502,'GOLD','Gold III',12,'WWLLWLWWWW','W3',51.7,'58','30W 28L',-36,[['Ahri','sup',6],['Garen','sup',3],['Blitzcrank','sup',1]]],
+ [7,'Bima','BimaTop#SG2',21,'SILVER','Silver I',80,'WLWWLWWLLL','L2',49.4,'81','40W 41L',4,[['Garen','top',4],['Blitzcrank','top',1],['Darius','top',1]]],
+ [8,'Fajar','FajarZed#SG2',3,'SILVER','Silver II',21,'LWLLWLLWWW','W2',48.5,'68','33W 35L',-47,[['Leona','mid',4],['Blitzcrank','jg',2],['Garen','top',2]]]
+];
+
+// One joke per player, taken from the Discord /cek jokes: red = something dropped, green = going well, grey = stable.
+const QUIPS = {
+ Sari:['good','Sari diam-diam jago, damage naik 18%.'],
+ Nanda:['good','+18 LP buat Nanda. Tangga rank dinaiki dua-dua.'],
+ Dewi:['flat','Dewi stabil. Nggak naik, nggak turun, kayak harga diri.'],
+ Tika:['good','Tika panen 40 LP minggu ini. Traktiran ditunggu.'],
+ Raka:['good','Raka lagi nggak bisa direm. Streak 3.'],
+ Lia:['bad','Lia minus 36 LP. Rank lama melambaikan tangan.'],
+ Bima:['bad','KDA Bima diskon 22%. Sayangnya bukan yang kita tunggu.'],
+ Fajar:['bad','Donatur LP minggu ini: Fajar, total 47 LP. Terima kasih atas kebaikannya.']
+};
+const GOALS = {Sari:['Diamond IV',11], Raka:['Diamond IV',8], Tika:['Platinum IV',46]};
+const COLORS = ['#38bdf8','#f472b6','#a3e635','#facc15','#8b5cf6','#22c55e','#ef4444','#fb923c'];
+const spark = (i, week) => { const p = [0,1,2,3,4,5].map(x => { const y = 12 - (week/60)*18*(x/5 - .5) + Math.sin(x*2.1+i)*3; return `${2+x*11.2},${Math.max(2,Math.min(22,y)).toFixed(1)}`; }); return `<svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="${p.join(' ')}" fill="none" stroke="${COLORS[i-1]}" stroke-width="2" stroke-linejoin="round"/></svg>`; };
+
+document.getElementById('climber').innerHTML =
+ `<div class="row">${face(4567)}<div><div class="eyebrow">CLIMBER OF THE WEEK</div><div style="font-size:17px;font-weight:700">Tika</div><div class="sub">Gold I · 23 LP → Gold I · 63 LP</div></div><div class="gain">+40<small>LP / 7 hari</small></div></div>` +
+ chips([['Yasuo','jg',6],['Jinx','jg',3],['Jhin','mid',1]]);
+
+document.getElementById('board').innerHTML =
+ `<div class="cols thead"><span>#</span><span>Pemain</span><span>Rank</span><span>Form</span><span>Winrate</span><span class="games">Game</span><span class="lpweek">LP 7 hari</span><span>Tren</span><span>Target</span></div>` +
+ players.map(([pos,name,id,icon,tier,rank,lp,form,streak,wr,g,wl,week]) => `
+ <div class="player"><div class="cols line">
+   <span class="pos">${pos}</span>
+   <div class="who">${face(icon)}<div style="min-width:0"><strong>${name}</strong><span>${id}</span></div></div>
+   <div class="rk"><span class="badge ${tier}">${rank}</span><span class="lp">${lp} LP</span></div>
+   <div class="form"><div class="dots">${[...form].map(c => `<i class="dot ${c.toLowerCase()}"></i>`).join('')}</div>${streak ? `<span class="streak ${streak[0]}">${streak}</span>` : ''}</div>
+   <div class="wr">${wr.toFixed(1)}%<div class="bar"><i style="width:${wr}%"></i></div></div>
+   <div class="games">${g} <em>(${wl})</em></div>
+   <div class="lpweek ${week < 0 ? 'down' : 'up'}">${week > 0 ? '+' : ''}${week} LP</div>
+   <div class="tren">${spark(pos, week)}</div>
+   <div class="target">${GOALS[name] ? `${GOALS[name][0]} <em>${GOALS[name][1]}%</em><div class="bar"><i style="width:${GOALS[name][1]}%"></i></div>` : '<em>–</em>'}</div>
+ </div><div class="quip ${QUIPS[name][0]}">💬 <span>${QUIPS[name][1]}</span></div></div>`).join('');
+
+document.getElementById('best').innerHTML = [
+ ['CARRY','#f59e0b33','#fcd34d','Win dengan rating tertinggi','carry','Khazix','Nanda',[5,1,17],'22.0 KDA · 8.7 CS/m · 37:17',99,'MVP','#fcd34d'],
+ ['COMEBACK','#0ea5e933','#7dd3fc','18 assist dalam satu kemenangan','come','Darius','Nanda',[14,4,18],'8.0 KDA · 7.7 CS/m · 29:26',49,'Win','#34d399'],
+ ['CHAOS','#f43f5e33','#fda4af','32 takedown dalam satu game','chaos','Darius','Raka',[14,4,18],'8.0 KDA · 7.7 CS/m · 29:26',49,'Win','#34d399'],
+ ['TILT','#47556999','#cbd5e1','Kekalahan dengan rating terendah','tilt','Lux','Sari',[2,8,2],'0.5 KDA · 6.5 CS/m · 18:47',6,'Lose','#fb7185']
+].map(([t,bg,fg,blurb,cls,c,n,[k,d,a],meta,s,res,col]) => `<div class="label"><span class="tag" style="background:${bg};color:${fg}">${t}</span>${blurb}</div>
+ <div class="best ${cls}">${champ(c)}<div><div class="nm">${n}</div><div class="kda">${k} <i>/</i> <b>${d}</b> <i>/</i> ${a}</div><div class="meta">${meta}</div></div><div class="score">${s}<small style="color:${col}">${res}</small></div></div>`).join('');
+
+// Deterministic dummy activity.
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+document.getElementById('heat').innerHTML = `<div class="hrow"><span></span>${[...Array(24)].map((_,h)=>`<span>${h%6===0?h:''}</span>`).join('')}</div>` +
+ ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(day => `<div class="hrow"><span>${day}</span>${[...Array(24)].map(() => { const r = rnd(); if (r < .35) return '<i class="cell"></i>'; const c = rnd() < .5 ? '251,113,133' : (rnd() < .2 ? '148,163,184' : '52,211,153'); return `<i class="cell" style="background:rgba(${c},${(.3 + rnd()*.7).toFixed(2)})"></i>`; }).join('')}</div>`).join('');
+document.getElementById('hours').innerHTML = [...Array(24)].map(() => { const h = 20 + rnd()*80, w = 35 + rnd()*40; return `<div style="height:${h}%"><span style="flex:${100-w};background:#d1526a"></span><span style="flex:${w};background:#04a777"></span></div>`; }).join('');
+
+document.getElementById('awards').innerHTML = [['The Carry','56.0 avg rating',588,'Sari','Paling konsisten bermain bagus'],['One-Trick Pony','50% Yasuo',4567,'Tika','Setia pada satu champion'],['Jack of All Trades','9 champs',23,'Dewi','Suka mencoba champion berbeda'],['Vision Enthusiast','41.4 avg',502,'Lia','Vision score tertinggi per game']]
+ .map(([t,v,i,n,b]) => `<div class="card award"><div class="t">${t}</div><div class="v">${v}</div><div class="mini">${face(i)}<div><b>${n}</b><span>${b}</span></div></div></div>`).join('');
+
+document.getElementById('coverage').innerHTML = [['top',1,1,['Bima'],['Sari']],['jg',2,1,['Tika','Joko'],['Fajar']],['mid',3,0,['Raka','Fajar','Joko'],[]],['bot',2,1,['Dewi','Nanda'],['Raka']],['sup',2,1,['Sari','Lia'],['Joko']]]
+ .map(([r,m,f,a,b]) => `<div class="rolerow">${role(r)}<span class="count"><b style="color:#fff">${m}</b> main · ${f} fill</span><div class="pills">${a.map(n=>`<span class="pill">${n}</span>`).join('')}${b.map(n=>`<span class="pill fill">${n}</span>`).join('')}</div></div>`).join('');
+
+document.getElementById('rolewin').innerHTML = [['top',47.5,'19W 21L'],['jg',50.0,'26W 26L'],['mid',54.7,'41W 34L'],['bot',52.2,'47W 43L'],['sup',61.6,'45W 28L']]
+ .map(([r,p,wl]) => `<div class="card">${role(r)}<div class="pct ${p<50?'down':'up'}">${p.toFixed(1)}%</div><div class="meta">${wl}</div><div class="bar"><i style="width:${p}%"></i></div></div>`).join('');
+
+// Every kind of record has its own colour.
+document.getElementById('records').innerHTML = [['Kill terbanyak','27 kill','Viego','Raka · 21 Nov','#fb923c'],['Assist terbanyak','34 assist','Bard','Lia · 19 Nov','#38bdf8'],['Damage tertinggi','58.7k','Corki','Dewi · 25 Nov','#f472b6'],['Skor tertinggi','109','Garen','Bima · 20 Nov','#facc15'],['Win streak terpanjang','11 beruntun','Ashe','Nanda · Okt','#34d399'],['Mati terbanyak','18 kali','Yasuo','Fajar · 12 Nov','#fb7185']]
+ .map(([t,v,c,w,col]) => `<div class="card record" style="border-color:${col}55;background:linear-gradient(120deg,${col}1f,#0a1022 60%)">${champ(c)}<div><div class="meta" style="color:${col};font-weight:700;text-transform:uppercase;letter-spacing:.04em">${t}</div><div class="v" style="color:${col}">${v}</div><div class="meta"><b style="color:#e2e8f0">${w.split(' · ')[0]}</b> · ${w.split(' · ')[1]}</div></div></div>`).join('');
+
+// 2. Player profile
+document.getElementById('hero').innerHTML = `${face(21)}<div><h1>Bima</h1><p class="sub">BimaTop#SG2 · Level 214</p><span class="badge SILVER">Silver I</span> <span class="sub">80 LP</span></div>`;
+document.getElementById('profilequips').innerHTML = [['bad','KDA Bima diskon 22%. Sayangnya bukan yang kita tunggu.'],['bad','Bima, ward itu gratis lho. Vision tinggal 0.61 per menit.']]
+ .map(([t,q]) => `<div class="quip ${t}" style="margin-left:0;font-size:14px">💬 <span>${q}</span></div>`).join('');
+document.getElementById('stats').innerHTML = [['KDA','2.10','▼ 22%','2.69','down'],['CS/min','6.4','▲ 5%','6.1','up'],['Damage/min','702','▼ 9%','771','down'],['Vision/min','0.61','▼ 28%','0.85','down'],['Winrate','50%','▲ 4 poin','46%','up']]
+ .map(([n,v,c,b,cls]) => `<div class="card"><div class="meta">${n}</div><div class="v">${v}</div><div class="${cls}" style="font-size:13px;font-weight:700">${c}</div><div class="meta">sebelumnya ${b}</div></div>`).join('');
+document.getElementById('lastchamps').innerHTML = [['Garen','top',4,'3W 1L'],['Blitzcrank','top',1,'0W 1L'],['Darius','top',1,'1W 0L']]
+ .map(([c,r,g,wl]) => `<div class="item">${champ(c)}<div><b>${c}</b><span>${g} game · ${wl}</span></div><div class="r">${role(r)}</div></div>`).join('');
+
+// 3. Weekly summary card
+document.getElementById('share').innerHTML = `<div style="text-align:center"><div class="eyebrow" style="color:#c4b5fd">ACHYLSTIC · 18 - 24 NOVEMBER</div><h1 style="margin-top:4px">Rangkuman minggu ini</h1><p class="sub">64 game · 36 menang · 28 kalah</p></div>` +
+ [['CLIMBER','#34d399',4567,'Tika','Tika panen 40 LP minggu ini. Traktiran ditunggu.','+40 LP'],
+  ['PALING JAGO','#facc15',29,'Nanda','Tim lawan minta Nanda di-ban, bukan champion-nya.','99'],
+  ['DONATUR LP','#fb7185',3,'Fajar','Fajar kehilangan 47 LP. Kalau ada yang nemu, tolong dikembalikan.','-47 LP'],
+  ['SI RAJA MATI','#fb923c',588,'Sari','Grey screen simulator, starring Sari.','14 kali'],
+  ['DUO TERBAIK','#38bdf8',7,'Raka & Fajar','Tiga game, tiga menang. Jangan dipisah.','100%']]
+ .map(([k,col,icon,n,say,num]) => `<div class="hl" style="border:1px solid ${col}44">${face(icon)}<div style="min-width:0"><div class="k" style="color:${col}">${k}</div><div class="n">${n}</div><div class="say">${say}</div></div><div class="num" style="color:${col}">${num}</div></div>`).join('') +
+ `<p class="sub" style="text-align:center;margin-top:16px">achylstic.online</p>`;
+
+const open = id => { document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id)); document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.page === id)); };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => open(b.dataset.page));
+if (location.hash) open(location.hash.slice(1));
+
+document.getElementById('topchamps').innerHTML = [['Darius','Dewi, Nanda, Raka',45,49],['Jinx','Raka, Fajar, Tika',31,52],['Garen','Sari, Fajar, Bima',30,67],['Nautilus','Dewi, Sari, Raka',23,39],['Ahri','Lia, Bima, Nanda',22,64]]
+ .map(([c,w,g,p]) => `<div class="item">${champ(c)}<div><b>${c}</b><span>${w}</span></div><div class="r">${g} game<span class="${p<50?'down':'up'}">${p}%</span></div></div>`).join('');
+
+document.getElementById('duos').innerHTML = [[7,3,'Raka & Fajar','3W 0L · 3 game','100.0%'],[23,4567,'Joko & Tika','4W 2L · 6 game','66.7%'],[21,3,'Bima & Fajar','2W 1L · 3 game','66.7%']]
+ .map(([a,b,n,s,p]) => `<div class="item"><div class="pair">${face(a)}${face(b)}</div><div><b>${n}</b><span>${s}</span></div><div class="r up">${p}</div></div>`).join('');
+</script>
+</body>
+</html>

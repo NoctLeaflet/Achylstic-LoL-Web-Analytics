@@ -179,6 +179,7 @@ class TeamStatsPagesTest extends TestCase
         $this->get("/players/{$a->id}")->assertOk();
         $this->get("/compare?players={$a->id},{$b->id}")->assertOk();
 
-        Http::assertNothingSent();
+        // Only Data Dragon's static files (icons, spells, runes) may be asked for.
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.riotgames.com'));
     }
 }

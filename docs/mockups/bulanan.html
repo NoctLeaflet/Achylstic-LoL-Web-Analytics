@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Rekap bulanan</title>
+<style>
+  :root{--bg:#020617;--panel:#0a1022;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 44px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+  h1{font-size:22px}
+  .sub{color:var(--muted);font-size:13px}
+  .pick{display:flex;gap:8px;align-items:center}
+  .select{border:1px solid #334155;border-radius:9px;padding:7px 14px;font-weight:700;font-size:13px}
+  .btn{border-radius:9px;padding:7px 14px;font-weight:700;font-size:13px;border:1px solid #6d28d9;background:#2e106540;color:#c4b5fd}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .slide{position:relative;aspect-ratio:4/5;border-radius:20px;padding:40px 18px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;border:1px solid #ffffff1a}
+  .kicker{position:absolute;top:16px;left:0;right:0;font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#ffffffb3}
+  .foot{position:absolute;bottom:13px;left:0;right:0;font-size:10px;font-weight:700;letter-spacing:.1em;color:#ffffff66}
+  .huge{font-size:64px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .big{font-size:30px;font-weight:900;line-height:1.1}
+  .name{font-size:24px;font-weight:900;margin-top:10px}
+  .label{font-size:13px;color:#ffffffcc}
+  .joke{margin-top:12px;font-style:italic;font-size:13px;color:#fff;max-width:230px}
+  .face{width:92px;height:92px;border-radius:50%;border:3px solid #ffffffcc;background:var(--line);margin-top:6px}
+  .face.sm{width:70px;height:70px}
+  .two .champ{width:50px;height:50px}.two .name{margin-top:4px}.two+.joke{margin-top:8px}
+  .champ{width:66px;height:66px;border-radius:14px;border:2px solid #ffffff99;background:var(--line)}
+  .pair{display:flex;justify-content:center}.pair .face+.face{margin-left:-14px}
+  .trio{display:flex;gap:18px;margin-top:14px}
+  .stats{display:flex;gap:18px;margin-top:16px}
+  .stats b{display:block;font-size:22px;font-weight:900}
+  .stats span{font-size:11px;color:#ffffffb3}
+  .two{display:grid;gap:14px;width:100%}
+  .line{display:flex;align-items:center;gap:12px;background:#0000004d;border-radius:14px;padding:10px;text-align:left}
+  .line .face{width:48px;height:48px;margin:0;border-width:2px}
+  .line b{display:block;font-size:16px}
+  .line small{display:block;font-size:11px;color:#ffffffb3}
+  .c1{background:linear-gradient(160deg,#1e3a8a,#312e81 50%,#0a1022)}
+  .c2{background:linear-gradient(160deg,#a16207,#713f12 50%,#0a1022)}
+  .c3{background:linear-gradient(160deg,#047857,#064e3b 50%,#0a1022)}
+  .c4{background:linear-gradient(160deg,#7e22ce,#4c1d95 50%,#0a1022)}
+  .c5{background:linear-gradient(160deg,#be185d,#831843 50%,#0a1022)}
+  .c6{background:linear-gradient(160deg,#c2410c,#7c2d12 50%,#0a1022)}
+  .c7{background:linear-gradient(160deg,#475569,#1e293b 50%,#020617)}
+  .c8{background:linear-gradient(160deg,#0e7490,#164e63 50%,#0a1022)}
+  .c9{background:linear-gradient(160deg,#b45309,#7c2d12 40%,#0a1022)}
+  .dots{display:none}
+  h3{margin-top:30px;font-size:13px;color:var(--muted);font-weight:700}
+  .discord{margin-top:8px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid #a855f7;border-radius:10px;background:var(--panel);font-size:13px;line-height:1.8}
+  .discord a{color:#7dd3fc}
+  @media (max-width:720px){
+    .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:16px -16px 0;padding:0 16px 6px;scrollbar-width:none}
+    .cards::-webkit-scrollbar{display:none}
+    .slide{flex:0 0 84%;scroll-snap-align:center}
+    .dots{display:block;text-align:center;margin-top:8px;color:var(--muted);font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN untuk dikonfirmasi. Nama dan angka di sini dummy.</div>
+<main class="wrap">
+  <div class="top">
+    <div><h1>Rekap bulanan</h1><p class="sub">Cerita sebulan grup, tinggal di-screenshot.</p></div>
+    <div class="pick"><span class="select">November 2026 ▾</span><span class="btn">Salin link</span></div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+  <p class="dots">‹ geser untuk kartu berikutnya ›</p>
+
+  <h3>Pesan Discord tanggal 1, pukul 09.00 WIB</h3>
+  <div class="discord"><b>📖 Rekap November sudah terbit!</b><br>253 match · 137 jam · winrate grup 52%<br>👑 MVP: <b>Tika</b> · 🧗 Pendaki: <b>Raka</b> (+212 LP)<br><a>achylstic.online/bulanan?bulan=2026-11</a></div>
+</main>
+
+<script>
+const DD = 'https://ddragon.leagueoflegends.com/cdn/16.23.1/img';
+const icon = {Tika:4567, Raka:7, Andi:3180, Dewi:512, Maya:588, Bimo:29, Joko:4568, Sinta:4022, Rudi:23};
+const face = (n, cls = '') => `<img class="face ${cls}" src="${DD}/profileicon/${icon[n]}.png" alt="${n}">`;
+const champ = c => `<img class="champ" src="${DD}/champion/${c}.png" alt="${c}">`;
+const stats = list => `<div class="stats">${list.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const line = (n, title, text) => `<div class="line">${face(n)}<div><small>${title}</small><b>${n}</b><small>${text}</small></div></div>`;
+
+const cards = [
+  ['Achylstic', `<div class="label">November 2026</div><div class="huge">253</div><div class="big">match</div>${stats([['137','jam main'],['52%','winrate grup'],['12','pemain']])}<p class="joke">Sebulan penuh perjuangan. Sebagian bahkan menang.</p>`],
+  ['MVP bulan ini', `${face('Tika')}<div class="name">Tika</div><div class="label">Skor rata-rata tertinggi</div>${stats([['61.4','skor'],['3.8','KDA'],['42','game']])}<p class="joke">Tika menggendong. Punggungnya perlu dicek.</p>`],
+  ['Si Pendaki', `${face('Raka')}<div class="name">Raka</div><div class="huge" style="font-size:48px;margin-top:6px">+212</div><div class="label">LP · Gold III → Gold I</div><div class="label" style="opacity:.7;font-size:11px">sejak 19 Nov</div><p class="joke">Tangga ranked bukan masalah kalau naiknya pakai lift.</p>`],
+  ['Champion bulan ini', `<div class="two"><div>${champ('Yasuo')}<div class="name" style="font-size:19px">Yasuo</div><div class="label">Paling sering dimainkan · 48 game</div></div><div>${champ('Lulu')}<div class="name" style="font-size:19px">Lulu</div><div class="label">Paling jago · 78% menang dari 18 game</div></div></div><p class="joke">Yasuo dipilih terus, Lulu yang menang terus.</p>`],
+  ['Duo bulan ini', `<div class="pair">${face('Dewi','sm')}${face('Maya','sm')}</div><div class="name">Dewi &amp; Maya</div><div class="huge" style="font-size:48px;margin-top:6px">73%</div><div class="label">menang 11 dari 15 game bareng</div><p class="joke">Dipisah sebentar saja, dua-duanya kalah.</p>`],
+  ['Game paling gila', `${face('Andi','sm')}<div class="name">Andi</div><div class="stats">${champ('LeeSin')}</div><div class="huge" style="font-size:44px;margin-top:10px">18/1/12</div><div class="label">skor 112 · 14 Nov · Menang</div><p class="joke">Rekaman ini wajib disimpan. Kapan lagi.</p>`],
+  ['Momen sial', `<div class="two">${line('Rudi','Death terbanyak satu game','19 death · Teemo')}${line('Bimo','Kalah beruntun terpanjang','9 kali berturut-turut')}</div><p class="joke">Tenang, bulan depan masih ada. Sayangnya.</p>`],
+  ['Rajin dan begadang', `<div class="two">${line('Joko','Si Rajin','96 game sebulan')}${line('Sinta','Si Begadang','31 game lewat tengah malam')}</div><p class="joke">Ada yang rajin, ada yang lupa jam tidur.</p>`],
+  ['Kolektor lencana', `${face('Maya')}<div class="name">Maya</div><div class="huge" style="font-size:52px;margin-top:6px">5</div><div class="label">lencana tantangan bulan ini</div><div class="stats">${['👁️ 2','🤝 2','🛡️ 1'].map(x => `<div><b style="font-size:17px">${x}</b></div>`).join('')}</div><p class="joke">Lemari lencana Maya mulai penuh.</p>`],
+];
+document.getElementById('cards').innerHTML = cards.map(([kicker, body], i) =>
+  `<article class="slide c${i + 1}"><div class="kicker">${kicker}</div>${body}<div class="foot">ACHYLSTIC · NOV 2026 · ${i + 1}/${cards.length}</div></article>`).join('');
+</script>
+</body>
+</html>

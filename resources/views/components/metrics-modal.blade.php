@@ -54,9 +54,11 @@
                                             :aria-pressed="! hidden.includes({{ $player['id'] }})"
                                             :class="hidden.includes({{ $player['id'] }}) ? 'opacity-30 grayscale' : ''"
                                             title="{{ $player['name'] }} ({{ $player['champion_name'] }})"
-                                            class="rounded-lg outline-none transition focus-visible:ring-2 focus-visible:ring-sky-400">
+                                            class="relative rounded-lg outline-none transition focus-visible:ring-2 focus-visible:ring-sky-400">
                                         <x-champion-icon :name="$player['champion_name']" :id="$player['champion_id']" size="size-10"
                                                          style="box-shadow: 0 0 0 2px {{ $player['color'] }}" />
+                                        {{-- Final level, shown with the Exp chart --}}
+                                        <span x-show="metric === 'xp'" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-slate-950 px-1 text-[10px] font-bold leading-4 text-white ring-1 ring-slate-600">Lv {{ last($player['levels']) }}</span>
                                     </button>
                                 @endforeach
                             </div>

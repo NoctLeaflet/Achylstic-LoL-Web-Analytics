@@ -51,6 +51,7 @@ class MatchMetricsTest extends TestCase
         $this->assertSame([500, 900, 1500], $result['alpha']['metrics']['gold']);
         $this->assertSame([0, 150, 600], $result['alpha']['metrics']['damage']);
         $this->assertSame([0, 400, 900], $result['alpha']['metrics']['xp']);
+        $this->assertSame([0, 0, 0], $result['alpha']['metrics']['level']);   // these frames carry no level
         $this->assertSame([0, 10, 24], $result['alpha']['metrics']['cs']);   // lane + jungle minions
         $this->assertSame([500, 700, 1100], $result['beta']['metrics']['gold']);
     }
@@ -111,6 +112,21 @@ class MatchMetricsTest extends TestCase
         // Blue and red team use different colour families.
         $this->assertNotSame($metrics['players'][0]['color'], $metrics['players'][5]['color']);
         $this->assertSame(['blue', 'red'], [$metrics['players'][0]['team'], $metrics['players'][5]['team']]);
+    }
+
+    public function test_levels_come_from_the_timeline_or_else_from_the_experience(): void
+    {
+        $match = $this->matchWithMetrics();
+        [$first, $second] = $match->participants()->orderBy('id')->take(2)->get();
+        $first->update(['team_position' => 'MIDDLE', 'metrics' => ['gold' => [1, 2, 3], 'xp' => [0, 659, 30000]]]);
+        $second->update(['team_position' => 'TOP', 'metrics' => ['gold' => [1, 2, 3], 'xp' => [0, 660, 30000], 'level' => [1, 4, 19]]]);
+
+        $metrics = $this->get(route('matches.show', $match->match_id))->assertSee('Lv ')->viewData('metrics');
+        $levels = array_column($metrics['players'], 'levels', 'id');
+
+        $this->assertSame([1, 2, 18], $levels[$first->id]);
+        $this->assertSame([1, 4, 19], $levels[$second->id]);
+        $this->assertSame([0, 280, 18360], [$metrics['levelXp'][1], $metrics['levelXp'][2], $metrics['levelXp'][18]]);
     }
 
     public function test_there_is_no_metrics_button_without_timeline_numbers(): void

@@ -134,6 +134,7 @@ class DataDragonStaticDataTest extends TestCase
         // Data Dragon is back and the short "it failed" memory has run out.
         $up = true;
         $this->travel(6)->minutes();
+        $this->app->forgetScopedInstances();   // a later request: cache reads are memoised within one
 
         $this->assertArrayHasKey(1055, $this->service()->items());
     }
@@ -157,6 +158,7 @@ class DataDragonStaticDataTest extends TestCase
 
         $this->service()->items();
         Cache::put('ddragon.version', '16.2.1');
+        $this->app->forgetScopedInstances();   // a later request
         $this->service()->items();
 
         Http::assertSentCount(2);

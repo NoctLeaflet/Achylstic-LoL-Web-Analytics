@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Halaman awal Build</title>
+<style>
+  :root{--bg:#020617;--panel:#0b1224;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--green:#34d399;--red:#fb7185;--gold:#fbbf24;--sky:#38bdf8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 40px}
+  .banner{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);padding:30px 22px;text-align:center;background:#111a33}
+  .banner .bg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);opacity:.34}.banner .bg img{width:100%;height:100%;object-fit:cover;object-position:center top}
+  .banner:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#020617e6 20%,#02061788)}
+  .banner>div{position:relative;z-index:1}.banner h1{font-size:30px}.banner p{color:#cbd5e1;font-size:13px}
+  .search{margin:16px auto 0;width:100%;max-width:520px;display:block;border:1px solid #475569;border-radius:99px;padding:13px 20px;background:#020617ee;color:var(--text);font-size:15px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .chip{display:flex;align-items:center;gap:7px;border:1px solid #334155;background:#020617cc;border-radius:99px;padding:4px 13px 4px 5px;font-size:12px;font-weight:700;color:var(--muted)}
+  .chip img{width:26px;height:26px;border-radius:50%}.chip.on{border-color:#0ea5e9;color:#fff;background:#0c4a6e}.chip.all{padding:8px 14px}
+  h2{font-size:17px}.sub{color:var(--muted);font-size:12px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:26px 0 12px}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .recipe{border-radius:16px;overflow:hidden;border:1px solid #b45309;background:var(--panel);box-shadow:0 0 28px #f59e0b18}
+  .art{position:relative;height:118px}.art img{width:100%;height:100%;object-fit:cover;object-position:center 20%}.art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b122400 35%,#0b1224)}
+  .art div{position:absolute;left:13px;bottom:4px;z-index:1}.art b{font-size:19px;display:block}.art span{font-size:11px;color:#cbd5e1}
+  .tag{position:absolute;right:9px;top:9px;z-index:1;background:#020617d9;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;color:var(--gold)}
+  .body{padding:10px 13px 13px}
+  .kit{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .it{width:34px;height:34px;border-radius:8px;border:1px solid #334155;display:block}.sp{width:24px;height:24px;border-radius:5px}
+  .key{width:38px;height:38px;border-radius:50%;background:#1e293b;padding:2px}.arr{color:var(--dim);font-size:11px}
+  .by{display:flex;gap:8px;align-items:center;margin-top:11px;border-top:1px solid var(--line);padding-top:9px;font-size:12px;color:var(--muted)}.by img{width:28px;height:28px;border-radius:50%;border:2px solid #b45309}.by b{color:var(--text)}
+  .tabs{display:inline-flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel)}
+  .tabs span{padding:5px 12px;border-radius:7px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}.tabs .on{background:#0c4a6e;color:#bae6fd}
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:11px;min-width:0;cursor:pointer}.row:hover{border-color:#0ea5e9}
+  .champ{width:60px;height:60px;border-radius:12px;flex:none}
+  .info{flex:1;min-width:0}.title{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.title b{font-size:15px}.title span{font-size:12px;color:var(--muted)}
+  .row .kit{margin-top:6px;gap:4px}.row .it{width:28px;height:28px;border-radius:6px}.row .key{width:30px;height:30px}.row .sp{width:20px;height:20px}
+  .gap{width:7px}
+  .g{color:var(--green)}.r{color:var(--red)}
+  .more{display:block;margin:14px auto 0;border:1px solid #334155;border-radius:9px;padding:9px 18px;background:var(--panel);color:var(--text);font-weight:700}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+  .panel{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px}
+  .line{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #1e293b99}.line:first-of-type{border-top:0}.line img{width:32px;height:32px;border-radius:8px}.line div{flex:1;font-size:13px;font-weight:700}.line small{display:block;font-size:11px;font-weight:400;color:var(--muted)}.line em{font-style:normal;font-weight:800}
+  .foot{color:var(--dim);font-size:12px;margin-top:16px}
+  @media(max-width:760px){.three,.list,.two{grid-template-columns:1fr}.banner{padding:22px 14px}.banner h1{font-size:23px}.champ{width:48px;height:48px}.row .it{width:25px;height:25px}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN, angka dan nama dummy</div>
+<div class="wrap">
+  <div class="banner"><div class="bg" id="bg"></div><div>
+    <h1>Mau main apa hari ini?</h1><p>Contek rune, item, dan spell dari game teman sendiri.</p>
+    <input class="search" id="search" placeholder="🔍 Cari champion... (misal: Lee Sin)">
+    <div class="chips" id="chips"></div>
+  </div></div>
+
+  <div class="bar"><div><h2>🔥 Resep paling manjur</h2><span class="sub">Winrate tertinggi, minimal 8 game</span></div></div>
+  <div class="three" id="recipes"></div>
+
+  <div class="bar"><div class="tabs" id="lanes"></div><div class="tabs"><span class="on">Paling sering</span><span>Winrate</span><span>Baru dimainkan</span></div></div>
+  <div class="list" id="list"></div>
+  <button class="more">Tampilkan semua (42)</button>
+
+  <div class="two">
+    <section class="panel"><h2>Item favorit grup</h2><div id="items"></div></section>
+    <section class="panel"><h2>Rune utama favorit</h2><div id="keys"></div></section>
+  </div>
+  <p class="foot">Dari game member grup saja, jadi sampelnya kecil. Ini bukan statistik global.</p>
+</div>
+<script>
+const dd='https://ddragon.leagueoflegends.com/cdn', v=dd+'/15.1.1/img';
+const item=i=>`${v}/item/${i}.png`, champ=c=>`${v}/champion/${c}.png`, face=n=>`${v}/profileicon/${n}.png`, spell=s=>`${v}/spell/${s}.png`, art=c=>`${dd}/img/champion/splash/${c}_0.jpg`;
+const $=id=>document.getElementById(id);
+const people={Raka:588,Sari:7,Bima:23,Dewi:28};
+$('bg').innerHTML=['Ahri','LeeSin','Jinx','Garen','Leona'].map(c=>`<img src="${art(c)}" alt="">`).join('');
+$('chips').innerHTML='<span class="chip all on">Semua member</span>'+Object.entries(people).map(([n,f])=>`<span class="chip"><img src="${face(f)}" alt="">${n}</span>`).join('');
+// name, image, lane, games, winrate, keystone, items, spells, player
+const list=[
+ ['Ashe','Ashe','ADC',57,56,'PressTheAttack',[1055,6672,3006,3085],['SummonerFlash','SummonerHaste'],'Raka'],
+ ['Hwei','Hwei','Mid',34,50,'ArcaneComet',[1056,6655,3020,3089],['SummonerFlash','SummonerTeleport'],'Sari'],
+ ['Senna','Senna','Support',33,55,'GraspOfTheUndying',[3865,3071,3009,3094],['SummonerFlash','SummonerHeal'],'Bima'],
+ ['Jhin','Jhin','ADC',31,29,'FleetFootwork',[1055,6676,3009,3094],['SummonerFlash','SummonerBarrier'],'Raka'],
+ ['Volibear','Volibear','Top',29,69,'PressTheAttack',[1054,3084,3047,3065],['SummonerFlash','SummonerTeleport'],'Dewi'],
+ ['Lee Sin','LeeSin','Jungle',24,58,'Conqueror',[1103,6692,3047,3071],['SummonerFlash','SummonerSmite'],'Bima'],
+ ['Leona','Leona','Support',23,61,'Aftershock',[3865,3190,3047,3075],['SummonerFlash','SummonerDot'],'Sari'],
+ ['Naafiri','Naafiri','Jungle',23,78,'Electrocute',[1103,6692,3158,3814],['SummonerFlash','SummonerSmite'],'Dewi']];
+let runes={}, lane='Semua';
+const key=k=>runes[k]?`<img class="key" src="${dd}/img/${runes[k].icon}" alt="${runes[k].name}">`:'<span class="key"></span>';
+const kit=c=>`<div class="kit">${key(c[5])}<span class="gap"></span>${c[6].map(i=>`<img class="it" src="${item(i)}" alt="">`).join('<span class="arr">›</span>')}<span class="gap"></span>${c[7].map(s=>`<img class="sp" src="${spell(s)}" alt="">`).join('')}</div>`;
+function draw(){
+  const q=$('search').value.toLowerCase();
+  $('recipes').innerHTML=[...list].sort((a,b)=>b[4]-a[4]).slice(0,3).map(c=>`<article class="recipe"><div class="art"><img src="${art(c[1])}" alt=""><span class="tag">${c[4]}% menang</span><div><b>${c[0]}</b><span>${c[2]} · ${c[3]} game</span></div></div><div class="body">${kit(c)}<div class="by"><img src="${face(people[c[8]])}" alt="">Paling jago: <b>${c[8]}</b></div></div></article>`).join('');
+  $('lanes').innerHTML=['Semua','Top','Jungle','Mid','ADC','Support'].map(l=>`<span class="${l===lane?'on':''}" data-lane="${l}">${l}</span>`).join('');
+  $('list').innerHTML=list.filter(c=>(lane==='Semua'||c[2]===lane)&&c[0].toLowerCase().includes(q)).map(c=>`<article class="row"><img class="champ" src="${champ(c[1])}" alt=""><div class="info"><div class="title"><b>${c[0]}</b><span>${c[3]} game · <b class="${c[4]>=50?'g':'r'}" style="font-size:12px">${c[4]}%</b></span></div>${kit(c)}</div></article>`).join('')||'<p class="sub">Tidak ada champion yang cocok.</p>';
+  $('keys').innerHTML=[['Conqueror','212 game',54],['PressTheAttack','160 game',57],['Electrocute','141 game',49]].map(([k,g,w])=>`<div class="line">${runes[k]?`<img src="${dd}/img/${runes[k].icon}" alt="">`:''}<div>${runes[k]?runes[k].name:k}<small>${g}</small></div><em class="${w>=50?'g':'r'}">${w}%</em></div>`).join('');
+}
+$('items').innerHTML=[[3071,'Black Cleaver','188 game',55],[3089,"Rabadon's Deathcap",'142 game',61],[3075,'Thornmail','97 game',48]].map(([i,n,g,w])=>`<div class="line"><img src="${item(i)}" alt=""><div>${n}<small>${g}</small></div><em class="${w>=50?'g':'r'}">${w}%</em></div>`).join('');
+document.addEventListener('click',e=>{if(e.target.dataset.lane){lane=e.target.dataset.lane;draw()}});
+$('search').addEventListener('input',draw);
+draw();
+fetch(dd+'/15.1.1/data/en_US/runesReforged.json').then(r=>r.json()).then(trees=>{trees.flatMap(t=>t.slots.flatMap(s=>s.runes)).forEach(r=>runes[r.key]=r);draw()});
+</script>
+</body>
+</html>

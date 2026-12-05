@@ -8,10 +8,12 @@ use App\Models\LiveGame;
 use App\Models\Player;
 use App\Services\Stats\ChampionStats;
 use App\Services\Stats\ClimberOfTheWeek;
+use App\Services\Stats\GroupRecords;
 use App\Services\Stats\LeaderboardBuilder;
 use App\Services\Stats\LeaderboardExtras;
 use App\Services\Stats\LeaderboardPeriod;
 use App\Services\Stats\PairStats;
+use App\Services\Stats\PlayerQuips;
 use App\Services\Stats\RankGoal;
 use App\Services\Stats\RoleCoverage;
 use App\Services\Stats\RoleWinrates;
@@ -37,6 +39,8 @@ class LeaderboardController extends Controller
         PairStats $pairs,
         RoleWinrates $roleWinrates,
         ServerActivity $activity,
+        PlayerQuips $playerQuips,
+        GroupRecords $records,
     ): View {
         $queue = RankedQueue::fromSlug($request->query('queue'));
         $period = LeaderboardPeriod::fromSlug($request->query('period'));
@@ -68,6 +72,8 @@ class LeaderboardController extends Controller
             'duos' => $this->bestDuos($pairs, $playerIds),
             'roleWinrates' => $roleWinrates->build(),
             'serverActivity' => $activity->build(),
+            'quips' => $playerQuips->forPlayers(collect($rows)->pluck('player')),
+            'records' => $records->build(),
             // Friends in a game right now, by player id (the table is filled by riot:sync-live).
             'liveGames' => LiveGame::current()->whereHas('player', fn ($q) => $q->where('is_active', true))->with('player')->get()->keyBy('player_id'),
         ]);

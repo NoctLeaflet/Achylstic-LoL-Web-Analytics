@@ -3,43 +3,36 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MatchQueue;
-use App\Models\Player;
-use App\Services\Stats\PairStats;
+use App\Services\Stats\Synergy;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/**
- * Ranks the pairs of tracked friends by how well they do on the same team, and
- * points out the most played duo and the biggest rivalry.
- */
+/** The Synergy page: which friends do best on the same team. */
 class DuoController extends Controller
 {
-    /** A duo needs this many games together to be ranked (fewer say nothing). */
-    public const MIN_GAMES = 3;
+    private const SORTS = ['winrate' => 'Winrate', 'games' => 'Paling sering', 'worst' => 'Perlu terapi'];
 
-    public function __invoke(Request $request, PairStats $pairStats): View
+    public function __invoke(Request $request, Synergy $synergy): View
     {
         $mode = MatchQueue::fromSlug($request->query('mode'));
         $mode = in_array($mode, MatchQueue::tracked(), true) ? $mode : null;
+        $sort = $request->query('sort');
+        $sort = is_string($sort) && isset(self::SORTS[$sort]) ? $sort : 'winrate';
 
-        $players = Player::active()->orderBy('id')->get()->keyBy('id');
+        $data = $synergy->build($mode);
+        $numbered = collect($data['ranked'])->map(fn (array $pair, int $index) => $pair + ['place' => $index + 1]);
 
-        $pairs = collect($pairStats->among($players->modelKeys(), $mode))
-            ->map(fn (array $pair) => $pair + ['first' => $players[$pair['a']], 'second' => $players[$pair['b']]]);
+        $list = match ($sort) {
+            'games' => $numbered->sortByDesc('games'),
+            'worst' => $numbered->reverse(),
+            default => $numbered->slice(3),   // the best three are on the podium
+        };
 
-        $ranked = $pairs
-            ->filter(fn (array $pair) => $pair['together']['games'] >= self::MIN_GAMES)
-            ->sort(fn (array $x, array $y) => [$y['together']['winrate'], $y['together']['games'], $x['a'], $x['b']] <=> [$x['together']['winrate'], $x['together']['games'], $y['a'], $y['b']])
-            ->values();
-
-        $playedTogether = $pairs->filter(fn (array $pair) => $pair['together']['games'] > 0);
-
-        return view('duos', [
-            'ranked' => $ranked->all(),
-            'minGames' => self::MIN_GAMES,
-            'unranked' => $playedTogether->count() - $ranked->count(),
-            'mostPlayed' => $playedTogether->sortByDesc(fn (array $pair) => $pair['together']['games'])->first(),
-            'rivalry' => $pairs->filter(fn (array $pair) => $pair['versus']['games'] > 0)->sortByDesc(fn (array $pair) => $pair['versus']['games'])->first(),
+        return view('duos', $data + [
+            'list' => $list->values()->all(),
+            'sort' => $sort,
+            'sorts' => self::SORTS,
+            'minGames' => Synergy::MIN_GAMES,
             'mode' => $mode,
             'modes' => MatchQueue::tracked(),
         ]);

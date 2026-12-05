@@ -3,92 +3,214 @@
 @section('title', config('app.name').' · League of Legends Analysis')
 @section('description', config('app.name').' memantau akun League of Legends kamu dan teman satu grup, lalu membandingkan performa lewat leaderboard, grafik LP, dan detail match.')
 
+@php
+    $ddragon = app(\App\Services\Riot\DataDragonService::class);
+    $number = fn (int $value) => number_format($value, 0, ',', '.');
+    $stats = [
+        ['Pemain dipantau', $playerCount, '#38bdf8'],
+        ['Match tercatat', $matchCount, '#a78bfa'],
+        ['Jam bermain', $hours, '#f472b6'],
+        ['Total kill', $kills, '#fbbf24'],
+    ];
+    $highlightColors = ['climber' => '#fbbf24', 'game' => '#a78bfa', 'duo' => '#f472b6'];
+    // Podium places: colour, medal and the column on wide screens (second, first, third).
+    $places = [
+        1 => ['#fbbf24', '🥇', 'order-2'],
+        2 => ['#94a3b8', '🥈', 'order-1'],
+        3 => ['#d97706', '🥉', 'order-3'],
+    ];
+    $tiles = [
+        ['leaderboard', 'Leaderboard', 'Rank, LP, dan winrate', '🏆', 'Garen', '#0ea5e9'],
+        ['live', 'Live', 'Siapa lagi main', '🔴', 'Jhin', '#e11d48'],
+        ['matches.index', 'Matches', 'Riwayat semua game', '⚔️', 'Yasuo', '#8b5cf6'],
+        ['duos', 'Synergy', 'Pasangan paling klop', '💞', 'Xayah', '#ec4899'],
+        ['draft', 'Tim Building', 'Role, pick, dan ban', '🧩', 'Azir', '#14b8a6'],
+        ['champions', 'Champion', 'Yang dimainkan grup', '🐾', 'Ahri', '#f59e0b'],
+        ['builds', 'Build', 'Contek rune dan item', '🛠️', 'Ornn', '#22c55e'],
+        ['compare', 'Compare', 'Adu 2 sampai 5 pemain', '📊', 'Zed', '#6366f1'],
+        ['duel', 'Duel', 'Satu lawan satu', '🥊', 'Draven', '#ef4444'],
+        ['formation', 'Formasi 5', 'Lima terbaik', '🌟', 'Leona', '#eab308'],
+        ['challenges', 'Tantangan', 'Misi tiap minggu', '🎯', 'Ekko', '#06b6d4'],
+        ['monthly', 'Rekap bulanan', 'Cerita sebulan grup', '🎁', 'Lux', '#d946ef'],
+    ];
+@endphp
+
 @section('content')
     {{-- Hero --}}
-    <section class="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b from-indigo-950/60 via-slate-900/40 to-transparent px-5 py-10 text-center sm:px-10 sm:py-14">
-        <div class="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-72 max-w-2xl rounded-full bg-indigo-500/20 blur-3xl" aria-hidden="true"></div>
-
-        <img src="{{ asset('images/logo.webp') }}" alt="{{ config('app.name') }} — League of Legends Analysis"
-             width="1774" height="887" fetchpriority="high"
-             class="relative mx-auto h-auto w-full max-w-md drop-shadow-[0_8px_40px_rgba(99,102,241,0.35)] sm:max-w-xl">
-
-        <h1 class="relative mx-auto mt-6 max-w-2xl text-2xl font-semibold tracking-tight text-white sm:text-4xl">
-            Siapa yang paling <span class="text-sky-300">carry</span> di grupmu?
-        </h1>
-        <p class="relative mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-            {{ config('app.name') }} memantau akun League of Legends milik kamu dan teman-teman satu grup, lalu
-            membandingkan performa kalian lewat leaderboard, grafik LP, dan detail setiap match.
-        </p>
-
-        <div class="relative mt-7 flex flex-wrap items-center justify-center gap-3">
-            <a href="{{ route('leaderboard') }}"
-               class="rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400">Lihat Leaderboard</a>
-            <a href="{{ route('compare') }}"
-               class="rounded-lg border border-slate-600 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:bg-slate-800">Bandingkan pemain</a>
+    <section class="relative overflow-hidden rounded-3xl border border-indigo-900 bg-[#0f0b2e] px-4 py-7 text-center sm:px-8">
+        <div class="pointer-events-none absolute inset-0 flex" aria-hidden="true">
+            @foreach (['Jinx', 'Yasuo', 'Ahri', 'LeeSin', 'Leona', 'Zed'] as $i => $champion)
+                <span @class(['-mx-0.5 flex-1 -skew-x-6 overflow-hidden', 'hidden sm:block' => $i > 2])>
+                    <img src="{{ $ddragon->championSplash($champion) }}" alt=""
+                         class="h-full w-[140%] max-w-none -translate-x-[14%] skew-x-6 object-cover object-top opacity-75">
+                </span>
+            @endforeach
         </div>
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true"
+             style="background:radial-gradient(ellipse at 50% 40%,#1e1b4be0 22%,#0f0b2e55 58%,#02061700),linear-gradient(180deg,#4c1d9522,#020617e0)"></div>
 
-        <dl class="relative mx-auto mt-9 grid max-w-md grid-cols-2 gap-3 text-center">
-            <div class="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3">
-                <dt class="text-xs uppercase tracking-wide text-slate-500">Pemain dipantau</dt>
-                <dd class="mt-1 text-2xl font-semibold tabular-nums text-white">{{ number_format($playerCount, 0, ',', '.') }}</dd>
+        <div class="relative">
+            <img src="{{ asset('images/logo.webp') }}" alt="{{ config('app.name') }} — League of Legends Analysis"
+                 width="1774" height="887" fetchpriority="high"
+                 class="mx-auto h-auto w-[min(470px,92%)] drop-shadow-[0_6px_34px_rgba(129,140,248,0.65)]">
+
+            <h1 class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-4xl">
+                Siapa yang paling <span class="text-indigo-300">carry</span> di grupmu?
+            </h1>
+            <p class="mx-auto mt-2 max-w-xl text-sm text-slate-300">Rank, match, dan drama teman satu grup, dikumpulkan di satu tempat.</p>
+
+            <div class="mt-5 flex flex-wrap justify-center gap-2.5 text-sm font-bold">
+                <a href="{{ route('leaderboard') }}"
+                   class="fx-lift rounded-full border border-indigo-400 bg-indigo-600 px-5 py-2.5 text-white shadow-[0_0_18px_#6366f155] transition hover:bg-indigo-500">🏆 Lihat Leaderboard</a>
+                <a href="{{ route('compare') }}"
+                   class="fx-lift rounded-full border border-white/20 bg-slate-950/60 px-5 py-2.5 text-white">⚔️ Bandingkan pemain</a>
+                <a href="{{ route('draft') }}"
+                   class="fx-lift rounded-full border border-white/20 bg-slate-950/60 px-5 py-2.5 text-white">🧩 Susun draft</a>
             </div>
-            <div class="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3">
-                <dt class="text-xs uppercase tracking-wide text-slate-500">Match tercatat</dt>
-                <dd class="mt-1 text-2xl font-semibold tabular-nums text-white">{{ number_format($matchCount, 0, ',', '.') }}</dd>
-            </div>
-        </dl>
+
+            <dl class="mx-auto mt-6 grid max-w-3xl grid-cols-2 gap-2.5 sm:grid-cols-4">
+                @foreach ($stats as [$label, $value, $color])
+                    <div class="flex flex-col rounded-2xl border bg-slate-950/70 p-3"
+                         style="border-color:{{ $color }};box-shadow:inset 0 -22px 34px -22px {{ $color }}">
+                        <dt class="order-2 text-[11px] uppercase tracking-wider text-slate-300">{{ $label }}</dt>
+                        <dd class="text-2xl font-bold tabular-nums" style="color:{{ $color }}">{{ $number($value) }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </div>
     </section>
 
-    {{-- What it does --}}
-    <section class="mt-12" aria-labelledby="fitur">
-        <h2 id="fitur" class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Apa yang bisa kamu lihat di sini?</h2>
-        <p class="mt-1 text-sm text-slate-400">Riot hanya menunjukkan rank kamu saat ini. Di sini riwayatnya disimpan, jadi semuanya bisa dibandingkan.</p>
+    {{-- Friends in a game --}}
+    @if ($live)
+        <a href="{{ route('live') }}"
+           class="mt-3.5 flex flex-wrap items-center gap-3 rounded-2xl border border-rose-800 bg-gradient-to-r from-rose-950/80 to-slate-900 px-4 py-3 transition hover:border-rose-500">
+            <span class="size-2.5 animate-pulse rounded-full bg-rose-400 ring-4 ring-rose-400/20" aria-hidden="true"></span>
+            <span class="flex -space-x-2">
+                @foreach (array_slice($live['players'], 0, 5) as $friend)
+                    <x-profile-icon :player="$friend" size="size-9" class="ring-2! ring-rose-400!" />
+                @endforeach
+            </span>
+            <span class="min-w-0">
+                <span class="block text-sm font-bold text-white">{{ $live['title'] }}</span>
+                <span class="block text-xs text-rose-300">{{ $live['detail'] }}</span>
+            </span>
+            <span class="w-full text-sm font-bold text-rose-300 sm:ml-auto sm:w-auto">Pantau Live →</span>
+        </a>
+    @endif
 
-        @php
-            $features = [
-                ['Leaderboard', 'Peringkat teman satu grup berdasarkan tier, divisi, dan LP, lengkap dengan winrate dan Climber of the Week.', 'M3 17l6-6 4 4 8-8M14 7h7v7'],
-                ['Grafik LP', 'Naik turunnya LP dari waktu ke waktu, karena snapshot rank disimpan secara berkala.', 'M4 19V5m0 14h16M8 15l3-4 3 2 4-6'],
-                ['Compare', 'Adu 2 sampai 5 pemain dengan radar chart dan grafik batang: KDA, CS, damage, vision, dan gold per menit.', 'M12 3v18M5 8l-3 7h6L5 8zm14 0l-3 7h6l-3-7zM5 8h14'],
-                ['Detail match', 'Scoreboard 10 pemain dengan skor, badge MVP dan ACE, plus item, skill, dan rune tiap pemain.', 'M5 4h14v16H5zM9 8h6M9 12h6M9 16h3'],
-                ['Duo & head-to-head', 'Rekor win dan lose saat satu tim dan saat berhadapan dengan teman sendiri.', 'M16 11a4 4 0 10-8 0m-4 9a8 8 0 0116 0'],
-                ['Notifikasi Discord', 'Kabar match baru, naik atau turun rank, dan win streak bisa dikirim ke server Discord grup.', 'M15 17h5l-1.4-1.4A7 7 0 0018 11V8a6 6 0 10-12 0v3a7 7 0 01-.6 4.6L4 17h5m6 0a3 3 0 11-6 0'],
-            ];
-        @endphp
-        <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($features as [$title, $text, $icon])
-                <article class="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
-                    <span class="flex size-10 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-300">
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icon }}"/></svg>
+    {{-- This week --}}
+    @if ($highlights)
+        <section class="mt-8" aria-labelledby="sorotan">
+            <h2 id="sorotan" class="text-lg font-bold text-white">✨ Sorotan minggu ini</h2>
+            <div class="fx-rise mt-3 grid gap-3 md:grid-cols-3">
+                @foreach ($highlights as $card)
+                    @php $color = $highlightColors[$card['kind']]; @endphp
+                    <a href="{{ $card['url'] }}"
+                       class="fx-lift flex min-h-56 flex-col justify-end rounded-2xl border bg-slate-900 p-3.5"
+                       style="--fx:{{ $color }};border-color:{{ $color }};box-shadow:0 0 30px -8px {{ $color }}">
+                        @if ($card['splash'])
+                            <img src="{{ $card['splash'] }}" alt="" loading="lazy" class="fx-zoom absolute inset-0 size-full object-cover object-[center_18%]">
+                        @endif
+                        <span class="absolute inset-0 bg-gradient-to-b from-transparent from-20% to-slate-950/95 to-80%" aria-hidden="true"></span>
+                        <span class="relative">
+                            <span class="block text-[10px] font-black uppercase tracking-widest" style="color:{{ $color }}">{{ $card['label'] }}</span>
+                            <span class="mt-1.5 flex items-center gap-2.5">
+                                <span class="flex shrink-0 -space-x-4">
+                                    @foreach ($card['players'] as $friend)
+                                        <x-profile-icon :player="$friend" size="size-10" class="ring-2! ring-white/70!" />
+                                    @endforeach
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="block truncate text-lg font-bold text-white">{{ $card['title'] }}</span>
+                                    <span class="block text-xs text-slate-300">{{ $card['detail'] }}</span>
+                                </span>
+                            </span>
+                            @if ($card['joke'])
+                                <span class="mt-2 block text-xs italic text-slate-200">💬 {{ $card['joke'] }}</span>
+                            @endif
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    {{-- Top of the leaderboard --}}
+    @if ($podium)
+        <section class="mt-8" aria-labelledby="puncak">
+            <h2 id="puncak" class="text-lg font-bold text-white">👑 Puncak klasemen <span class="text-sm font-medium text-slate-500">{{ \App\Enums\MatchQueue::from($podium['queue']->slug())->label() }}</span></h2>
+            <ol class="mt-3 grid grid-cols-[1fr_1.15fr_1fr] items-end gap-2 sm:gap-3">
+                @foreach ($podium['rows'] as $row)
+                    @php [$color, $medal, $order] = $places[$row['position']]; @endphp
+                    <li class="{{ $order }} min-w-0">
+                        <a href="{{ route('players.show', $row['player']) }}"
+                           @class(['fx-lift flex flex-col items-center rounded-2xl border px-2 text-center', 'py-7' => $row['position'] === 1, 'py-4' => $row['position'] !== 1])
+                           style="--fx:{{ $color }};border-color:{{ $color }};background:linear-gradient(180deg,color-mix(in srgb,{{ $color }} 28%,#0b1224),#0b1224 75%);{{ $row['position'] === 1 ? 'box-shadow:0 0 34px -6px '.$color : '' }}">
+                            <span class="text-2xl" aria-label="Peringkat {{ $row['position'] }}">{{ $medal }}</span>
+                            <x-profile-icon :player="$row['player']" :size="$row['position'] === 1 ? 'size-20' : 'size-16'" class="ring-3!" style="--tw-ring-color:{{ $color }}" />
+                            <span class="mt-1.5 block w-full truncate font-bold text-white">{{ $row['player']->name }}</span>
+                            <span class="text-xs text-slate-300">
+                                @foreach (explode(' · ', \App\Services\Stats\RankScore::label($row['snapshot']->tier, $row['snapshot']->rank, $row['snapshot']->league_points)) as $part)
+                                    <span class="inline-block whitespace-nowrap">{{ $part }}</span>
+                                @endforeach
+                            </span>
+                            @if ($row['winrate'] !== null)
+                                <span class="text-xs text-slate-400">{{ round($row['winrate']) }}% menang</span>
+                            @endif
+                        </a>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
+
+    {{-- Every page, as picture tiles --}}
+    <section class="mt-8" aria-labelledby="jelajahi">
+        <h2 id="jelajahi" class="text-lg font-bold text-white">🗺️ Jelajahi</h2>
+        <div class="fx-rise mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            @foreach ($tiles as [$route, $title, $text, $icon, $champion, $color])
+                <a href="{{ route($route) }}"
+                   style="--fx:{{ $color }}" class="fx-lift flex h-32 flex-col justify-end rounded-2xl border border-slate-800 bg-slate-900 p-3">
+                    <img src="{{ $ddragon->championSplash($champion) }}" alt="" loading="lazy"
+                         class="fx-zoom absolute inset-0 size-full object-cover object-[center_22%]">
+                    <span class="absolute inset-0" aria-hidden="true"
+                          style="background:linear-gradient(180deg,color-mix(in srgb,{{ $color }} 26%,transparent) 10%,#020617e6 92%)"></span>
+                    <span class="relative">
+                        <span class="block text-xl leading-tight" aria-hidden="true">{{ $icon }}</span>
+                        <span class="block font-bold text-white">{{ $title }}</span>
+                        <span class="block text-[11px] text-slate-200">{{ $text }}</span>
                     </span>
-                    <h3 class="mt-3 font-semibold text-white">{{ $title }}</h3>
-                    <p class="mt-1 text-sm leading-relaxed text-slate-400">{{ $text }}</p>
-                </article>
+                </a>
             @endforeach
         </div>
     </section>
 
-    {{-- How it works --}}
-    <section class="mt-12" aria-labelledby="cara-kerja">
-        <h2 id="cara-kerja" class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Cara kerjanya</h2>
-        <ol class="mt-5 grid gap-3 sm:grid-cols-3">
-            @foreach ([
-                ['Admin menambah teman', 'Cukup masukkan Riot ID seperti Nama#TAG lewat halaman admin.'],
-                ['Data disinkronkan otomatis', 'Rank dan match diambil dari Riot API di latar belakang, lalu disimpan.'],
-                ['Lihat dan bandingkan', 'Buka leaderboard, grafik, dan detail match kapan saja, tanpa menunggu Riot.'],
-            ] as $i => [$title, $text])
-                <li class="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
-                    <span class="flex size-8 items-center justify-center rounded-full bg-sky-500/15 text-sm font-semibold text-sky-300">{{ $i + 1 }}</span>
-                    <h3 class="mt-3 font-semibold text-white">{{ $title }}</h3>
-                    <p class="mt-1 text-sm leading-relaxed text-slate-400">{{ $text }}</p>
-                </li>
-            @endforeach
-        </ol>
-    </section>
+    {{-- Latest matches --}}
+    @if ($recent)
+        <section class="mt-8" aria-labelledby="terakhir">
+            <h2 id="terakhir" class="text-lg font-bold text-white">⏱️ Baru saja dimainkan</h2>
+            <div class="mt-3 grid gap-2.5 md:grid-cols-2">
+                @foreach ($recent as ['game' => $game, 'others' => $others])
+                    @php $color = $game['win'] ? '#34d399' : '#fb7185'; @endphp
+                    <a href="{{ route('matches.show', $game['match_id']) }}"
+                       class="fx-lift flex items-center gap-3 rounded-2xl border border-l-4 border-slate-800 px-3 py-2.5"
+                       style="--fx:{{ $color }};border-left-color:{{ $color }};background:linear-gradient(90deg,color-mix(in srgb,{{ $color }} 18%,#0b1224),#0b1224 60%)">
+                        <x-champion-icon :name="$game['champion_name']" :id="$game['champion_id']" size="size-11" />
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate font-bold text-white">
+                                {{ $game['player']->name }}@if ($others > 0) <span class="font-medium text-slate-400">+{{ $others }} teman</span>@endif
+                                <span style="color:{{ $color }}">{{ $game['win'] ? 'Win' : 'Lose' }}</span>
+                            </span>
+                            <span class="block text-xs text-slate-400">{{ $game['kills'] }}/{{ $game['deaths'] }}/{{ $game['assists'] }} · {{ $game['queue'] }}</span>
+                        </span>
+                        <span class="shrink-0 text-xs text-slate-400">{{ $game['started_at']->diffForHumans(short: true) }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
-    {{-- Closing call to action --}}
-    <section class="mt-12 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-6 text-center sm:p-8">
-        <h2 class="text-xl font-semibold text-white">Siap melihat siapa yang di puncak?</h2>
-        <a href="{{ route('leaderboard') }}"
-           class="mt-4 inline-block rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400">Buka Leaderboard</a>
-    </section>
+    <p class="mt-5 text-center text-xs text-slate-500">
+        Data diperbarui otomatis dari Riot API.@if ($lastGameEndedAt) Game terakhir selesai {{ $lastGameEndedAt->diffForHumans() }}.@endif
+    </p>
 @endsection

@@ -35,6 +35,10 @@
                     </div>
                 </header>
 
+                @if ($joke)
+                    <x-quip :joke="$joke" class="mt-4" />
+                @endif
+
                 <div class="mt-6 grid grid-cols-3 gap-3 text-center">
                     <div class="rounded-xl bg-slate-950/50 p-3">
                         <p class="text-3xl font-extrabold tabular-nums text-white">{{ $recap['games'] }}</p>

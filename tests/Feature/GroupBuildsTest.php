@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\MatchQueue;
+use App\Models\GameMatch;
 use App\Services\Stats\GroupBuilds;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -26,6 +27,18 @@ class GroupBuildsTest extends TestCase
             3020 => ['name' => "Sorcerer's Shoes", 'skip' => false],
             6655 => ['name' => "Luden's Echo", 'skip' => false],
             3340 => ['name' => 'Stealth Ward', 'skip' => true],
+            1056 => ['name' => "Doran's Ring", 'skip' => false],
+            2003 => ['name' => 'Health Potion', 'skip' => true],
+            1058 => ['name' => 'Needlessly Large Rod', 'skip' => false],
+            3089 => ['name' => "Rabadon's Deathcap", 'skip' => false],
+        ]);
+        Cache::put('ddragon.item-tiers.16.1.1', [
+            1056 => ['gold' => 400, 'boots' => false, 'finished' => false],
+            2003 => ['gold' => 50, 'boots' => false, 'finished' => false],
+            1058 => ['gold' => 1200, 'boots' => false, 'finished' => false],
+            3020 => ['gold' => 1100, 'boots' => true, 'finished' => false],
+            6655 => ['gold' => 2800, 'boots' => false, 'finished' => true],
+            3089 => ['gold' => 3500, 'boots' => false, 'finished' => true],
         ]);
         Cache::put('ddragon.runes.16.1.1', [
             8100 => ['id' => 8100, 'name' => 'Domination', 'icon' => 'perk-images/Styles/7200_Domination.png',
@@ -82,17 +95,77 @@ class GroupBuildsTest extends TestCase
         $this->assertSame('Dark Harvest', $pages[1]['primary']['runes'][0]['name']);
     }
 
-    public function test_items_count_games_and_hide_wards_and_unknown_items(): void
+    public function test_the_item_path_follows_the_buying_order_and_leaves_components_out(): void
     {
         $alpha = $this->makePlayer('Alpha');
-        $this->play($alpha, 2, 2, ['items' => [3020, 6655, 0, 0, 0, 0, 3340]]);
-        $this->play($alpha, 1, 0, ['items' => [3020, 9999, 0, 0, 0, 0, 3340]]);
+        // Doran's Ring and a potion at the start, a component, shoes, Luden's, then a second finished item.
+        $order = [[5, 1056], [6, 2003], [300, 1058], [400, 3020], [700, 6655], [1300, 3089]];
+        $this->play($alpha, 2, 2, ['item_purchases' => $order]);
+        $this->play($alpha, 1, 0, ['item_purchases' => [[4, 1056], [650, 3089]]]);
+        $this->addGame($alpha, ['champion_id' => 103, 'champion_name' => 'Ahri', 'item_purchases' => [[3, 3089]]], queueId: 450);   // ARAM
 
-        $items = collect(app(GroupBuilds::class)->forChampion(103)['items'])->keyBy('name');
+        $path = app(GroupBuilds::class)->forChampion(103)['path'];
 
-        $this->assertSame(['Sorcerer\'s Shoes', 'Luden\'s Echo'], $items->keys()->all());
-        $this->assertSame([3, 67], [$items["Sorcerer's Shoes"]['games'], $items["Sorcerer's Shoes"]['winrate']]);
-        $this->assertSame([2, 100], [$items["Luden's Echo"]['games'], $items["Luden's Echo"]['winrate']]);
+        $this->assertSame(3, $path['games']);
+        $this->assertSame([["Doran's Ring", 3, 67]], array_map(fn (array $i) => [$i['name'], $i['games'], $i['winrate']], $path['start']));
+        $this->assertSame(["Sorcerer's Shoes"], array_column($path['boots'], 'name'));
+        $this->assertSame([["Luden's Echo", 12], ["Rabadon's Deathcap", 11]], array_map(fn (array $i) => [$i['name'], $i['minute']], $path['first']));
+        $this->assertSame(["Rabadon's Deathcap"], array_column($path['later'], 'name'));
+        $this->assertSame(["Doran's Ring", "Sorcerer's Shoes", "Luden's Echo", "Rabadon's Deathcap"], array_column($path['steps'], 'name'));
+        $this->assertSame(1, app(GroupBuilds::class)->forChampion(103, MatchQueue::Aram)['path']['games']);
+    }
+
+    public function test_the_support_quest_counts_as_the_starting_item(): void
+    {
+        $alpha = $this->makePlayer('Alpha');
+        $this->play($alpha, 2, 1, ['item_purchases' => [[8, 2003], [600, 6655]], 'items' => [3869, 6655, 0, 0, 0, 0, 3340]]);
+
+        $path = app(GroupBuilds::class)->forChampion(103)['path'];
+
+        $this->assertSame([[3865, 2]], array_map(fn (array $i) => [$i['id'], $i['games']], $path['start']));
+    }
+
+    public function test_lane_opponents_need_a_few_meetings(): void
+    {
+        $alpha = $this->makePlayer('Alpha');
+
+        foreach ([[238, 'Zed', 4, 3], [157, 'Yasuo', 3, 0], [99, 'Lux', 2, 0]] as [$id, $name, $games, $wins]) {
+            foreach (range(1, $games) as $i) {
+                $match = $this->addGame($alpha, ['champion_id' => 103, 'champion_name' => 'Ahri', 'win' => $i <= $wins]);
+                $this->addOpponent($match, $id, $name);
+            }
+        }
+
+        $matchups = app(GroupBuilds::class)->forChampion(103)['matchups'];
+
+        $this->assertSame([['Zed', 4, 3]], array_map(fn (array $m) => [$m['name'], $m['games'], $m['wins']], $matchups['prey']));
+        $this->assertSame(['Yasuo'], array_column($matchups['nemesis'], 'name'));
+    }
+
+    public function test_members_are_compared_even_when_one_is_chosen(): void
+    {
+        $alpha = $this->makePlayer('Alpha');
+        $beta = $this->makePlayer('Beta');
+        $this->play($alpha, 4, 1, ['kills' => 10]);
+        $this->play($beta, 3, 3, ['kills' => 1]);
+
+        $members = app(GroupBuilds::class)->forChampion(103, player: $beta)['members'];
+
+        $this->assertSame(['Alpha', 'Beta'], array_map(fn (array $m) => $m['player']->name, $members));
+        $this->assertContains('kda', $members[0]['best']);
+        $this->assertSame(['winrate'], array_values(array_intersect($members[1]['best'], ['games', 'winrate', 'kda'])));
+        $this->get('/builds/103?player='.$beta->id)->assertOk()->assertSee('Siapa paling jago')->assertSee('Build andalan Beta')->assertSee('Salin untuk Discord');
+    }
+
+    private function addOpponent(GameMatch $match, int $champion, string $name): void
+    {
+        $match->participants()->create(
+            ['player_id' => null, 'puuid' => "enemy-{$match->id}", 'team_id' => 200, 'champion_id' => $champion, 'champion_name' => $name, 'win' => false]
+            + $match->participants()->first()->only([
+                'riot_id_name', 'riot_id_tag', 'team_position', 'kills', 'deaths', 'assists', 'total_minions_killed', 'neutral_minions_killed',
+                'gold_earned', 'total_damage_dealt_to_champions', 'damage_taken', 'vision_score', 'wards_placed', 'items', 'summoner_spells',
+            ]),
+        );
     }
 
     public function test_the_skill_order_is_the_most_common_priority(): void
@@ -125,6 +198,33 @@ class GroupBuildsTest extends TestCase
         $this->assertNull(app(GroupBuilds::class)->forChampion(999));
     }
 
+    public function test_the_start_page_shows_each_build_the_recipes_and_the_favourites(): void
+    {
+        $alpha = $this->makePlayer('Alpha');
+        $beta = $this->makePlayer('Beta');
+        $build = ['perks' => $this->perks(), 'items' => [3020, 6655, 0, 0, 0, 0, 3340], 'item_purchases' => [[5, 1056], [400, 3020], [700, 6655]]];
+        $this->play($alpha, 4, 1, $build);
+        $this->play($beta, 5, 5, $build);
+        $this->addGame($alpha, ['champion_id' => 222, 'champion_name' => 'Jinx', 'team_position' => 'BOTTOM']);
+
+        $overview = app(GroupBuilds::class)->overview();
+        $ahri = $overview['champions'][0];
+
+        $this->assertSame(['Ahri', 'MIDDLE', 9, 67], [$ahri['name'], $ahri['lane'], $ahri['games'], $ahri['winrate']]);
+        $this->assertSame('Electrocute', $ahri['keystone']['name']);
+        $this->assertSame(["Doran's Ring", "Sorcerer's Shoes", "Luden's Echo"], array_column($ahri['steps'], 'name'));
+        $this->assertSame('Beta', $ahri['expert']->name);
+        $this->assertSame(['Ahri'], array_column($overview['recipes'], 'name'));   // Jinx has one game
+        $this->assertSame([["Luden's Echo", 9, 67]], array_map(fn (array $i) => [$i['name'], $i['games'], $i['winrate']], $overview['items']));
+        $this->assertSame([['Electrocute', 9]], array_map(fn (array $k) => [$k['name'], $k['games']], $overview['keystones']));
+
+        $this->get('/builds')->assertOk()->assertSee('Mau main apa hari ini?')->assertSee('Resep paling manjur')->assertSee('Item favorit grup');
+        $this->assertSame(['Jinx'], array_column($this->get('/builds?lane=adc')->viewData('champions'), 'name'));
+        $this->assertSame(['Ahri'], array_column($this->get('/builds?sort=winrate')->viewData('champions'), 'name'));
+        $this->assertSame(['Jinx', 'Ahri'], array_column($this->get('/builds?sort=recent')->viewData('champions'), 'name'));
+        $this->get('/builds?player='.$beta->id)->assertOk()->assertSee('Item favorit Beta');
+    }
+
     public function test_the_pages(): void
     {
         $alpha = $this->makePlayer('Alpha', ['display_name' => 'Ayam']);
@@ -136,7 +236,7 @@ class GroupBuildsTest extends TestCase
             ->assertOk()
             ->assertSee('Rune paling sering')
             ->assertSee('Electrocute')
-            ->assertSee("Sorcerer's Shoes")
+            ->assertSee('Build andalan grup')
             ->assertSee('Baru 2 game')
             ->assertSee('Ayam');
 
@@ -159,6 +259,21 @@ class GroupBuildsTest extends TestCase
             ->assertDontSee('Rune paling sering');
 
         $this->get('/builds/103?mode=aram')->assertOk()->assertSee('belum pernah memainkan Ahri di ARAM');
+    }
+
+    public function test_the_champion_list_can_be_searched_by_either_name(): void
+    {
+        Cache::put('ddragon.champion-names.16.1.1', [62 => 'Wukong', 64 => 'Lee Sin']);
+        $alpha = $this->makePlayer('Alpha');
+        $this->addGame($alpha, ['champion_id' => 62, 'champion_name' => 'MonkeyKing']);
+        $this->addGame($alpha, ['champion_id' => 64, 'champion_name' => 'LeeSin']);
+
+        $this->get('/builds')
+            ->assertOk()
+            ->assertSee('placeholder="Cari champion..."', false)
+            ->assertSee('data-search="monkeyking wukong"', false)
+            ->assertSee('data-search="leesin leesin"', false)
+            ->assertSee('Tidak ada champion bernama');
     }
 
     public function test_an_unknown_champion_goes_back_to_the_list_with_a_notice(): void

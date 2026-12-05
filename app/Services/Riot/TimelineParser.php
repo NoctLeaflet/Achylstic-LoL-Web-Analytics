@@ -43,6 +43,7 @@ final class TimelineParser
                 $metrics[$id]['gold'][] = (int) ($stats['totalGold'] ?? 0);
                 $metrics[$id]['damage'][] = (int) ($stats['damageStats']['totalDamageDoneToChampions'] ?? 0);
                 $metrics[$id]['xp'][] = (int) ($stats['xp'] ?? 0);
+                $metrics[$id]['level'][] = (int) ($stats['level'] ?? 0);
                 $metrics[$id]['cs'][] = (int) (($stats['minionsKilled'] ?? 0) + ($stats['jungleMinionsKilled'] ?? 0));
             }
 

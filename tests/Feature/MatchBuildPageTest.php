@@ -234,7 +234,7 @@ class MatchBuildPageTest extends TestCase
         $this->assertSame('MVP', $recent['badge']);
         $this->assertIsInt($recent['score']);
 
-        $response->assertSeeInOrder(['Skor', (string) $recent['score'], 'MVP']);
+        $response->assertSeeInOrder(['Match terakhir', 'data-score', (string) $recent['score'], 'MVP'], false);
     }
 
     public function test_remakes_show_no_score_on_the_player_page(): void
@@ -242,7 +242,7 @@ class MatchBuildPageTest extends TestCase
         $alpha = $this->makePlayer('Alpha');
         $this->addGame($alpha, duration: 200);
 
-        $this->get("/players/{$alpha->id}")->assertOk()->assertDontSee('Skor');
+        $this->get("/players/{$alpha->id}")->assertOk()->assertSee('Remake')->assertDontSee('data-score', false);
     }
 
     public function test_the_page_only_reads_the_database_and_the_cache(): void

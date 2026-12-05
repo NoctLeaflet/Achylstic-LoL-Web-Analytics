@@ -25,9 +25,25 @@ final class GroupBuilds
 
     public const RUNE_PAGES_SHOWN = 3;
 
-    public const ITEMS_SHOWN = 8;
-
     public const SPELL_PAIRS_SHOWN = 3;
+
+    /** The start page calls a champion's build a winning recipe from this many games. */
+    public const RECIPE_MIN_GAMES = 8;
+
+    public const RECIPES_SHOWN = 3;
+
+    public const FAVOURITES_SHOWN = 5;
+
+    /** A member needs this many games on a champion to be called its best player. */
+    private const EXPERT_MIN_GAMES = 3;
+
+    /** What the start page reads; the per-minute timeline numbers are too heavy to load for every game. */
+    private const OVERVIEW_COLUMNS = [
+        'match_participants.id', 'match_participants.match_id', 'match_participants.player_id', 'match_participants.champion_id',
+        'match_participants.champion_name', 'match_participants.team_position', 'match_participants.win', 'match_participants.items',
+        'match_participants.item_purchases', 'match_participants.perks', 'match_participants.summoner_spells',
+        'matches.queue_id', 'matches.game_start_at',
+    ];
 
     /** A member only counts as a top player of a champion with more games than this. */
     public const TOP_PLAYER_MIN_GAMES = 5;
@@ -35,6 +51,7 @@ final class GroupBuilds
     public function __construct(
         private readonly DataDragonService $ddragon,
         private readonly ParticipantBuild $builds,
+        private readonly BuildInsights $insights,
     ) {}
 
     /**
@@ -59,7 +76,125 @@ final class GroupBuilds
     }
 
     /**
-     * @return array{champion_id: int, name: string, games: int, wins: int, winrate: int, kda: float, thin: bool, rune_pages: list<array<string, mixed>>, items: list<array<string, mixed>>, skills: array{priority: string, games: int}|null, players: list<array{player: Player, games: int, winrate: int}>}|null
+     * The start page: every champion with its usual keystone, item path and
+     * spells, the best winning recipes, and the group's favourite items and keystones.
+     *
+     * @return array{champions: list<array<string, mixed>>, recipes: list<array<string, mixed>>, items: list<array<string, mixed>>, keystones: list<array<string, mixed>>}
+     */
+    public function overview(?MatchQueue $queue = null, ?Player $player = null): array
+    {
+        $games = $this->games(null, $queue, $player, self::OVERVIEW_COLUMNS);
+        $runes = $this->runeIndex();
+
+        $champions = $games->groupBy('champion_id')
+            ->map(function (Collection $rows) use ($queue, $runes) {
+                $wins = $rows->where('win', true)->count();
+                $keystone = $rows->map(fn (MatchParticipant $p) => $this->keystone($p))->filter()->countBy()->sortDesc()->keys()->first();
+
+                return [
+                    'champion_id' => (int) $rows->first()->champion_id,
+                    'name' => (string) $rows->first()->champion_name,
+                    'lane' => $this->mainLane($rows),
+                    'games' => $rows->count(),
+                    'wins' => $wins,
+                    'winrate' => (int) round($wins / $rows->count() * 100),
+                    'last_played' => (string) $rows->max('game_start_at'),
+                    'keystone' => $runes[$keystone] ?? null,
+                    'rows' => $rows,
+                    'queue' => $queue,
+                ];
+            })
+            ->sort(fn (array $a, array $b) => [$b['games'], $a['name']] <=> [$a['games'], $b['name']])
+            ->values();
+
+        $champions = $champions->map(function (array $champion) {
+            $rows = $champion['rows'];
+            $item = [
+                'steps' => $this->insights->itemPath($rows, $champion['queue'])['steps'],
+                'spells' => $this->spells($rows)[0]['spells'] ?? [],
+                'expert' => $this->expert($rows),
+            ];
+            unset($champion['rows'], $champion['queue']);
+
+            return $champion + $item;
+        });
+
+        $keystones = $games
+            ->groupBy(fn (MatchParticipant $p) => $this->keystone($p) ?? 0)
+            ->filter(fn (Collection $rows, int $id) => isset($runes[$id]))
+            ->map(fn (Collection $rows, int $id) => $runes[$id] + [
+                'games' => $rows->count(),
+                'winrate' => (int) round($rows->where('win', true)->count() / $rows->count() * 100),
+            ])
+            ->sort(fn (array $a, array $b) => [$b['games'], $a['name']] <=> [$a['games'], $b['name']])
+            ->take(self::FAVOURITES_SHOWN)
+            ->values()
+            ->all();
+
+        return [
+            'champions' => $champions->all(),
+            'recipes' => $champions
+                ->filter(fn (array $c) => $c['games'] >= self::RECIPE_MIN_GAMES && $c['winrate'] > 50)
+                ->sort(fn (array $a, array $b) => [$b['winrate'], $b['games'], $a['name']] <=> [$a['winrate'], $a['games'], $b['name']])
+                ->take(self::RECIPES_SHOWN)
+                ->values()
+                ->all(),
+            'items' => $this->insights->favouriteItems($games, $queue, self::FAVOURITES_SHOWN),
+            'keystones' => $keystones,
+        ];
+    }
+
+    /**
+     * Who does best with the champion: the best winrate among those with a few games, otherwise whoever played it most.
+     *
+     * @param  Collection<int, MatchParticipant>  $games
+     */
+    private function expert(Collection $games): Player
+    {
+        return $games->groupBy('player_id')
+            ->map(fn (Collection $rows) => [
+                'player' => $rows->first()->player,
+                'enough' => $rows->count() >= self::EXPERT_MIN_GAMES,
+                'winrate' => $rows->where('win', true)->count() / $rows->count(),
+                'games' => $rows->count(),
+            ])
+            ->sort(fn (array $a, array $b) => [$b['enough'], $b['enough'] ? $b['winrate'] : $b['games'], $b['games']] <=> [$a['enough'], $a['enough'] ? $a['winrate'] : $a['games'], $a['games']])
+            ->first()['player'];
+    }
+
+    /** @param  Collection<int, MatchParticipant>  $games */
+    private function mainLane(Collection $games): ?string
+    {
+        return $games->filter(fn (MatchParticipant $p) => isset(Lanes::LABELS[$p->team_position]))->countBy('team_position')->sortDesc()->keys()->first();
+    }
+
+    private function keystone(MatchParticipant $participant): ?int
+    {
+        return isset($participant->perks['styles'][0]['selections'][0]['perk'])
+            ? (int) $participant->perks['styles'][0]['selections'][0]['perk']
+            : null;
+    }
+
+    /** @return array<int, array{name: string, icon: string}> every rune by id */
+    private function runeIndex(): array
+    {
+        $runes = [];
+
+        foreach ($this->ddragon->runeTrees() as $tree) {
+            foreach ($tree['slots'] as $slot) {
+                foreach ($slot as $rune) {
+                    $runes[$rune['id']] = ['name' => $rune['name'], 'icon' => $this->ddragon->perkImage($rune['icon'])];
+                }
+            }
+        }
+
+        return $runes;
+    }
+
+    /**
+     * "members" compares everyone who played it in this mode, whichever member is chosen.
+     *
+     * @return array<string, mixed>|null
      */
     public function forChampion(int $championId, ?MatchQueue $queue = null, ?Player $player = null): ?array
     {
@@ -70,6 +205,8 @@ final class GroupBuilds
         }
 
         $wins = $games->where('win', true)->count();
+        $everyone = $player === null ? $games : $this->games($championId, $queue, null);
+        $minutes = max($games->sum('game_duration') / 60, 1);
 
         return [
             'champion_id' => $championId,
@@ -78,9 +215,14 @@ final class GroupBuilds
             'wins' => $wins,
             'winrate' => (int) round($wins / $games->count() * 100),
             'kda' => round(($games->sum('kills') + $games->sum('assists')) / max((int) $games->sum('deaths'), 1), 2),
+            'cs_per_minute' => round(($games->sum('total_minions_killed') + $games->sum('neutral_minions_killed')) / $minutes, 1),
+            'damage_per_minute' => (int) round($games->sum('total_damage_dealt_to_champions') / $minutes),
+            'lane' => $this->mainLane($games),
             'thin' => $games->count() < self::THIN_SAMPLE,
             'rune_pages' => $this->runePages($games),
-            'items' => $this->items($games),
+            'path' => $this->insights->itemPath($games, $queue),
+            'matchups' => $this->insights->matchups($games),
+            'members' => $this->insights->members($everyone, $queue),
             'skills' => $this->skillPriority($games),
             'skill_table' => $this->skillTable($games, $championId),
             'spells' => $this->spells($games),
@@ -157,9 +299,10 @@ final class GroupBuilds
     }
 
     /**
+     * @param  list<string>  $columns
      * @return Collection<int, MatchParticipant>
      */
-    private function games(?int $championId, ?MatchQueue $queue, ?Player $player): Collection
+    private function games(?int $championId, ?MatchQueue $queue, ?Player $player, array $columns = ['match_participants.*', 'matches.queue_id', 'matches.game_duration']): Collection
     {
         return MatchParticipant::query()
             ->join('matches', 'matches.id', '=', 'match_participants.match_id')
@@ -169,7 +312,7 @@ final class GroupBuilds
             ->when($championId !== null, fn (Builder $q) => $q->where('match_participants.champion_id', $championId))
             ->when($queue !== null, fn (Builder $q) => $q->where('matches.queue_id', $queue->queueId()))
             ->when($player !== null, fn (Builder $q) => $q->where('match_participants.player_id', $player->id))
-            ->select('match_participants.*')
+            ->select($columns)
             ->with('player')
             ->get();
     }
@@ -183,15 +326,7 @@ final class GroupBuilds
     private function runePages(Collection $games): array
     {
         $trees = $this->ddragon->runeTrees();
-        $runes = [];
-
-        foreach ($trees as $tree) {
-            foreach ($tree['slots'] as $slot) {
-                foreach ($slot as $rune) {
-                    $runes[$rune['id']] = ['name' => $rune['name'], 'icon' => $this->ddragon->perkImage($rune['icon'])];
-                }
-            }
-        }
+        $runes = $this->runeIndex();
 
         return $games
             ->filter(fn (MatchParticipant $p) => ! empty($p->perks['styles']))
@@ -240,45 +375,6 @@ final class GroupBuilds
             5001 => 'Health Scaling', 5002 => 'Armor', 5003 => 'Magic Resist', 5005 => 'Attack Speed', 5007 => 'Ability Haste',
             5008 => 'Adaptive Force', 5010 => 'Move Speed', 5011 => 'Health', 5013 => 'Tenacity and Slow Resist',
         ][$id] ?? "Shard {$id}";
-    }
-
-    /**
-     * The final items the players had, most common first, with the winrate of the games that had them.
-     *
-     * @param  Collection<int, MatchParticipant>  $games
-     * @return list<array{id: int, name: string, icon: string|null, games: int, winrate: int}>
-     */
-    private function items(Collection $games): array
-    {
-        $catalogue = $this->ddragon->items();
-        $stats = [];
-
-        foreach ($games as $game) {
-            foreach (array_unique(array_filter(array_map('intval', $game->items ?? []))) as $itemId) {
-                $known = $catalogue[$itemId] ?? null;
-
-                // Potions, wards and trinkets say nothing about a build.
-                if ($known === null || $known['skip'] || $known['name'] === '') {
-                    continue;
-                }
-
-                $stats[$itemId]['games'] = ($stats[$itemId]['games'] ?? 0) + 1;
-                $stats[$itemId]['wins'] = ($stats[$itemId]['wins'] ?? 0) + ($game->win ? 1 : 0);
-            }
-        }
-
-        return collect($stats)
-            ->map(fn (array $s, int $id) => [
-                'id' => $id,
-                'name' => $catalogue[$id]['name'],
-                'icon' => $this->ddragon->itemIcon($id),
-                'games' => $s['games'],
-                'winrate' => (int) round($s['wins'] / $s['games'] * 100),
-            ])
-            ->sort(fn (array $a, array $b) => [$b['games'], $a['name']] <=> [$a['games'], $b['name']])
-            ->take(self::ITEMS_SHOWN)
-            ->values()
-            ->all();
     }
 
     /**

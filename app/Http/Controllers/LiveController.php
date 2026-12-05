@@ -6,7 +6,10 @@ use App\Enums\MatchQueue;
 use App\Models\LiveGame;
 use App\Models\MatchParticipant;
 use App\Models\Player;
+use App\Services\Discord\QuipPicker;
 use App\Services\Riot\DataDragonService;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 /**
@@ -21,7 +24,13 @@ class LiveController extends Controller
     /** A game that ended this recently still counts as "just played". */
     public const RECENT_MINUTES = 30;
 
-    public function __invoke(DataDragonService $ddragon): View
+    /** Players whose last game ended within this many hours "played today". */
+    public const TODAY_HOURS = 24;
+
+    /** The page reloads itself after this many seconds. */
+    public const REFRESH_SECONDS = 30;
+
+    public function __invoke(DataDragonService $ddragon, QuipPicker $quips): View
     {
         $players = Player::active()->orderBy('id')->get();
         $liveByPlayer = LiveGame::current()->get()->keyBy('player_id');
@@ -79,13 +88,40 @@ class LiveController extends Controller
             })
             ->values();
 
+        // In game first, then whoever played most recently; players without any stored game come last.
         $order = ['in_game' => 0, 'recent' => 1, 'idle' => 2];
+        $rows = $rows->sortBy(fn (array $row) => [$order[$row['status']], -($row['last']['ended_at']->timestamp ?? 0), $row['player']->id])->values();
+        $busy = $games->isNotEmpty();
 
         return view('live', [
-            'rows' => $rows->sortBy(fn (array $row) => [$order[$row['status']], $row['player']->id])->values()->all(),
+            'rows' => $rows->all(),
             'games' => $games,
+            'groups' => $this->groups($rows),
+            'counts' => array_merge(['in_game' => 0, 'recent' => 0, 'idle' => 0], $rows->countBy('status')->all()),
+            // The page reloads often, so the line only changes every half hour.
+            'joke' => Cache::remember('live.quip.'.($busy ? 'busy' : 'quiet'), now()->addMinutes(30), fn () => $quips->pick([$busy ? 'live_busy' : 'live_quiet'], [])),
             'recentMinutes' => self::RECENT_MINUTES,
+            'refreshSeconds' => self::REFRESH_SECONDS,
             'championNames' => $names,
         ]);
+    }
+
+    /**
+     * The players who are not in a game, by how long ago they last played.
+     *
+     * @param  Collection<int, array<string, mixed>>  $rows
+     * @return array{recent: list<array<string, mixed>>, today: list<array<string, mixed>>, away: list<array<string, mixed>>}
+     */
+    private function groups(Collection $rows): array
+    {
+        $since = now()->subHours(self::TODAY_HOURS);
+        $idle = $rows->where('status', 'idle');
+        $today = fn (array $row) => $row['last'] !== null && $row['last']['ended_at']->gte($since);
+
+        return [
+            'recent' => $rows->where('status', 'recent')->values()->all(),
+            'today' => $idle->filter($today)->values()->all(),
+            'away' => $idle->reject($today)->values()->all(),
+        ];
     }
 }

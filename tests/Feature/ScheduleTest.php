@@ -50,7 +50,26 @@ class ScheduleTest extends TestCase
 
         $this->assertNotNull($event);
         $this->assertSame('0 9 * * 1', $event->expression);
+        $this->assertSame('Asia/Jakarta', $event->timezone);
         $this->assertTrue($event->withoutOverlapping);
+    }
+
+    public function test_the_monthly_recap_is_announced_on_the_first(): void
+    {
+        $event = $this->scheduledEvent('discord:monthly');
+
+        $this->assertNotNull($event);
+        $this->assertSame('0 9 1 * *', $event->expression);
+        $this->assertSame('Asia/Jakarta', $event->timezone);
+    }
+
+    public function test_challenge_winners_are_stored_before_the_monday_message(): void
+    {
+        $event = $this->scheduledEvent('challenges:close');
+
+        $this->assertNotNull($event);
+        $this->assertSame('30 8 * * *', $event->expression);
+        $this->assertSame('Asia/Jakarta', $event->timezone);
     }
 
     public function test_the_database_is_backed_up_every_night(): void

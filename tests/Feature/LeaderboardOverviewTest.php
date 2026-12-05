@@ -137,7 +137,8 @@ class LeaderboardOverviewTest extends TestCase
         }
 
         $this->get('/leaderboard')->assertOk()
-            ->assertSeeInOrder(['Best this week', 'Role Coverage', 'Top champion grup', 'Duo terbaik', 'Winrate per role', 'When the Server Plays', 'Per jam'])
+            // The side column (best games, server activity) comes right after the table, the group sections below.
+            ->assertSeeInOrder(['Best this week', 'When the Server Plays', 'Per jam', 'Role Coverage', 'Winrate per role', 'Rekor grup', 'Top champion grup', 'Duo terbaik'])
             ->assertSee('Alpha &amp; Beta', false)
             ->assertSee('66.7%');   // 2 wins in 3 games together
     }

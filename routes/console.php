@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Stats\ServerActivity;
 use App\Services\Sync\SchedulerHeartbeat;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -52,10 +53,26 @@ Schedule::command('riot:sync-timelines')
     ->withoutOverlapping(60)
     ->appendOutputTo(storage_path('logs/riot-sync.log'));
 
-// Every Monday morning (app timezone): the summary of the past week in Discord.
+// Winners of the weekly challenges. Daily, so a missed Monday is caught up; only finished weeks
+// without stored winners are filled in.
+Schedule::command('challenges:close')
+    ->dailyAt('08:30')
+    ->timezone(ServerActivity::TIMEZONE)
+    ->withoutOverlapping(30)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
+// Every Monday morning (Indonesian time): the summary of the past week in Discord.
 // It only sends when DISCORD_WEBHOOK_URL is set and somebody played.
 Schedule::command('discord:weekly')
     ->weeklyOn(1, '09:00')
+    ->timezone(ServerActivity::TIMEZONE)
+    ->withoutOverlapping(10)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
+// On the 1st of the month (Indonesian time): a short note in Discord that the monthly recap is ready.
+Schedule::command('discord:monthly')
+    ->monthlyOn(1, '09:00')
+    ->timezone(ServerActivity::TIMEZONE)
     ->withoutOverlapping(10)
     ->appendOutputTo(storage_path('logs/riot-sync.log'));
 

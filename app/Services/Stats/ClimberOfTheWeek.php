@@ -29,7 +29,18 @@ final class ClimberOfTheWeek
     public function ranking(RankedQueue $queue, ?CarbonInterface $now = null, ?int $days = self::DAYS): array
     {
         // $days = null means "all time": measured from each player's first snapshot.
-        $cutoff = $days === null ? Carbon::createFromTimestamp(0) : ($now ?? now())->copy()->subDays($days);
+        $until = $now ?? now();
+
+        return $this->between($queue, $days === null ? Carbon::createFromTimestamp(0) : $until->copy()->subDays($days), $until);
+    }
+
+    /**
+     * The same ranking for any window.
+     *
+     * @return list<array{player: Player, gain: int, from: string, to: string, since: CarbonInterface}>
+     */
+    public function between(RankedQueue $queue, CarbonInterface $cutoff, CarbonInterface $until): array
+    {
         $players = Player::active()->get();
         $playerIds = $players->modelKeys();
 
@@ -37,6 +48,7 @@ final class ClimberOfTheWeek
             ->whereIn('player_id', $playerIds)
             ->where('queue_type', $queue->value)
             ->where('captured_at', '>=', $cutoff)
+            ->where('captured_at', '<=', $until)
             ->orderBy('captured_at')
             ->orderBy('id')
             ->get()

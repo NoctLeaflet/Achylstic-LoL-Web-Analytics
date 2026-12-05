@@ -6,18 +6,21 @@ use App\Enums\MatchQueue;
 use App\Enums\RankedQueue;
 use App\Events\RankChanged;
 use App\Models\Achievement;
+use App\Models\ChallengeWin;
 use App\Models\GameMatch;
 use App\Models\LiveGame;
 use App\Models\MatchParticipant;
 use App\Models\Player;
 use App\Models\RankSnapshot;
 use App\Services\Achievements\AchievementCatalog;
+use App\Services\Challenges\ChallengeCatalog;
 use App\Services\Riot\DataDragonService;
 use App\Services\Stats\MatchScore;
 use App\Services\Stats\RankScore;
 use App\Services\Stats\WeeklyHighlights;
 use App\Services\Stats\WinStreak;
 use App\Support\Format;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Throwable;
 
@@ -105,9 +108,11 @@ final class DiscordMessages
      *
      * @param  array{best: list<array<string, mixed>>, awards: list<array<string, mixed>>, games: int}  $weekly  WeeklyHighlights::build()
      * @param  array{player: Player, gain: int, from: string, to: string}|null  $climber  ClimberOfTheWeek::climber()
+     * @param  iterable<ChallengeWin>  $winners  of the week that just ended
+     * @param  list<string>  $missions  keys of the missions that start now
      * @return array<string, mixed>|null
      */
-    public function weekly(array $weekly, ?array $climber, RankedQueue $queue): ?array
+    public function weekly(array $weekly, ?array $climber, RankedQueue $queue, iterable $winners = [], array $missions = []): ?array
     {
         if ($weekly['games'] === 0) {
             return null;
@@ -151,12 +156,67 @@ final class DiscordMessages
             ];
         }
 
+        $badges = collect($winners)->map(function (ChallengeWin $win) {
+            $mission = ChallengeCatalog::MISSIONS[$win->challenge];
+
+            return sprintf('%s %s: **%s** (%s %s)', $mission['icon'], $mission['name'], $this->escape($win->player->name), ChallengeCatalog::value($win->challenge, $win->value), $mission['unit']);
+        });
+
+        if ($badges->isNotEmpty()) {
+            $fields[] = ['name' => '🏅 Pemenang tantangan minggu lalu', 'value' => $badges->implode("\n")];
+        }
+
+        if ($missions !== []) {
+            $fields[] = [
+                'name' => '🎯 Misi minggu ini',
+                'value' => collect($missions)->map(fn (string $key) => ChallengeCatalog::MISSIONS[$key]['icon'].' '.ChallengeCatalog::MISSIONS[$key]['name'])->implode(' · '),
+            ];
+        }
+
         return $this->embed([
             'title' => '📅 Rangkuman minggu ini',
             'description' => "{$weekly['games']} game dimainkan dalam ".WeeklyHighlights::DAYS.' hari terakhir.',
             'color' => self::AMBER,
             'url' => $this->siteUrl('leaderboard', []),
             'fields' => $fields,
+        ]);
+    }
+
+    /**
+     * The short note on the 1st of the month. Null when the month had no games.
+     *
+     * @param  array{month: CarbonImmutable, cards: list<array<string, mixed>>}  $recap  MonthlyRecap::build()
+     * @return array<string, mixed>|null
+     */
+    public function monthly(array $recap, string $month): ?array
+    {
+        $cards = collect($recap['cards'])->keyBy('key');
+
+        if (! $cards->has('cover')) {
+            return null;
+        }
+
+        $cover = $cards['cover'];
+        $lines = ["{$cover['matches']} match · {$cover['hours']} jam · winrate grup {$cover['winrate']}%"];
+        $stars = [];
+
+        if ($cards->has('mvp')) {
+            $stars[] = "👑 MVP: **{$this->escape($cards['mvp']['player']->name)}**";
+        }
+
+        if ($cards->has('climber')) {
+            $stars[] = "🧗 Pendaki: **{$this->escape($cards['climber']['player']->name)}** (+{$cards['climber']['gain']} LP)";
+        }
+
+        if ($stars !== []) {
+            $lines[] = implode(' · ', $stars);
+        }
+
+        return $this->embed([
+            'title' => '📖 Rekap '.$recap['month']->translatedFormat('F').' sudah terbit!',
+            'description' => implode("\n", $lines),
+            'color' => self::SKY,
+            'url' => $this->siteUrl('monthly', ['bulan' => $month]),
         ]);
     }
 

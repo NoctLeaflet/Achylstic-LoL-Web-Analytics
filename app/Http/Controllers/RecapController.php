@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Player;
+use App\Services\Stats\PlayerQuips;
 use App\Services\Stats\SeasonRecap;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,7 +20,7 @@ class RecapController extends Controller
         '30d' => '30 hari',
     ];
 
-    public function __invoke(Request $request, Player $player, SeasonRecap $recap): View
+    public function __invoke(Request $request, Player $player, SeasonRecap $recap, PlayerQuips $quips): View
     {
         $period = array_key_exists($request->query('period'), self::PERIODS) ? $request->query('period') : 'season';
 
@@ -35,6 +36,8 @@ class RecapController extends Controller
             'period' => $period,
             'periods' => self::PERIODS,
             'since' => $since,
+            // The same joke as on the leaderboard and the player page.
+            'joke' => $quips->for($player)[0] ?? null,
         ]);
     }
 }

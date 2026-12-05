@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\MatchQueue;
 use App\Models\Player;
 use App\Services\Stats\GroupBuilds;
+use App\Services\Stats\Lanes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,12 +16,41 @@ use Illuminate\View\View;
  */
 class BuildController extends Controller
 {
+    private const SORTS = ['games' => 'Paling sering', 'winrate' => 'Winrate', 'recent' => 'Baru dimainkan'];
+
+    /** Rows shown before "Tampilkan semua". */
+    private const FIRST_ROWS = 12;
+
+    /** A winrate order hides champions with fewer games than this. */
+    private const WINRATE_MIN_GAMES = 5;
+
     public function index(Request $request, GroupBuilds $builds): View
     {
         [$mode, $member] = $this->filters($request);
+        $sort = array_key_exists((string) $request->query('sort'), self::SORTS) ? (string) $request->query('sort') : 'games';
+        $lanes = collect(Lanes::LABELS)->mapWithKeys(fn (string $label, string $position) => [strtolower($label) => $position])->all();
+        $lane = array_key_exists((string) $request->query('lane'), $lanes) ? (string) $request->query('lane') : null;
+
+        $overview = $builds->overview($mode, $member);
+        $list = collect($overview['champions'])
+            ->when($lane !== null, fn ($list) => $list->where('lane', $lanes[$lane]))
+            ->when($sort === 'winrate', fn ($list) => $list->where('games', '>=', self::WINRATE_MIN_GAMES)
+                ->sort(fn (array $a, array $b) => [$b['winrate'], $b['games']] <=> [$a['winrate'], $a['games']]))
+            ->when($sort === 'recent', fn ($list) => $list->sortByDesc('last_played'));
 
         return view('builds.index', $this->shared($mode, $member) + [
-            'champions' => $builds->champions($mode, $member),
+            'champions' => $list->values()->all(),
+            'total' => count($overview['champions']),
+            'recipes' => $overview['recipes'],
+            'items' => $overview['items'],
+            'keystones' => $overview['keystones'],
+            'recipeMinGames' => GroupBuilds::RECIPE_MIN_GAMES,
+            'winrateMinGames' => self::WINRATE_MIN_GAMES,
+            'firstRows' => self::FIRST_ROWS,
+            'sort' => $sort,
+            'sorts' => self::SORTS,
+            'lane' => $lane,
+            'lanes' => $lanes,
         ]);
     }
 

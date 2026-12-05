@@ -3,72 +3,234 @@
 @section('title', $player->name.' · '.config('app.name'))
 @section('description', $player->name.' ('.$player->riot_id.'): '.($current ? \App\Services\Stats\RankScore::label($current->tier, $current->rank, $current->league_points).' di '.$headerQueue->label().', ' : '').'statistik, grafik LP, dan match terakhir.')
 
+@section('width', 'max-w-[78rem]')
+
 @section('content')
   {{-- One Alpine scope for the page: "panel" is the open pop-up (mastery, achievements) or null. ?panel=mastery opens it right away. --}}
   <div x-data="{ panel: ['mastery', 'achievements'].includes(new URLSearchParams(location.search).get('panel')) ? new URLSearchParams(location.search).get('panel') : null }"
        x-effect="document.body.classList.toggle('overflow-hidden', panel !== null)">
     <x-back-link :fallback="route('leaderboard', ['queue' => $headerQueue->slug()])" />
 
-    {{-- Header --}}
-    <div class="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/50 p-4 sm:p-5">
-        <div class="flex min-w-0 items-center gap-4">
-            <x-profile-icon :player="$player" size="size-16" />
-            <div class="min-w-0">
-                <h1 class="truncate text-2xl font-semibold tracking-tight text-white">{{ $player->name }}</h1>
-                <p class="truncate text-sm text-slate-400">
-                    {{ $player->riot_id }}
-                    @if ($player->summoner_level)
-                        <span class="text-slate-600">·</span> Level {{ $player->summoner_level }}
-                    @endif
-                    <span class="text-slate-600">·</span> {{ strtoupper($player->platform) }}
-                </p>
-                @if ($liveGame)
-                    <x-live-badge :game="$liveGame" class="mt-1" />
-                @endif
-            </div>
-        </div>
+    @php
+        $ddragon = app(\App\Services\Riot\DataDragonService::class);
+        $tierColor = match (strtoupper($current?->tier ?? '')) {
+            'IRON' => '#94a3b8', 'BRONZE' => '#d97745', 'SILVER' => '#cbd5e1', 'GOLD' => '#facc15',
+            'PLATINUM' => '#2dd4bf', 'EMERALD' => '#34d399', 'DIAMOND' => '#38bdf8', 'MASTER' => '#c084fc',
+            'GRANDMASTER' => '#f87171', 'CHALLENGER' => '#fcd34d', default => '#475569',
+        };
+        $ranked = $current ? $current->wins + $current->losses : 0;
+        $rankWinrate = $ranked > 0 ? (int) round($current->wins / $ranked * 100) : 0;
+        // Apex tiers have no 100 LP ladder, so they get no progress bar.
+        $showBar = $current && ! in_array(strtoupper($current->tier), ['MASTER', 'GRANDMASTER', 'CHALLENGER'], true);
+        $heroChampion = $topChampions[0] ?? $form->first();
+    @endphp
 
-        <div class="flex flex-wrap items-center justify-end gap-3">
-            {{-- Menu: opens the pop-ups at the end of this page --}}
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('players.recap', $player) }}"
-                   class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-sm font-medium text-emerald-300 outline-none transition hover:bg-emerald-500/20 focus-visible:ring-2 focus-visible:ring-emerald-400">
-                    <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M7 13V9M10 13V6M13 13v-2" /></svg>
-                    Rekap season
-                </a>
-                <button type="button" @click="panel = 'mastery'"
-                        class="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-sm font-medium text-amber-300 outline-none transition hover:bg-amber-500/20 focus-visible:ring-2 focus-visible:ring-amber-400">
-                    <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 2l2.4 5 5.6.7-4 3.9 1 5.6L10 14.6 5 17.2l1-5.6-4-3.9 5.6-.7z" /></svg>
-                    Mastery
-                </button>
-                <button type="button" @click="panel = 'achievements'"
-                        class="inline-flex items-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-sm font-medium text-violet-300 outline-none transition hover:bg-violet-500/20 focus-visible:ring-2 focus-visible:ring-violet-400">
-                    <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8v4a4 4 0 01-8 0V3zM6 5H3v1a3 3 0 003 3M14 5h3v1a3 3 0 01-3 3M10 11v3M7 17h6" /></svg>
-                    Achievement
-                    <span class="rounded-full bg-violet-500/20 px-1.5 text-xs tabular-nums">{{ collect($achievements)->whereNotNull('earned_at')->count() }}/{{ count($achievements) }}</span>
-                </button>
+    {{-- Hero: the favourite champion behind the name, the rank on the right --}}
+    <div class="relative mt-3 overflow-hidden rounded-3xl border bg-slate-900" style="border-color:color-mix(in srgb, {{ $tierColor }} 55%, #1e293b)">
+        @if ($heroChampion)
+            <img src="{{ $ddragon->championSplash($heroChampion['champion_name'], $heroChampion['champion_id']) }}" alt=""
+                 class="absolute inset-0 size-full object-cover object-[center_20%] opacity-60">
+        @endif
+        <span class="absolute inset-0" aria-hidden="true" style="background:linear-gradient(90deg,#0b1020f2 22%,#0b102066 62%,#0b1020b8)"></span>
+
+        <div class="relative grid items-center gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto]">
+            <div class="flex min-w-0 items-center gap-4">
+                <x-profile-icon :player="$player" size="size-18 sm:size-24" class="ring-4!" style="--tw-ring-color:{{ $tierColor }};box-shadow:0 0 26px -2px {{ $tierColor }},0 0 0 4px {{ $tierColor }}" />
+                <div class="min-w-0">
+                    <h1 class="truncate text-2xl font-bold tracking-tight text-white sm:text-3xl">{{ $player->name }}</h1>
+                    <p class="truncate text-sm text-slate-300">
+                        {{ $player->riot_id }}
+                        @if ($player->summoner_level)
+                            <span class="text-slate-500">·</span> Level {{ $player->summoner_level }}
+                        @endif
+                        <span class="text-slate-500">·</span> {{ strtoupper($player->platform) }}
+                    </p>
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-slate-100">
+                        @if ($liveGame)
+                            <x-live-badge :game="$liveGame" />
+                        @endif
+                        @if (count($roles) > 0)
+                            <span class="rounded-full border border-white/20 bg-slate-950/70 px-2.5 py-0.5">🧭 Main {{ $roles[0]['label'] }}</span>
+                        @endif
+                        @if ($streak && $streak['length'] >= 2)
+                            <span class="rounded-full border border-white/20 bg-slate-950/70 px-2.5 py-0.5">{{ $streak['win'] ? '🔥' : '🧊' }} {{ $streak['length'] }} {{ $streak['win'] ? 'menang' : 'kalah' }} beruntun</span>
+                        @endif
+                        @if ($challengeBadges !== [])
+                            <a href="{{ route('challenges') }}" class="flex flex-wrap items-center gap-1.5">
+                                <span class="rounded-full border border-amber-500/50 bg-amber-950/70 px-2.5 py-0.5 text-amber-300">🏅 {{ array_sum($challengeBadges) }} lencana</span>
+                                <x-challenge-badges :badges="$challengeBadges" />
+                            </a>
+                        @endif
+                    </div>
+                </div>
             </div>
 
             @if ($current)
-                <div class="text-right">
-                    <x-rank-badge :tier="$current->tier" :rank="$current->rank" />
-                    <p class="mt-1 text-sm tabular-nums text-slate-300">
-                        {{ $current->league_points }} LP
-                        <span class="text-slate-500">· {{ $current->wins }}W {{ $current->losses }}L</span>
-                    </p>
-                    {{-- Only Solo/Duo and Flex have a rank; other game modes show the Solo/Duo one. --}}
-                    <p class="text-xs text-slate-500">{{ $headerQueue->label() }}</p>
+                <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 rounded-2xl border bg-slate-950/80 px-4 py-3 lg:min-w-72" style="border-color:{{ $tierColor }}">
+                    <div class="grid size-19 place-items-center rounded-full" style="background:conic-gradient(#34d399 0 {{ $rankWinrate }}%,#334155 0)"
+                         title="{{ $rankWinrate }}% menang di {{ $headerQueue->label() }}">
+                        <div class="grid size-15 place-content-center rounded-full bg-slate-900 text-center leading-tight">
+                            <span class="text-base font-black tabular-nums text-white">{{ $rankWinrate }}%</span>
+                            <span class="text-[9px] font-semibold text-slate-400">menang</span>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="truncate text-xl font-bold" style="color:{{ $tierColor }}">{{ \App\Services\Stats\RankScore::tierLabel($current->tier, $current->rank) }}</p>
+                        <p class="text-xs tabular-nums text-slate-300">{{ $current->league_points }} LP · {{ $current->wins }}W {{ $current->losses }}L</p>
+                        {{-- Only Solo/Duo and Flex have a rank; other game modes show the Solo/Duo one. --}}
+                        <p class="text-xs text-slate-500">{{ $headerQueue->label() }}</p>
+                        @if ($showBar)
+                            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10" title="{{ $current->league_points }} dari 100 LP">
+                                <div class="h-full rounded-full" style="width:{{ min(max($current->league_points, 0), 100) }}%;background:{{ $tierColor }}"></div>
+                            </div>
+                        @endif
+                    </div>
                 </div>
             @else
-                <span class="text-sm text-slate-500">Unranked di {{ $headerQueue->label() }}</span>
+                <span class="justify-self-start rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-slate-400">Unranked di {{ $headerQueue->label() }}</span>
             @endif
-        </div>
 
-        <div class="w-full">
-            <x-queue-toggle :queue="$queue" :options="$queueOptions" all />
+            <div class="flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
+                {{-- Menu: opens the pop-ups at the end of this page --}}
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('duel', ['a' => $player->id]) }}" style="--fx:#fb923c"
+                       class="fx-lift inline-flex items-center gap-2 rounded-xl border border-orange-500/60 bg-orange-950/80 px-3.5 py-2 text-sm font-bold text-orange-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
+                        <span aria-hidden="true">⚔️</span> Tantang
+                    </a>
+                    <a href="{{ route('players.recap', $player) }}" style="--fx:#34d399"
+                       class="fx-lift inline-flex items-center gap-2 rounded-xl border border-emerald-500/60 bg-emerald-950/80 px-3.5 py-2 text-sm font-bold text-emerald-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+                        <span aria-hidden="true">📊</span> Rekap season
+                    </a>
+                    <button type="button" @click="panel = 'mastery'" style="--fx:#fbbf24"
+                            class="fx-lift inline-flex items-center gap-2 rounded-xl border border-amber-500/60 bg-amber-950/80 px-3.5 py-2 text-sm font-bold text-amber-200 outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                        <span aria-hidden="true">⭐</span> Mastery
+                    </button>
+                    <button type="button" @click="panel = 'achievements'" style="--fx:#a78bfa"
+                            class="fx-lift inline-flex items-center gap-2 rounded-xl border border-violet-500/60 bg-violet-950/80 px-3.5 py-2 text-sm font-bold text-violet-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+                        <span aria-hidden="true">🏆</span> Achievement
+                        <span class="rounded-full bg-violet-500/25 px-1.5 text-xs tabular-nums">{{ collect($achievements)->whereNotNull('earned_at')->count() }}/{{ count($achievements) }}</span>
+                    </button>
+                </div>
+                <x-queue-toggle :queue="$queue" :options="$queueOptions" all />
+            </div>
         </div>
     </div>
 
+    {{-- Jokes about the player --}}
+    @if (count($quips) > 0)
+        <section class="mt-4 space-y-2" aria-label="Celetukan">
+            @foreach ($quips as $joke)
+                <x-quip :joke="$joke" />
+            @endforeach
+        </section>
+    @endif
+
+    {{-- The latest results, newest first --}}
+    @if ($form->isNotEmpty())
+        <section class="mt-6" aria-labelledby="form-heading">
+            <h2 id="form-heading" class="mb-3 flex flex-wrap items-baseline gap-x-2 text-lg font-bold text-white">
+                🎞️ {{ $form->count() }} game terakhir
+                <span class="text-xs font-medium text-slate-500">terbaru di kiri · {{ $form->where('win', true)->count() }}W {{ $form->where('win', false)->count() }}L</span>
+            </h2>
+            <div class="fx-rise grid grid-cols-5 gap-1.5 sm:gap-2 lg:grid-cols-10">
+                @foreach ($form as $game)
+                    @php $color = $game['win'] ? '#34d399' : '#fb7185'; @endphp
+                    <a href="{{ route('matches.show', $game['match_id']) }}" style="--fx:{{ $color }}"
+                       title="{{ $game['champion_name'] }} · {{ $game['queue'] }}"
+                       class="fx-lift flex flex-col items-center rounded-xl border border-slate-800 bg-slate-900 px-1 py-2">
+                        <x-champion-icon :name="$game['champion_name']" :id="$game['champion_id']" size="size-10" class="rounded-full! ring-3!" style="--tw-ring-color:{{ $color }};box-shadow:0 0 0 3px {{ $color }}" />
+                        <span class="mt-1.5 text-[11px] font-black" style="color:{{ $color }}">{{ $game['win'] ? 'WIN' : 'LOSE' }}</span>
+                        <span class="text-[10px] tabular-nums text-slate-400">{{ $game['kills'] }}/{{ $game['deaths'] }}/{{ $game['assists'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    {{-- Averages, each against the average player of the group --}}
+    <section class="mt-6" aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="mb-3 flex flex-wrap items-baseline gap-x-2 text-lg font-bold text-white">
+            📈 Statistik rata-rata
+            @if ($stats['games'] > 0)
+                <span class="text-xs font-medium text-slate-500">{{ $stats['games'] }} game · {{ $stats['wins'] }}W {{ $stats['losses'] }}L{{ $groupAverage ? ' · garis putih = rata-rata grup' : '' }}</span>
+            @endif
+        </h2>
+
+        @if ($stats['games'] === 0)
+            <p class="rounded-xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">
+                Belum ada match{{ $queue ? ' '.$queue->label() : '' }} yang tersimpan. Jalankan <code class="text-sky-300">php artisan riot:sync-matches</code>.
+            </p>
+        @else
+            <div class="fx-rise grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+                @foreach ([
+                    ['kda', 'KDA', 2, '', '#38bdf8'],
+                    ['winrate', 'Winrate', 1, '%', '#fb7185'],
+                    ['cs_per_min', 'CS / menit', 2, '', '#4ade80'],
+                    ['damage_per_min', 'Damage / menit', 0, '', '#fb923c'],
+                    ['gold_per_min', 'Gold / menit', 0, '', '#fbbf24'],
+                    ['vision_per_min', 'Vision / menit', 2, '', '#a78bfa'],
+                ] as [$key, $label, $decimals, $unit, $color])
+                    @php
+                        $value = (float) $stats[$key];
+                        $average = $groupAverage[$key] ?? null;
+                        $scale = $key === 'winrate' ? 100 : max($value, (float) $average, 0.01) * 1.3;
+                        $shown = fn (float $number) => \App\Support\Format::number($number, $decimals).$unit;
+                    @endphp
+                    <div class="fx-lift rounded-2xl border border-slate-800 p-3" style="--fx:{{ $color }};background:linear-gradient(180deg,color-mix(in srgb,{{ $color }} 17%,#0b1224),#0b1224 75%)">
+                        <p class="text-[10px] uppercase tracking-wider text-slate-400">{{ $label }}</p>
+                        <p class="text-2xl font-bold tabular-nums" style="color:{{ $color }}">{{ $shown($value) }}</p>
+                        <div class="relative mt-1.5 h-1.5 rounded-full bg-white/10" aria-hidden="true">
+                            <div class="h-full rounded-full" style="width:{{ round(min($value / $scale * 100, 100), 1) }}%;background:{{ $color }}"></div>
+                            @if ($average !== null)
+                                <span class="absolute -inset-y-1 w-0.5 bg-white" style="left:{{ round(min($average / $scale * 100, 100), 1) }}%"></span>
+                            @endif
+                        </div>
+                        @if ($average !== null)
+                            @php $gap = round($value, $decimals) <=> round($average, $decimals); @endphp
+                            <p class="mt-1.5 text-[11px] text-slate-400">{{ $gap > 0 ? 'di atas grup' : ($gap < 0 ? 'di bawah grup' : 'setara grup') }} ({{ $shown($average) }})</p>
+                        @endif
+                        @if ($key === 'kda')
+                            <p class="mt-0.5 text-[11px] tabular-nums text-slate-500">{{ \App\Support\Format::number($stats['avg_kills']) }} / {{ \App\Support\Format::number($stats['avg_deaths']) }} / {{ \App\Support\Format::number($stats['avg_assists']) }}</p>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Match remake (di bawah 5 menit) tidak dihitung.</p>
+        @endif
+    </section>
+
+    {{-- The three most played champions, as pictures --}}
+    @if (count($topChampions) > 0)
+        <section class="mt-6" aria-labelledby="champions-heading">
+            <h2 id="champions-heading" class="mb-3 text-lg font-bold text-white">⭐ Champion teratas</h2>
+            <ul class="fx-rise grid gap-3 sm:grid-cols-3">
+                @foreach (array_slice($topChampions, 0, 3) as $champion)
+                    @php
+                        $color = $champion['winrate'] >= 50 ? '#34d399' : '#fb7185';
+                        // match-v5 says "MonkeyKing"; the big cards use the name players know.
+                        $displayName = $ddragon->championNames()[$champion['champion_id']] ?? $champion['champion_name'];
+                    @endphp
+                    <li>
+                        <a href="{{ route('builds.show', ['championId' => $champion['champion_id'], 'player' => $player->id]) }}" style="--fx:{{ $color }}"
+                           class="fx-lift flex h-28 flex-col justify-end rounded-2xl border border-slate-800 bg-slate-900 p-3 sm:h-36">
+                            <img src="{{ $ddragon->championSplash($champion['champion_name'], $champion['champion_id']) }}" alt="" loading="lazy" class="fx-zoom absolute inset-0 size-full object-cover object-[center_18%]">
+                            <span class="absolute inset-0 bg-gradient-to-b from-transparent from-30% to-slate-950/95 to-85%" aria-hidden="true"></span>
+                            <span class="relative">
+                                <span class="block truncate text-lg font-bold text-white">{{ $displayName }}</span>
+                                <span class="block text-xs tabular-nums text-slate-300">
+                                    {{ $champion['games'] }} game · <span style="color:{{ $color }}">{{ \App\Support\Format::number($champion['winrate']) }}% menang</span> · {{ \App\Support\Format::number($champion['kda'], 2) }} KDA
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    {{-- Wide screens: lanes, trend and friends sit in a column on the right. Narrower: goal and LP, then those, then matches. --}}
+    <div class="grid items-start gap-x-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-rows-[auto_1fr]">
+    <div class="min-w-0 xl:col-start-1 xl:row-start-1">
     {{-- Rank goal set by the admin --}}
     @if ($goal)
         <section class="mt-6 rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4" aria-labelledby="goal-heading">
@@ -118,51 +280,9 @@
         </div>
     </section>
 
-    {{-- Averages --}}
-    <section class="mt-6" aria-labelledby="stats-heading">
-        <h2 id="stats-heading" class="mb-3 text-lg font-semibold text-white">Statistik rata-rata</h2>
+    </div>
 
-        @if ($stats['games'] === 0)
-            <p class="rounded-xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">
-                Belum ada match{{ $queue ? ' '.$queue->label() : '' }} yang tersimpan. Jalankan <code class="text-sky-300">php artisan riot:sync-matches</code>.
-            </p>
-        @else
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-                    <p class="text-xs uppercase tracking-wide text-slate-500">Game</p>
-                    <p class="mt-1 text-2xl font-semibold tabular-nums text-white">{{ $stats['games'] }}</p>
-                    <p class="text-xs tabular-nums text-slate-400">{{ $stats['wins'] }}W {{ $stats['losses'] }}L</p>
-                </div>
-                <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-                    <p class="text-xs uppercase tracking-wide text-slate-500">Winrate</p>
-                    <p class="mt-1 text-2xl font-semibold tabular-nums text-white">{{ \App\Support\Format::number($stats['winrate']) }}%</p>
-                </div>
-                <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-                    <p class="text-xs uppercase tracking-wide text-slate-500">KDA</p>
-                    <p class="mt-1 text-2xl font-semibold tabular-nums text-white">{{ \App\Support\Format::number($stats['kda'], 2) }}</p>
-                    <p class="text-xs tabular-nums text-slate-400">{{ \App\Support\Format::number($stats['avg_kills']) }} / {{ \App\Support\Format::number($stats['avg_deaths']) }} / {{ \App\Support\Format::number($stats['avg_assists']) }}</p>
-                </div>
-                <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-                    <p class="text-xs uppercase tracking-wide text-slate-500">CS / menit</p>
-                    <p class="mt-1 text-2xl font-semibold tabular-nums text-white">{{ \App\Support\Format::number($stats['cs_per_min'], 2) }}</p>
-                </div>
-                <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-                    <p class="text-xs uppercase tracking-wide text-slate-500">Damage / menit</p>
-                    <p class="mt-1 text-2xl font-semibold tabular-nums text-white">{{ \App\Support\Format::number($stats['damage_per_min'], 0) }}</p>
-                </div>
-                <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-                    <p class="text-xs uppercase tracking-wide text-slate-500">Gold / menit</p>
-                    <p class="mt-1 text-2xl font-semibold tabular-nums text-white">{{ \App\Support\Format::number($stats['gold_per_min'], 0) }}</p>
-                </div>
-                <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-                    <p class="text-xs uppercase tracking-wide text-slate-500">Vision / menit</p>
-                    <p class="mt-1 text-2xl font-semibold tabular-nums text-white">{{ \App\Support\Format::number($stats['vision_per_min'], 2) }}</p>
-                </div>
-            </div>
-            <p class="mt-2 text-xs text-slate-500">Match remake (di bawah 5 menit) tidak dihitung.</p>
-        @endif
-    </section>
-
+    <aside class="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
     {{-- Trend: the last games against the ones before them --}}
     @if ($trend)
         <section class="mt-6" aria-labelledby="trend-heading">
@@ -170,7 +290,7 @@
             <p class="mb-3 text-sm text-slate-400">
                 {{ $trend['recent_games'] }} game terakhir dibanding {{ $trend['before_games'] }} game sebelumnya ({{ $queueLabel }}).
             </p>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-2">
                 @foreach ($trend['metrics'] as $metric)
                     @php
                         $change = $metric['change'];
@@ -208,13 +328,13 @@
         </section>
     @endif
 
-    {{-- Top champions (left) and lanes (right) side by side; stacked on a phone --}}
-    <div class="mt-6 grid items-start gap-6 lg:grid-cols-2">
-    @if (count($topChampions) > 0)
-        <section aria-labelledby="champions-heading">
-            <h2 id="champions-heading" class="mb-3 text-lg font-semibold text-white">Champion teratas</h2>
+    {{-- Further champions (left) and lanes (right) side by side; stacked on a phone --}}
+    <div class="mt-6 grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-1">
+    @if (count($topChampions) > 3)
+        <section aria-labelledby="more-champions-heading">
+            <h2 id="more-champions-heading" class="mb-3 text-lg font-semibold text-white">Champion lainnya</h2>
             <ul class="divide-y divide-slate-800/70 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/50">
-                @foreach ($topChampions as $champion)
+                @foreach (array_slice($topChampions, 3) as $champion)
                     <li class="flex items-center gap-3 px-4 py-3">
                         <x-champion-icon :name="$champion['champion_name']" :id="$champion['champion_id']" />
                         <div class="min-w-0 flex-1">
@@ -257,6 +377,11 @@
     @endif
     </div>
 
+    {{-- Lane opponents; ARAM has no lanes, so there is nothing to show for it --}}
+    @if ($rivals !== null)
+        @include('partials.rivals')
+    @endif
+
     {{-- Records against / with the other tracked players --}}
     @if (count($partners) > 0)
         <section class="mt-6" aria-labelledby="partners-heading">
@@ -264,7 +389,7 @@
             <p class="mb-3 text-xs text-slate-500">Rekor {{ $player->name }} saat satu tim dan saat berhadapan.</p>
 
             <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/50">
-                <div class="hidden grid-cols-3 gap-4 border-b border-slate-800 px-4 py-2.5 text-xs uppercase tracking-wide text-slate-500 sm:grid">
+                <div class="hidden grid-cols-3 gap-4 border-b border-slate-800 px-4 py-2.5 text-xs uppercase tracking-wide text-slate-500 sm:grid xl:hidden">
                     <span>Teman</span>
                     <span>Satu tim</span>
                     <span>Lawan</span>
@@ -275,19 +400,19 @@
                         @php
                             $friend = $partnerPlayers[$partner['player_id']];
                         @endphp
-                        <li class="grid gap-2 px-4 py-3 sm:grid-cols-3 sm:items-center sm:gap-4">
+                        <li class="grid gap-2 px-4 py-3 sm:grid-cols-3 sm:items-center sm:gap-4 xl:grid-cols-1 xl:gap-2">
                             <a href="{{ route('players.show', ['player' => $friend, 'queue' => $queueParam]) }}" class="flex items-center gap-3 font-medium text-white hover:text-sky-300">
                                 <x-profile-icon :player="$friend" size="size-8" />
                                 {{ $friend->name }}
                             </a>
 
                             <div>
-                                <p class="text-xs uppercase tracking-wide text-slate-500 sm:hidden">Satu tim</p>
+                                <p class="text-xs uppercase tracking-wide text-slate-500 sm:hidden xl:block">Satu tim</p>
                                 <x-pair-record :record="$partner['together']" />
                             </div>
 
                             <div>
-                                <p class="text-xs uppercase tracking-wide text-slate-500 sm:hidden">Lawan</p>
+                                <p class="text-xs uppercase tracking-wide text-slate-500 sm:hidden xl:block">Lawan</p>
                                 <x-pair-record :record="$partner['versus']" />
                             </div>
                         </li>
@@ -297,87 +422,52 @@
         </section>
     @endif
 
-    {{-- Recent matches --}}
+    </aside>
+
+    <div class="min-w-0 xl:col-start-1">
+    {{-- Recent matches, drawn like the match history (without the avatar: it is this player's page) --}}
     <section class="mt-6" aria-labelledby="matches-heading">
         <div class="mb-3 flex items-baseline justify-between gap-3">
             <h2 id="matches-heading" class="text-lg font-semibold text-white">Match terakhir</h2>
             <a href="{{ route('matches.index', array_filter(['player' => $player->id, 'mode' => $queue?->slug()])) }}" class="text-sm text-sky-400 hover:text-sky-300">Semua match &rarr;</a>
         </div>
 
-        @if (count($recentMatches) === 0)
-            <p class="rounded-xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">Belum ada match.</p>
-        @else
-            <ul class="space-y-2">
-                @foreach ($recentMatches as $match)
-                    <li @class([
-                        'relative flex items-center gap-3 rounded-xl border border-l-4 border-slate-800 bg-slate-900/50 px-3 py-2.5 transition hover:bg-slate-800/50 sm:gap-4 sm:px-4',
-                        'border-l-slate-600' => $match['is_remake'],
-                        'border-l-emerald-500' => ! $match['is_remake'] && $match['win'],
-                        'border-l-rose-500' => ! $match['is_remake'] && ! $match['win'],
-                        'glow-mvp' => $match['badge'] === 'MVP',
-                        'glow-ace' => $match['badge'] === 'ACE',
-                    ])>
-                        {{-- Stretched link: the whole row opens the match detail. --}}
-                        <a href="{{ route('matches.show', $match['match_id']) }}" class="absolute inset-0 rounded-xl" aria-label="Detail match {{ $match['champion_name'] }}, {{ $match['kills'] }}/{{ $match['deaths'] }}/{{ $match['assists'] }}"></a>
-                        <x-champion-icon :name="$match['champion_name']" :id="$match['champion_id']" />
+        @forelse ($recentGames->groupBy(fn (array $g) => $g['started_at']->format('Y-m-d')) as $day => $games)
+            @php
+                $counted = $games->where('is_remake', false);
+                $wins = $counted->where('win', true)->count();
+            @endphp
+            <div class="mb-5">
+                <div class="mb-2 flex items-baseline justify-between">
+                    <h3 class="text-sm font-semibold text-slate-300">{{ \Illuminate\Support\Carbon::parse($day)->translatedFormat('j F Y') }}</h3>
+                    <span class="text-xs text-slate-500">{{ $wins }}W {{ $counted->count() - $wins }}L</span>
+                </div>
 
-                        <div class="w-20 shrink-0 text-xs sm:w-28">
-                            <p @class([
-                                'text-sm font-semibold',
-                                'text-slate-400' => $match['is_remake'],
-                                'text-emerald-400' => ! $match['is_remake'] && $match['win'],
-                                'text-rose-400' => ! $match['is_remake'] && ! $match['win'],
-                            ])>{{ $match['is_remake'] ? 'Remake' : ($match['win'] ? 'Win' : 'Lose') }}</p>
-                            <p class="text-slate-500">{{ $match['queue'] }}</p>
-                            <p class="text-slate-500">{{ $match['started_at']->diffForHumans() }}</p>
-                            @if ($match['score'] !== null && ! $match['is_remake'])
-                                <p class="mt-0.5 flex flex-wrap items-center gap-1 text-slate-400">
-                                    Skor <span class="font-semibold tabular-nums text-slate-200">{{ $match['score'] }}</span>
-                                    @if ($match['badge'])
-                                        <x-score-badge :badge="$match['badge']" />
-                                    @endif
-                                    @if ($match['rank'] && ! $match['badge'])
-                                        <span class="text-slate-500" title="Urutan skor di match ini">#{{ $match['rank'] }}</span>
-                                    @endif
-                                </p>
+                <div class="space-y-2">
+                    @foreach ($games as $game)
+                        <div class="flex items-stretch gap-2">
+                            <div class="min-w-0 flex-1">
+                                <x-game-row :game="$game" :avatar="false" :box="$game['win'] ? 'border-sky-500/25 bg-sky-500/5' : 'border-rose-500/25 bg-rose-500/5'" />
+                            </div>
+                            {{-- Opens the match with the radar pop-up on this player's lane --}}
+                            @if ($game['position'] && ! $game['is_remake'])
+                                <a href="{{ route('matches.show', ['gameMatch' => $game['match_id'], 'vs' => $game['position']]) }}"
+                                   title="Compare dengan lawan lane"
+                                   aria-label="Compare lane {{ $game['champion_name'] }} di match ini"
+                                   class="flex w-8 shrink-0 items-center justify-center rounded-xl border border-slate-800 text-slate-400 transition hover:border-sky-500 hover:text-sky-300">
+                                    <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 2l7 4v8l-7 4-7-4V6z" /><path d="M10 6l3.5 2v4L10 14l-3.5-2V8z" /></svg>
+                                </a>
                             @endif
                         </div>
-
-                        <div class="min-w-0 flex-1 tabular-nums">
-                            <p class="font-medium text-white">{{ $match['kills'] }} / {{ $match['deaths'] }} / {{ $match['assists'] }}</p>
-                            <p class="text-xs text-slate-400">{{ \App\Support\Format::number($match['kda'], 2) }} KDA</p>
-                        </div>
-
-                        <div class="hidden text-right text-xs tabular-nums text-slate-400 sm:block">
-                            <p>{{ $match['cs'] }} CS ({{ \App\Support\Format::number($match['cs_per_min']) }}/mnt)</p>
-                            <p>{{ number_format($match['damage'], 0, '.', ',') }} damage</p>
-                        </div>
-
-                        <div class="text-right text-xs tabular-nums text-slate-500">
-                            {{ \App\Support\Format::duration($match['duration']) }}
-                        </div>
-
-                        {{-- Opens the match with the radar pop-up on this player's lane (above the stretched row link). --}}
-                        @if ($match['position'] && ! $match['is_remake'])
-                            <a href="{{ route('matches.show', ['gameMatch' => $match['match_id'], 'vs' => $match['position']]) }}"
-                               title="Compare dengan lawan lane"
-                               aria-label="Compare lane {{ $match['champion_name'] }} di match ini"
-                               class="relative z-10 inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-700 px-1.5 py-1 text-xs font-medium text-slate-300 transition hover:border-sky-500 hover:text-sky-300">
-                                <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 2l7 4v8l-7 4-7-4V6z" /><path d="M10 6l3.5 2v4L10 14l-3.5-2V8z" /></svg>
-                                <span class="hidden sm:inline">Compare</span>
-                            </a>
-                        @endif
-
-                        <div class="hidden gap-0.5 lg:flex" aria-hidden="true">
-                            @foreach ($match['items'] as $itemId)
-                                <x-item-icon :id="$itemId" />
-                            @endforeach
-                        </div>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
+                    @endforeach
+                </div>
+            </div>
+        @empty
+            <p class="rounded-xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">Belum ada match.</p>
+        @endforelse
     </section>
+    </div>
+    </div>
 
     <div class="mt-8 text-center">
         <a href="{{ route('compare', ['players' => $player->id, 'queue' => $queueParam]) }}"

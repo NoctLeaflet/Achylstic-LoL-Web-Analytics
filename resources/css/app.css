@@ -23,6 +23,43 @@
 }
 
 /*
+ * One leaderboard row. On a phone it is a card laid out in areas; from 768px it
+ * becomes a table-like row whose columns line up with the header.
+ */
+.lb-row {
+    display: grid;
+    align-items: center;
+    gap: 0.625rem 0.5rem;
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    grid-template-areas:
+        'pos who rank'
+        '. form lp'
+        '. win games'
+        '. trend goal';
+}
+
+.lb-pos { grid-area: pos; }
+.lb-who { grid-area: who; min-width: 0; }
+.lb-rank { grid-area: rank; justify-self: end; text-align: right; }
+.lb-form { grid-area: form; }
+.lb-win { grid-area: win; }
+.lb-games { grid-area: games; justify-self: end; text-align: right; }
+.lb-lp { grid-area: lp; justify-self: end; text-align: right; }
+.lb-trend { grid-area: trend; }
+.lb-goal { grid-area: goal; justify-self: end; text-align: right; }
+
+@media (min-width: 768px) {
+    .lb-row {
+        grid-template-columns: 1.25rem minmax(7.5rem, 1fr) 5.75rem 6.25rem 3.75rem 4.25rem 4rem 4rem 5.5rem;
+        grid-template-areas: 'pos who rank form win games lp trend goal';
+    }
+
+    .lb-rank,
+    .lb-goal { justify-self: start; text-align: left; }
+}
+
+
+/*
  * MVP / ACE highlight for a game row: a colour wash, a glow around the border and a slow
  * shimmer that sweeps across. MVP is blue to violet with a golden glow, ACE is rose to violet
  * with a rose glow. The shimmer stops for people who asked for less motion.
@@ -84,4 +121,176 @@
 .glow-row-ace {
     background-image: linear-gradient(100deg, rgba(225, 29, 72, 0.28), rgba(124, 58, 237, 0.24) 55%, rgba(56, 189, 248, 0.18));
     box-shadow: inset 3px 0 0 rgba(251, 113, 133, 0.9), inset 0 0 26px rgba(244, 63, 94, 0.16);
+}
+
+/* Countdown of the Live page until it reloads itself. */
+@keyframes refresh-countdown {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+/*
+ * Page changes: the new page sweeps in over the old one (cross-document view transition,
+ * Chrome/Edge/Safari; other browsers simply change page). Reloads are not animated.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+.site-header { view-transition-name: site-header; }
+.site-tabbar { view-transition-name: site-tabbar; }
+
+::view-transition-group(site-header),
+::view-transition-group(site-tabbar),
+::view-transition-old(site-header),
+::view-transition-new(site-header),
+::view-transition-old(site-tabbar),
+::view-transition-new(site-tabbar) {
+    animation: none;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(site-tabbar) {
+    display: none;
+}
+
+::view-transition-old(root) {
+    animation: 0.55s ease both page-leave;
+}
+
+::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: 0.55s cubic-bezier(0.7, 0, 0.2, 1) both page-sweep;
+}
+
+@keyframes page-sweep {
+    from { clip-path: polygon(0 0, 0 0, -20% 100%, -20% 100%); }
+    to { clip-path: polygon(0 0, 125% 0, 105% 100%, -20% 100%); }
+}
+
+@keyframes page-leave {
+    to { opacity: 0.35; transform: translateX(30px); }
+}
+
+/* The thin line of light along the top, only on a page that arrived with a transition. */
+#page-beam {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 3px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, #818cf8, #e0e7ff);
+    transform: translateX(-101%);
+}
+
+html.arrived #page-beam {
+    animation: page-beam 0.75s ease;
+}
+
+@keyframes page-beam {
+    70% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+}
+
+/* Menu links in the header: a coloured wash and underline grow in, the icon hops in. --fx is the colour. */
+.nav-fx {
+    position: relative;
+    overflow: hidden;
+    transition: color 0.2s, translate 0.2s;
+}
+
+.nav-fx::before,
+.nav-fx::after {
+    content: '';
+    position: absolute;
+    transform: scaleX(0);
+    transition: transform 0.28s ease;
+    background: var(--fx);
+}
+
+.nav-fx::before { inset: 0; opacity: 0.16; }
+.nav-fx::after { left: 0.7rem; right: 0.7rem; bottom: 2px; height: 2px; border-radius: 2px; }
+
+.nav-fx:hover::before,
+.nav-fx:hover::after,
+.nav-fx:focus-visible::before,
+.nav-fx:focus-visible::after,
+.nav-fx[aria-current='page']::before,
+.nav-fx[aria-current='page']::after {
+    transform: scaleX(1);
+}
+
+.nav-fx:hover { translate: 0 -1px; }
+
+.nav-fx-icon {
+    display: inline-block;
+    width: 0;
+    opacity: 0;
+    transform: scale(0.3) rotate(-40deg);
+    transition: 0.28s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.nav-fx:hover .nav-fx-icon,
+.nav-fx:focus-visible .nav-fx-icon {
+    width: 1.4em;
+    opacity: 1;
+    transform: none;
+}
+
+/* Cards and buttons: they rise, glow in --fx and a light runs across; a .fx-zoom picture grows a little. */
+.fx-lift {
+    position: relative;
+    overflow: hidden;
+    transition: translate 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.fx-lift::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.14) 50%, transparent 62%);
+    transform: translateX(-120%);
+}
+
+.fx-lift:hover {
+    translate: 0 -4px;
+    border-color: var(--fx, #64748b);
+    box-shadow: 0 14px 30px -14px var(--fx, #64748b);
+}
+
+.fx-lift:hover::before {
+    transform: translateX(120%);
+    transition: transform 0.7s ease;
+}
+
+.fx-zoom { transition: scale 0.45s ease; }
+.fx-lift:hover .fx-zoom { scale: 1.09; }
+
+/* The children of a list rise in one after the other. */
+.fx-rise > * { animation: fx-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.fx-rise > :nth-child(2) { animation-delay: 0.05s; }
+.fx-rise > :nth-child(3) { animation-delay: 0.1s; }
+.fx-rise > :nth-child(4) { animation-delay: 0.15s; }
+.fx-rise > :nth-child(5) { animation-delay: 0.2s; }
+.fx-rise > :nth-child(6) { animation-delay: 0.25s; }
+.fx-rise > :nth-child(n + 7) { animation-delay: 0.3s; }
+
+@keyframes fx-rise {
+    from { opacity: 0; transform: translateY(22px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-fx, .nav-fx::before, .nav-fx::after, .nav-fx-icon,
+    .fx-lift, .fx-lift::before, .fx-zoom {
+        transition: none;
+    }
+
+    .fx-lift::before { display: none; }
+    .fx-lift:hover { translate: none; }
+    .fx-lift:hover .fx-zoom { scale: 1; }
+    .fx-rise > * { animation: none; }
 }

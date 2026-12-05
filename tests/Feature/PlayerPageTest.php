@@ -57,8 +57,10 @@ class PlayerPageTest extends TestCase
 
         // Recent matches: newest first, with the kills/deaths/assists line.
         $response->assertSee('Match terakhir');
-        $response->assertSee('3 / 5 / 1');
-        $response->assertSee('10 / 2 / 8');
+        $this->assertSame(
+            [[3, 5, 1], [2, 8, 4], [10, 2, 8]],
+            $response->viewData('recentGames')->map(fn (array $g) => [$g['kills'], $g['deaths'], $g['assists']])->all(),
+        );
         $response->assertSee('https://ddragon.leagueoflegends.com/cdn/16.1.1/img/champion/Ahri.png', false);
     }
 
@@ -76,6 +78,61 @@ class PlayerPageTest extends TestCase
         $this->assertSame([1454, 1510], array_column($chart['datasets'][0]['points'], 'y'));
         $this->assertNotEmpty($chart['ticks']);
         $response->assertSee('Gold II · 54 LP', false);
+    }
+
+    public function test_the_latest_results_leave_out_remakes_and_show_the_running_streak(): void
+    {
+        $player = $this->makePlayer('Alpha');
+        $this->addGame($player, ['win' => false]);
+        foreach (range(1, 11) as $i) {
+            $this->addGame($player, ['win' => true]);
+        }
+        $this->addGame($player, ['win' => false], duration: 200);   // the newest one, but a remake
+
+        $response = $this->get("/players/{$player->id}")->assertOk();
+
+        $this->assertCount(10, $response->viewData('form'));
+        $this->assertSame(['win' => true, 'length' => 10], $response->viewData('streak'));
+        $response->assertSee('10 game terakhir')->assertSee('10 menang beruntun')->assertSee('Main Mid');
+    }
+
+    public function test_averages_are_compared_with_the_rest_of_the_group(): void
+    {
+        $alpha = $this->makePlayer('Alpha');
+        $beta = $this->makePlayer('Beta');
+        $hidden = $this->makePlayer('Gamma', ['is_active' => false]);
+        $this->addGame($alpha, ['kills' => 8, 'deaths' => 2, 'assists' => 4]);    // KDA 6
+        $this->addGame($beta, ['kills' => 2, 'deaths' => 4, 'assists' => 6]);     // KDA 2
+        $this->addGame($hidden, ['kills' => 40, 'deaths' => 1, 'assists' => 0]);
+
+        $response = $this->get("/players/{$alpha->id}")->assertOk();
+
+        $this->assertSame(4.0, $response->viewData('groupAverage')['kda']);
+        $response->assertSee('garis putih = rata-rata grup')->assertSee('di atas grup (4')->assertSee('setara grup');
+    }
+
+    public function test_a_player_alone_with_games_has_nothing_to_be_compared_with(): void
+    {
+        $alpha = $this->makePlayer('Alpha');
+        $this->addGame($alpha);
+
+        $response = $this->get("/players/{$alpha->id}")->assertOk();
+
+        $this->assertNull($response->viewData('groupAverage'));
+        $response->assertDontSee('rata-rata grup');
+    }
+
+    public function test_only_the_top_three_champions_get_a_picture_and_the_rest_are_listed(): void
+    {
+        $player = $this->makePlayer('Alpha');
+        foreach ([103 => 'Ahri', 222 => 'Jinx', 238 => 'Zed', 99 => 'Lux'] as $id => $name) {
+            $this->addGame($player, ['champion_id' => $id, 'champion_name' => $name]);
+        }
+
+        $this->get("/players/{$player->id}")
+            ->assertOk()
+            ->assertSee('img/champion/splash/Ahri_0.jpg', false)
+            ->assertSeeInOrder(['Champion teratas', 'Champion lainnya', 'Zed']);
     }
 
     public function test_it_explains_what_to_do_when_there_is_no_data_yet(): void
@@ -142,6 +199,7 @@ class PlayerPageTest extends TestCase
 
         $this->get("/players/{$player->id}")->assertOk();
 
-        Http::assertNothingSent();
+        // Spell and rune icons may ask Data Dragon for its static files, but the Riot API is never called.
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.riotgames.com'));
     }
 }

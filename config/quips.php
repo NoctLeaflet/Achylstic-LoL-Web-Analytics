@@ -232,6 +232,300 @@ return [
         'Semua legenda mulai dari bawah, kan, {name}?',
     ],
 
+    // ---------- Nemesis dan mangsa (halaman pemain) ----------
+
+    'rival_nemesis' => [ // {name}, {enemy}, {games}, {wins}, {losses}
+        'Setiap ketemu {enemy}, {name} mendadak lupa cara main.',
+        '{losses} dari {games} kali, {enemy} pulang tertawa. Sabar ya {name}.',
+        '{name} dan {enemy}: hubungan yang tidak sehat.',
+        'Kalau lawan pick {enemy}, {name} sudah boleh pamit ke grup.',
+        '{enemy} punya {name} sebagai langganan tetap.',
+        'Rekor lawan {enemy}: {wins} menang dari {games}. Ban aja, {name}.',
+        '{name} masih menunggu hari baik buat ketemu {enemy}.',
+        'Nama {enemy} sudah cukup bikin {name} keringat dingin.',
+    ],
+
+    'rival_prey' => [ // {name}, {enemy}, {games}, {wins}, {losses}
+        '{enemy} lawan {name} itu bukan duel, itu donasi.',
+        '{name} menang {wins} dari {games} lawan {enemy}. Kasihan dikit, dong.',
+        'Kalau ada {enemy} di seberang, {name} langsung senyum.',
+        '{enemy} sudah mengajukan surat keberatan terhadap {name}.',
+        'Menu favorit {name}: {enemy}, disajikan di lane.',
+        '{wins} kali menang. {enemy} mulai menghindari {name}.',
+        '{name} hafal {enemy} luar dalam, {wins} buktinya.',
+        'Para pemain {enemy}, hati-hati kalau ketemu {name}.',
+    ],
+
+    // ---------- Duel 1 lawan 1 ----------
+
+    'duel_telak' => [ // {name} = pemenang, {enemy} = yang kalah
+        '{name} menang telak. {enemy}, mau lapor ke siapa?',
+        'Ini bukan duel, ini latihan {name} pakai {enemy}.',
+        '{enemy} diminta pulang dulu, {name} terlalu jauh.',
+        'Skor bicara: {name} kelas berat, {enemy} masih pemanasan.',
+        '{name} menyapu bersih. {enemy} cuma kebagian debunya.',
+        'Wasit menghentikan pertandingan demi keselamatan {enemy}.',
+        '{enemy}, tutorial masih buka kalau mau coba lagi lawan {name}.',
+    ],
+
+    'duel_tipis' => [ // {name} = pemenang, {enemy} = yang kalah
+        '{name} unggul, tapi tipis. {enemy} masih punya alasan minta tanding ulang.',
+        'Beda tipis! {name} boleh sombong, tapi jangan lama-lama.',
+        '{enemy} kalah sehelai rambut dari {name}.',
+        '{name} menang, napasnya masih ngos-ngosan.',
+        'Satu game lagi dan {enemy} bisa membalik keadaan.',
+        '{name} di depan. {enemy} sudah menyiapkan alasan.',
+        'Menang tipis tetap menang, ya {name}.',
+    ],
+
+    'duel_seri' => [ // {name} dan {enemy}
+        '{name} dan {enemy} seimbang. Selesaikan di Howling Abyss.',
+        'Seri! {name} dan {enemy} sama kuat, atau sama lemahnya.',
+        'Wasit bingung. {name} vs {enemy} harus tanding ulang.',
+        '{name} dan {enemy}: dua nama, satu level.',
+        'Tidak ada pemenang. Traktir patungan, {name} dan {enemy}.',
+    ],
+
+    // ---------- Synergy (podium) ----------
+
+    'synergy_great' => [
+        'Satu klik, satu pikiran.',
+        'Duet paling bisa diandalkan. Sisanya tinggal nebeng.',
+        'Kalau mereka satu tim, musuh boleh mulai ketik FF.',
+        'Komunikasi lancar, kemenangan lancar. Curiga satu kontrakan.',
+        'Pasangan emas. Jangan dipisahkan, nanti winrate-nya nangis.',
+    ],
+
+    'synergy_good' => [
+        'Gank-nya datang tepat waktu. Kadang.',
+        'Sudah klop, tinggal berhenti saling rebut farm.',
+        'Chemistry-nya terasa, apalagi pas menang.',
+        'Duet yang layak diajak lagi besok.',
+        'Satu inisiasi, satu follow-up. Biasanya.',
+    ],
+
+    'synergy_ok' => [
+        'Menang bisa, kalah juga jago. Seimbang.',
+        'Hubungan biasa saja, tidak ada drama berarti.',
+        'Masih tahap kenalan di dalam teamfight.',
+        'Koin dilempar tiap kali mereka main bareng.',
+    ],
+
+    'synergy_weak' => [
+        'Sinyalnya putus-putus. Coba pakai voice chat.',
+        'Satu maju, satu farm. Begitulah ceritanya.',
+        'Niatnya bagus, eksekusinya menyusul.',
+        'Perlu latihan ping yang benar.',
+    ],
+
+    'synergy_bad' => [
+        'Mungkin lebih baik jadi teman di luar game saja.',
+        'Setiap queue bareng adalah ujian persahabatan.',
+        'Yang salah selalu yang satunya, menurut yang satunya.',
+        'Terapi pasangan dibuka, silakan daftar.',
+    ],
+
+    // ---------- Sorotan menu Champion ----------
+
+    'champion_mostPlayed' => [
+        'Kalau tidak di-ban, pasti muncul.',
+        'Sudah hafal skillnya, tinggal hafal cara menangnya.',
+        'Champion select belum mulai, sudah ada yang nge-lock.',
+        'Satu grup, satu cinta.',
+    ],
+
+    'champion_bestWinrate' => [
+        'Kalau dipilih, lawan boleh mulai gelisah.',
+        'Resep menang yang belum bocor.',
+        'Simpan untuk game penentuan.',
+        'Angkanya bagus, jangan sampai kena nerf.',
+    ],
+
+    'champion_bestKda' => [
+        'Susah mati, gampang pamer.',
+        'KDA cantik, tinggal ingat objektif.',
+        'Main aman sampai jadi seni.',
+        'Mati itu pilihan, dan dia jarang memilihnya.',
+    ],
+
+    'champion_worst' => [
+        'Dipilih dengan yakin, ditutup dengan GG.',
+        'Cintanya besar, menangnya kecil.',
+        'Mungkin sudah waktunya istirahat sebentar.',
+        'Lawan berharap kalian pick ini lagi.',
+    ],
+
+    // ---------- Home: sorotan minggu ini ----------
+
+    'home_climber' => [
+        'Lift-nya cuma naik, tombol turunnya rusak.',
+        'LP naik terus, teman satu grup mulai curiga.',
+        '{name} lagi rajin. Tolong jangan diganggu.',
+        'Minggu ini tangganya milik {name}.',
+        'Naiknya halus, pamernya jangan kencang-kencang.',
+    ],
+
+    'home_game' => [
+        'Lawannya minta ganti server.',
+        '{champ} di tangan {name} minggu ini beda cerita.',
+        'Rekaman game ini layak diputar saat kumpul.',
+        '{name} hari itu tidak menerima keluhan.',
+        'Sekali seumur hidup, atau seminggu sekali?',
+    ],
+
+    'home_duo' => [
+        'Satu kontrakan atau bagaimana?',
+        'Chemistry-nya sudah seperti soto dan nasi.',
+        'Jangan dipisah, nanti dua-duanya kalah.',
+        'Lawan cukup lihat nama kalian, langsung dodge.',
+        'Komunikasi tanpa mic, tetap nyambung.',
+    ],
+
+    // ---------- Halaman Live ----------
+
+    'live_busy' => [
+        'Dukung, atau siapkan bahan ledekan.',
+        'Jangan di-spam chat dulu, lagi serius.',
+        'LP sedang dipertaruhkan. Hening sebentar.',
+        'Yang tidak diajak, silakan menonton dengan ikhlas.',
+        'Semoga mid-nya tidak jadi bahan rapat.',
+    ],
+
+    'live_quiet' => [
+        'Siapa yang berani mulai duluan?',
+        'Rift kosong, LP semua orang aman.',
+        'Teman-teman sedang menyentuh rumput. Langka.',
+        'Satu game saja, katanya. Siapa duluan?',
+        'Hening. Terlalu hening.',
+    ],
+
+    // ---------- Formasi 5 terbaik ----------
+
+    'formation' => [
+        'Di atas kertas ini tim impian. Di lapangan, tetap tergantung siapa yang lagi mood.',
+        'Avengers versi grup ini sudah berkumpul. Semoga tidak ada yang AFK.',
+        'Kalau susunan ini masih kalah, salahkan rumusnya, jangan temannya.',
+        'Lima terbaik menurut angka. Yang tidak masuk, silakan protes lewat winrate.',
+        'Formasi sudah jadi. Tinggal cari waktu yang kelimanya bisa online.',
+        'Susunan paling menjanjikan. Janji belum tentu ditepati.',
+    ],
+
+    // ---------- Tantangan mingguan ({name} = pemenang) ----------
+
+    'challenge_vision' => [
+        '{name} melihat segalanya. Termasuk kesalahan kalian.',
+        'Ward {name} ada di mana-mana. Jangan-jangan juga di rumahmu.',
+        '{name} pasang mata lebih banyak daripada CCTV minimarket.',
+    ],
+
+    'challenge_bomber' => [
+        '{name} datang, damage meter menangis.',
+        'Semua kena. {name} tidak pilih-pilih target.',
+        '{name} meledak minggu ini. Dalam arti yang baik.',
+    ],
+
+    'challenge_survivor' => [
+        '{name} susah sekali mati. Sudah dicek, bukan karena AFK.',
+        '{name} tahu kapan harus kabur. Itu seni.',
+        'Fountain jarang melihat {name} minggu ini.',
+    ],
+
+    'challenge_friend' => [
+        '{name} bagi-bagi assist seperti bagi-bagi takjil.',
+        'Di mana ada kill, di situ ada {name}.',
+        '{name} teman yang selalu ikut, minimal nitip satu auto attack.',
+    ],
+
+    'challenge_streak' => [
+        '{name} sedang tidak bisa dihentikan. Jangan diajak ngobrol.',
+        'Menang terus. {name} sebaiknya jangan matikan komputernya.',
+        '{name} panas sekali, monitornya sampai berasap.',
+    ],
+
+    'challenge_farmer' => [
+        'Panen raya! {name} lupa kalau ada teamfight.',
+        '{name} menyapu semua minion, tidak ada yang tersisa untuk tim.',
+        'Petani sukses minggu ini: {name}.',
+    ],
+
+    'challenge_steady' => [
+        '{name} stabil seperti harga yang tidak pernah turun.',
+        'Tidak pernah heboh, selalu beres. Itu {name}.',
+        '{name} konsisten. Kata yang langka di grup ini.',
+    ],
+
+    'challenge_explorer' => [
+        '{name} mencoba semua champion dan tetap menang.',
+        'One-trick? {name} tidak kenal istilah itu.',
+        'Champion pool {name} lebih luas dari lapangan bola.',
+    ],
+
+    // ---------- Rekap bulanan ({name} = pemain atau duo di kartu) ----------
+
+    'month_cover' => [
+        'Sebulan penuh perjuangan. Sebagian bahkan menang.',
+        'Angka segini, jam tidurnya ke mana?',
+        'Rapor sebulan sudah keluar. Orang tua tidak perlu tahu.',
+    ],
+
+    'month_mvp' => [
+        '{name} menggendong. Punggungnya perlu dicek.',
+        'Bulan ini milik {name}. Yang lain numpang lewat.',
+        '{name} main serius, yang lain main-main.',
+    ],
+
+    'month_climber' => [
+        '{name} naik terus. Jangan lupa teman yang masih di bawah.',
+        'Tangga ranked terasa pendek buat {name}.',
+        '{name} sedang mengejar mimpi, satu LP demi satu LP.',
+    ],
+
+    'month_champions' => [
+        'Yang paling sering dipilih belum tentu yang paling sering menang.',
+        'Champion pool grup: dalam di satu sisi, dangkal di sisi lain.',
+        'Ban champion ini kalau mau lihat teman panik.',
+    ],
+
+    'month_duo' => [
+        '{name}: dipisah sebentar saja, dua-duanya kalah.',
+        '{name} sudah seperti paket data: tidak bisa dipisah.',
+        'Kimia {name} bulan ini tidak bisa dijelaskan sains.',
+    ],
+
+    'month_game' => [
+        'Rekaman game {name} ini wajib disimpan. Kapan lagi.',
+        '{name} sekali itu jadi pro player.',
+        'Satu game ini cukup buat {name} pamer sampai tahun depan.',
+    ],
+
+    'month_unlucky' => [
+        'Tenang, bulan depan masih ada. Sayangnya.',
+        'Kenangan yang lebih baik tidak diingat.',
+        'Semua pahlawan pernah jatuh. Ada yang berkali-kali.',
+    ],
+
+    'month_habits' => [
+        'Ada yang rajin, ada yang lupa jam tidur.',
+        'Dedikasi seperti ini sayang kalau tidak dibayar.',
+        'Kesehatan mata dan punggung mohon diperhatikan.',
+    ],
+
+    'month_collector' => [
+        'Lemari lencana {name} mulai penuh.',
+        '{name} koleksi lencana seperti koleksi alasan.',
+        'Misi apa pun, {name} ada di sana.',
+    ],
+
+    // ---------- Kartu rangkuman ----------
+
+    'summary_duo' => [ // {name} = "A & B", {wins}, {games}
+        '{name}: {wins} menang dari {games}. Jangan dipisah.',
+        'Paket hemat minggu ini: {name}.',
+        '{name} lagi sehati, {wins} kemenangan dari {games} game.',
+        'Kalau ketemu {name} satu tim, lawan boleh pasrah.',
+        '{name} resmi duo paling bikin iri.',
+    ],
+
     // ---------- Command /cek ----------
 
     'cek_kda_down' => [ // {name}, {now}, {before}, {percent}

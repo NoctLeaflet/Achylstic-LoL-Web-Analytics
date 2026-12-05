@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\RankedQueue;
+use App\Services\Challenges\WeeklyChallenges;
 use App\Services\Discord\DiscordMessages;
 use App\Services\Discord\DiscordNotifier;
 use App\Services\Stats\ClimberOfTheWeek;
@@ -15,7 +16,7 @@ use Illuminate\Console\Command;
 #[Description('Send the weekly summary (climber, standout games, awards) to the Discord webhook')]
 class DiscordWeeklyCommand extends Command
 {
-    public function handle(DiscordNotifier $notifier, DiscordMessages $messages, WeeklyHighlights $weekly, ClimberOfTheWeek $climbers): int
+    public function handle(DiscordNotifier $notifier, DiscordMessages $messages, WeeklyHighlights $weekly, ClimberOfTheWeek $climbers, WeeklyChallenges $challenges): int
     {
         if (! $notifier->enabled()) {
             $this->error('DISCORD_WEBHOOK_URL belum diisi atau bukan URL webhook Discord yang valid.');
@@ -32,7 +33,10 @@ class DiscordWeeklyCommand extends Command
             $climber = $climbers->climber($queue);
         }
 
-        $embed = $messages->weekly($weekly->build(), $climber, $queue);
+        $challenges->closeRecent();
+        $week = $challenges->weekOf(now());
+
+        $embed = $messages->weekly($weekly->build(), $climber, $queue, $challenges->winners($week->subWeek()), $challenges->missions($week));
 
         if ($embed === null) {
             $this->info('Tidak ada game minggu ini, jadi tidak ada yang dikirim.');

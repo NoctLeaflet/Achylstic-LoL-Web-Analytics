@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Pembagi tim custom</title>
+<style>
+  :root{--bg:#020617;--panel:#0a1022;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--a:#38bdf8;--b:#fb7185}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 16px 44px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+  h1{font-size:22px}
+  .sub{color:var(--muted);font-size:13px}
+  .picker{margin-top:16px;padding:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid #334155;border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px;color:var(--muted)}
+  .chip.on{border-color:var(--a);background:#0c4a6e66;color:#e0f2fe}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .switch{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+  .switch i{width:34px;height:20px;border-radius:99px;background:#0284c7;position:relative}
+  .switch i::after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+  .go{background:#0ea5e9;color:#04121f;font-weight:800;border-radius:9px;padding:9px 22px}
+  .balance{margin-top:14px;padding:14px 16px;text-align:center}
+  .balance .tag{font-weight:900;color:#4ade80;font-size:15px}
+  .bar{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;margin:9px 0 6px}
+  .bar i:first-child{background:var(--a)}.bar i:last-child{background:var(--b)}
+  .bar i{display:block;height:100%}
+  .joke{font-style:italic;margin-top:4px}
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .team{overflow:hidden}
+  .team h2{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;font-size:16px;border-bottom:1px solid var(--line)}
+  .team h2 b{font-size:22px;font-variant-numeric:tabular-nums}
+  .blue h2{background:#082f4999;color:#7dd3fc}.red h2{background:#4c051999;color:#fda4af}
+  .member{display:grid;grid-template-columns:62px 38px 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .member:last-child{border:0}
+  .role{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)}
+  .face{width:38px;height:38px;border-radius:50%;background:var(--line)}
+  .nm{font-weight:700}
+  .info{font-size:12px;color:var(--muted)}
+  .flag{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+  .f-role{background:#422006;color:#fcd34d}.f-data{background:#1e293b;color:#cbd5e1}
+  .power{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+  .power small{display:block;font-size:10px;font-weight:600;color:var(--dim)}
+  .actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btn{border-radius:9px;padding:8px 18px;font-weight:700;font-size:13px;border:1px solid #6d28d9;background:#2e106540;color:#c4b5fd}
+  .btn.main{background:#7c3aed;color:#fff;border-color:#7c3aed}
+  .how{margin-top:12px;font-size:12px;color:var(--dim);text-align:center}
+  h3{margin-top:30px;font-size:13px;color:var(--muted);font-weight:700}
+  pre{margin-top:8px;padding:14px 16px;font:12px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:#cbd5e1}
+  .bench{margin-top:8px;padding:12px 16px;border-style:dashed;font-size:13px;color:var(--muted)}
+  .bench b{color:#fcd34d}
+  @media (max-width:640px){
+    .teams{grid-template-columns:1fr}
+    .go{width:100%;text-align:center}
+  }
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN untuk dikonfirmasi. Nama dan angka di sini dummy.</div>
+<main class="wrap">
+  <h1>Pembagi tim custom</h1>
+  <p class="sub">Pilih 6 sampai 10 pemain, lalu dibagi jadi dua tim yang seimbang.</p>
+
+  <section class="card picker">
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <div><div class="switch"><i></i> Atur role otomatis</div><div class="sub" style="margin-top:4px">10 dari 10 dipilih</div></div>
+      <div class="go">Bagi tim</div>
+    </div>
+  </section>
+
+  <section class="card balance">
+    <div class="tag" id="tag"></div>
+    <div class="bar"><i id="barA"></i><i id="barB"></i></div>
+    <div class="sub" id="gap"></div>
+    <p class="joke">💬 Sudah seadil mungkin. Kalau masih kalah, jangan salahkan pembaginya.</p>
+  </section>
+
+  <div class="teams">
+    <section class="card team blue"><h2>Tim Biru <b id="totalA"></b></h2><div id="blue"></div></section>
+    <section class="card team red"><h2>Tim Merah <b id="totalB"></b></h2><div id="red"></div></section>
+  </div>
+
+  <div class="actions"><span class="btn main">🎲 Acak ulang</span><span class="btn">Salin teks</span><span class="btn">Salin link</span></div>
+  <p class="how">Kekuatan = 60% rank + 40% skor rata-rata 30 hari (tanpa ARAM dan remake). Main di luar role: dikurangi 5.</p>
+
+  <h3>Hasil tombol "Salin teks", tinggal ditempel ke Discord</h3>
+  <pre class="card" id="text"></pre>
+
+  <h3>Kalau yang dipilih ganjil, misalnya 9</h3>
+  <div class="card bench">Dibagi 4 lawan 4. <b>Cadangan: Gilang</b>. Tekan "Acak ulang" untuk bergantian.</div>
+</main>
+
+<script>
+const DD = 'https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon';
+const names = ['Tika','Raka','Joko','Sinta','Bimo','Dewi','Andi','Rudi','Maya','Fajar','Gilang','Nanda'];
+document.getElementById('chips').innerHTML = names.map((n, i) => `<span class="chip ${i < 10 ? 'on' : ''}">${n}</span>`).join('');
+
+// [role, name, icon, rank label, rank points, average score or null, off role]
+const teams = {
+  blue: [
+    ['Top','Raka',7,'Gold II',62,51],
+    ['Jungle','Joko',4568,'Silver I',50,55],
+    ['Mid','Tika',4567,'Gold I',66,58],
+    ['ADC','Rudi',23,'Silver IV',40,47],
+    ['Support','Maya',588,null,50,62],
+  ],
+  red: [
+    ['Top','Bimo',29,'Gold III',58,49],
+    ['Jungle','Andi',3180,'Platinum IV',70,54],
+    ['Mid','Sinta',4022,'Gold IV',54,57],
+    ['ADC','Dewi',512,'Gold IV',56,52],
+    ['Support','Fajar',18,'Silver III',44,null,true],
+  ],
+};
+const power = ([, , , , rank, score, off]) => Math.round((score === null ? rank : 0.6 * rank + 0.4 * score) - (off ? 5 : 0));
+const total = {};
+for (const [side, members] of Object.entries(teams)) {
+  total[side] = members.reduce((sum, m) => sum + power(m), 0);
+  document.getElementById(side).innerHTML = members.map(m => {
+    const [role, name, icon, rank, , score, off] = m;
+    const flags = (off ? '<span class="flag f-role">di luar role</span>' : '')
+      + (!rank ? '<span class="flag f-data">belum ada rank</span>' : '')
+      + (score === null ? '<span class="flag f-data">data kurang</span>' : '');
+    return `<div class="member"><span class="role">${role}</span><img class="face" src="${DD}/${icon}.png" alt="">
+      <div><div class="nm">${name}${flags}</div><div class="info">${rank ?? 'Unranked'} · skor ${score ?? 'belum cukup'}</div></div>
+      <div class="power">${power(m)}<small>kekuatan</small></div></div>`;
+  }).join('');
+}
+const sum = total.blue + total.red, diff = Math.abs(total.blue - total.red) / sum * 100;
+document.getElementById('totalA').textContent = total.blue;
+document.getElementById('totalB').textContent = total.red;
+document.getElementById('barA').style.width = `${total.blue / sum * 100}%`;
+document.getElementById('barB').style.width = `${total.red / sum * 100}%`;
+document.getElementById('tag').textContent = diff < 2 ? '⚖️ Sangat seimbang' : diff < 5 ? '⚖️ Seimbang' : '⚠️ Agak berat sebelah';
+document.getElementById('gap').textContent = `Selisih kekuatan ${Math.abs(total.blue - total.red)} poin (${diff.toFixed(1)}%)`;
+document.getElementById('text').textContent = ['blue', 'red'].map(side =>
+  `${side === 'blue' ? '🔵 Tim Biru' : '🔴 Tim Merah'}\n` + teams[side].map(m => `${m[0]}: ${m[1]}`).join('\n')).join('\n\n');
+</script>
+</body>
+</html>

@@ -73,6 +73,19 @@ function dayTicks(min, max) {
     return ticks;
 }
 
+// Scriptable fill: the line colour at the top of the plot fading to nothing at the bottom.
+const fadeDown = (color) => ({ chart }) => {
+    if (!chart.chartArea) {
+        return 'transparent';
+    }
+
+    const gradient = chart.ctx.createLinearGradient(0, chart.chartArea.top, 0, chart.chartArea.bottom);
+    gradient.addColorStop(0, `${color}73`);
+    gradient.addColorStop(1, `${color}00`);
+
+    return gradient;
+};
+
 export function registerCharts(Alpine) {
     // LP over time. data = { datasets: [{ label, color, points: [{ x, y, label }] }], ticks: [{ value, label }] }
     Alpine.data('lpChart', (data) => ({
@@ -93,7 +106,10 @@ export function registerCharts(Alpine) {
                         label: dataset.label,
                         data: dataset.points,
                         borderColor: dataset.color,
-                        backgroundColor: dataset.color,
+                        // A single player's line gets a soft fill below it; several lines stay clean.
+                        fill: data.datasets.length === 1 ? 'start' : false,
+                        backgroundColor: data.datasets.length === 1 ? fadeDown(dataset.color) : dataset.color,
+                        pointBackgroundColor: dataset.color,
                         borderWidth: 2,
                         tension: 0,
                         pointRadius: dataset.points.length > 40 ? 0 : 3,
@@ -260,6 +276,8 @@ export function registerCharts(Alpine) {
 
         init() {
             const compact = (value) => (value >= 1000 ? `${(value / 1000).toFixed(value % 1000 === 0 ? 0 : 1)}k` : value);
+            // Experience at which a level is reached, for the level axis next to the Exp chart.
+            const shownLevels = [3, 6, 9, 11, 13, 16, 18, 20];
 
             chart = new Chart(this.$refs.canvas, {
                 type: 'line',
@@ -282,17 +300,32 @@ export function registerCharts(Alpine) {
                     scales: {
                         x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0 } },
                         y: { beginAtZero: true, ticks: { callback: compact } },
+                        level: {
+                            display: false,
+                            position: 'right',
+                            min: 0,
+                            grid: { display: false },
+                            afterBuildTicks: (axis) => {
+                                axis.ticks = shownLevels.map((level) => ({ value: data.levelXp[level] })).filter((tick) => tick.value <= axis.max);
+                            },
+                            ticks: { autoSkip: false, callback: (value) => `Lv ${shownLevels.find((level) => data.levelXp[level] === value)}` },
+                        },
                     },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
                             callbacks: {
-                                label: (item) => `${item.dataset.label}: ${Number(item.raw).toLocaleString('en-US')}`,
+                                label: (item) => {
+                                    const level = this.metric === 'xp' ? ` · Lv ${data.players[item.datasetIndex].levels[item.dataIndex]}` : '';
+
+                                    return `${item.dataset.label}: ${Number(item.raw).toLocaleString('en-US')}${level}`;
+                                },
                             },
                         },
                     },
                 },
             });
+            this.refresh();
         },
 
         select(key) {
@@ -300,7 +333,7 @@ export function registerCharts(Alpine) {
             chart.data.datasets.forEach((dataset, index) => {
                 dataset.data = data.players[index].series[key];
             });
-            chart.update();
+            this.refresh();
         },
 
         toggle(playerId) {
@@ -308,6 +341,18 @@ export function registerCharts(Alpine) {
             chart.data.datasets.forEach((dataset, index) => {
                 chart.setDatasetVisibility(index, ! this.hidden.includes(dataset.playerId));
             });
+            this.refresh();
+        },
+
+        // The Exp chart gets a second axis in levels; both axes must share the same top.
+        refresh() {
+            const exp = this.metric === 'xp';
+            const highest = Math.max(0, ...data.players.filter((player) => ! this.hidden.includes(player.id)).flatMap((player) => player.series.xp));
+            const top = exp && highest > 0 ? Math.ceil(highest / 2500) * 2500 : undefined;
+
+            chart.options.scales.level.display = exp && highest > 0;
+            chart.options.scales.level.max = top;
+            chart.options.scales.y.max = top;
             chart.update();
         },
 

@@ -90,6 +90,26 @@ final class PerformanceStats
     }
 
     /**
+     * The average player of a group: the mean of every metric over the players who have a counted game.
+     * Null when fewer than two have one, as there is nothing to compare with then.
+     *
+     * @param  list<int>  $playerIds
+     * @return array<string, float>|null
+     */
+    public function groupAverage(array $playerIds, ?MatchQueue $queue = null): ?array
+    {
+        $played = collect($this->forPlayers($playerIds, $queue))->where('games', '>', 0);
+
+        if ($played->count() < 2) {
+            return null;
+        }
+
+        return collect(['winrate', 'kda', 'cs_per_min', 'damage_per_min', 'gold_per_min', 'vision_per_min'])
+            ->mapWithKeys(fn (string $metric) => [$metric => round($played->avg($metric), 2)])
+            ->all();
+    }
+
+    /**
      * Most played champions of a player.
      *
      * @return list<array{champion_id: int, champion_name: string, games: int, wins: int, winrate: float, kda: float}>

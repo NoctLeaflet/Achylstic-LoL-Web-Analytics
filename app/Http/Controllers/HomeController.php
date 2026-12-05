@@ -2,17 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\GameMatch;
-use App\Models\Player;
+use App\Services\Stats\HomeOverview;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(HomeOverview $overview): View
     {
+        $totals = $overview->totals();
+
         return view('home', [
-            'playerCount' => Player::active()->count(),
-            'matchCount' => GameMatch::count(),
+            'playerCount' => $totals['players'],
+            'matchCount' => $totals['matches'],
+            'hours' => $totals['hours'],
+            'kills' => $totals['kills'],
+            'live' => $overview->live(),
+            'highlights' => $overview->highlights(),
+            'podium' => $overview->podium(),
+            'recent' => $overview->recent(),
+            'lastGameEndedAt' => $overview->lastGameEndedAt(),
         ]);
     }
 }

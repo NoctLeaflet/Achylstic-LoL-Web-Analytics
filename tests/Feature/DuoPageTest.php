@@ -46,24 +46,57 @@ class DuoPageTest extends TestCase
         $response->assertSee('1 duo lain belum punya 3 game bersama');
     }
 
-    public function test_it_points_out_the_most_played_duo_and_the_biggest_rivalry(): void
+    public function test_it_points_out_the_most_played_the_hot_and_the_troubled_duo(): void
     {
-        $a = $this->makePlayer('Alpha');
-        $b = $this->makePlayer('Beta');
-        $c = $this->makePlayer('Gamma');
+        [$a, $b, $c, $d] = array_map(fn (string $name) => $this->makePlayer($name), ['Alpha', 'Beta', 'Gamma', 'Delta']);
 
-        foreach (range(1, 4) as $i) {
-            $this->addTeamGame([$a, $b], [], true);
+        // Alpha & Beta: one old loss, then four wins in a row.
+        foreach ([false, true, true, true, true] as $day => $win) {
+            $this->addTeamGame([$a, $b], [], $win, startedAt: now()->subDays(10 - $day), stats: ['team_position' => 'MIDDLE']);
         }
-        foreach (range(1, 2) as $i) {
-            $this->addTeamGame([$a], [$c], true);
+        foreach (range(1, 3) as $i) {
+            $this->addTeamGame([$c, $d], [], false);
         }
 
         $response = $this->get('/duos')->assertOk();
 
         $this->assertSame('Beta', $response->viewData('mostPlayed')['second']->name);
-        $this->assertSame(2, $response->viewData('rivalry')['versus']['games']);
-        $response->assertSee('Paling sering bareng')->assertSee('Rival terbesar');
+        $this->assertSame(4, $response->viewData('hot')['streak']);
+        $this->assertSame('Gamma', $response->viewData('therapy')['first']->name);
+        $this->assertSame(['Sehati', 'Mid + Mid'], [$response->viewData('ranked')[0]['label'], $response->viewData('ranked')[0]['lanes']]);
+        $this->assertNotNull($response->viewData('ranked')[0]['joke']);
+        $response->assertSee('Paling sering bareng')->assertSee('Lagi panas')->assertSee('Perlu terapi')->assertSee('Peta kecocokan')
+            ->assertSee('Alpha &amp; Beta: 4 menang 1 kalah', false);
+    }
+
+    public function test_the_list_below_the_podium_can_be_sorted(): void
+    {
+        $players = array_map(fn (string $name) => $this->makePlayer($name), ['A', 'B', 'C', 'D', 'E']);
+
+        // Four pairs, A with each of the others: A & E play the most and win the least.
+        foreach ([1 => [3, 3], 2 => [3, 2], 3 => [4, 2], 4 => [8, 1]] as $partner => [$games, $wins]) {
+            foreach (range(1, $games) as $i) {
+                $this->addTeamGame([$players[0], $players[$partner]], [], $i <= $wins);
+            }
+        }
+
+        $names = fn (string $url) => array_map(fn (array $pair) => $pair['second']->name, $this->get($url)->viewData('list'));
+
+        $this->assertSame(['E'], $names('/duos'));
+        $this->assertSame(['E', 'D', 'B', 'C'], $names('/duos?sort=games'));
+        $this->assertSame(['E', 'D', 'C', 'B'], $names('/duos?sort=worst'));
+        $this->assertSame(['E'], $names('/duos?sort=nonsense'));
+    }
+
+    public function test_every_shipped_synergy_joke_needs_no_names(): void
+    {
+        foreach (['great', 'good', 'ok', 'weak', 'bad'] as $level) {
+            $this->assertNotEmpty(config("quips.synergy_{$level}"));
+
+            foreach (config("quips.synergy_{$level}") as $line) {
+                $this->assertStringNotContainsString('{', $line);
+            }
+        }
     }
 
     public function test_the_mode_filter_limits_the_games(): void

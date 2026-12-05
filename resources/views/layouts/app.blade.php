@@ -26,63 +26,49 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" href="{{ asset('icon-192.png') }}" sizes="192x192">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Achylstic">
+
+    {{-- Must be registered before the first paint: marks a page that arrived with a page transition. --}}
+    <script>addEventListener('pagereveal', (e) => e.viewTransition && document.documentElement.classList.add('arrived'));</script>
 
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col">
-    <header class="sticky top-0 z-10 border-b border-slate-800 bg-slate-900/80 backdrop-blur">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+    <div id="page-beam" aria-hidden="true"></div>
+    <header class="site-header sticky top-0 z-10 border-b border-slate-800 bg-slate-900/80 backdrop-blur">
+        <div class="mx-auto flex @yield('width', 'max-w-6xl') flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-white">
                 <img src="{{ asset('icon-192.png') }}" alt="" width="32" height="32" class="size-8 rounded-lg">
                 {{ config('app.name') }}
             </a>
 
-            <nav class="flex flex-wrap items-center gap-1 text-sm" aria-label="Navigasi utama">
-                <a href="{{ route('leaderboard') }}"
-                   @class([
-                       'rounded-md px-2 py-1.5 font-medium transition sm:px-3',
-                       'bg-slate-800 text-white' => request()->routeIs('leaderboard'),
-                       'text-slate-400 hover:text-slate-200' => ! request()->routeIs('leaderboard'),
-                   ])>Leaderboard</a>
-                <a href="{{ route('live') }}"
-                   @class([
-                       'inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 font-medium transition sm:px-3',
-                       'bg-slate-800 text-white' => request()->routeIs('live'),
-                       'text-slate-400 hover:text-slate-200' => ! request()->routeIs('live'),
-                   ])>
-                    <span class="size-1.5 rounded-full bg-rose-400" aria-hidden="true"></span>Live
-                </a>
-                <a href="{{ route('matches.index') }}"
-                   @class([
-                       'rounded-md px-2 py-1.5 font-medium transition sm:px-3',
-                       'bg-slate-800 text-white' => request()->routeIs('matches.index'),
-                       'text-slate-400 hover:text-slate-200' => ! request()->routeIs('matches.index'),
-                   ])>Matches</a>
-                <a href="{{ route('duos') }}"
-                   @class([
-                       'rounded-md px-2 py-1.5 font-medium transition sm:px-3',
-                       'bg-slate-800 text-white' => request()->routeIs('duos'),
-                       'text-slate-400 hover:text-slate-200' => ! request()->routeIs('duos'),
-                   ])>Duo</a>
-                <a href="{{ route('champions') }}"
-                   @class([
-                       'rounded-md px-2 py-1.5 font-medium transition sm:px-3',
-                       'bg-slate-800 text-white' => request()->routeIs('champions'),
-                       'text-slate-400 hover:text-slate-200' => ! request()->routeIs('champions'),
-                   ])>Champion</a>
-                <a href="{{ route('builds') }}"
-                   @class([
-                       'rounded-md px-2 py-1.5 font-medium transition sm:px-3',
-                       'bg-slate-800 text-white' => request()->routeIs('builds', 'builds.show'),
-                       'text-slate-400 hover:text-slate-200' => ! request()->routeIs('builds', 'builds.show'),
-                   ])>Build</a>
-                <a href="{{ route('compare') }}"
-                   @class([
-                       'rounded-md px-2 py-1.5 font-medium transition sm:px-3',
-                       'bg-slate-800 text-white' => request()->routeIs('compare'),
-                       'text-slate-400 hover:text-slate-200' => ! request()->routeIs('compare'),
-                   ])>Compare</a>
+            {{-- Wide screens: the menu in the header. Phones use the bar at the bottom of the page. --}}
+            <nav class="hidden flex-wrap items-center gap-1 text-sm sm:flex" aria-label="Navigasi utama">
+                @foreach ([
+                    ['leaderboard', 'Leaderboard', '🏆', '#38bdf8', ['leaderboard']],
+                    ['live', 'Live', '🔴', '#fb7185', ['live']],
+                    ['matches.index', 'Matches', '⚔️', '#a78bfa', ['matches.index']],
+                    ['duos', 'Synergy', '💞', '#f472b6', ['duos']],
+                    ['draft', 'Tim Building', '🧩', '#2dd4bf', ['draft']],
+                    ['champions', 'Champion', '🐾', '#fbbf24', ['champions']],
+                    ['builds', 'Build', '🛠️', '#4ade80', ['builds', 'builds.show']],
+                    ['compare', 'Compare', '📊', '#818cf8', ['compare']],
+                ] as [$route, $label, $icon, $color, $active])
+                    <a href="{{ route($route) }}" style="--fx:{{ $color }}"
+                       @if (request()->routeIs(...$active)) aria-current="page" @endif
+                       @class([
+                           'nav-fx inline-flex items-center rounded-lg px-2 py-1.5 font-medium sm:px-3',
+                           'text-white' => request()->routeIs(...$active),
+                           'text-slate-400 hover:text-white' => ! request()->routeIs(...$active),
+                       ])>
+                        <span class="nav-fx-icon" aria-hidden="true">{{ $icon }}</span>
+                        @if ($route === 'live') <span class="mr-1.5 size-1.5 rounded-full bg-rose-400" aria-hidden="true"></span> @endif
+                        {{ $label }}
+                    </a>
+                @endforeach
 
                 <span class="mx-1 h-5 w-px bg-slate-800" aria-hidden="true"></span>
 
@@ -115,11 +101,13 @@
         </div>
     </header>
 
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+    <main class="mx-auto w-full @yield('width', 'max-w-6xl') flex-1 px-4 py-6">
         @yield('content')
     </main>
 
-    <footer class="border-t border-slate-800 px-4 py-6 text-center text-xs leading-relaxed text-slate-500">
+    @include('partials.mobile-nav')
+
+    <footer class="border-t border-slate-800 px-4 pb-24 pt-6 text-center text-xs leading-relaxed text-slate-500 sm:pb-6">
         <p>Data dari Riot Games API, aset dari Data Dragon.</p>
         <p class="mt-1">
             {{ config('app.name') }} isn't endorsed by Riot Games and doesn't reflect the views or opinions of

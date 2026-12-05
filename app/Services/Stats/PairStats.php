@@ -4,6 +4,7 @@ namespace App\Services\Stats;
 
 use App\Enums\MatchQueue;
 use App\Models\GameMatch;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ final class PairStats
      * @param  list<int>  $playerIds
      * @return list<array{a: int, b: int, together: array<string, int|float|null>, versus: array<string, int|float|null>}>
      */
-    public function among(array $playerIds, ?MatchQueue $queue = null): array
+    public function among(array $playerIds, ?MatchQueue $queue = null, ?CarbonInterface $since = null): array
     {
         $ids = collect($playerIds)->map(fn ($id) => (int) $id)->unique()->sort()->values()->all();
 
@@ -42,8 +43,8 @@ final class PairStats
             ->whereIn('b.player_id', $ids)
             ->whereColumn('a.player_id', '<', 'b.player_id');
 
-        $together = $this->aggregate(true, $scope, $queue);
-        $versus = $this->aggregate(false, $scope, $queue);
+        $together = $this->aggregate(true, $scope, $queue, $since);
+        $versus = $this->aggregate(false, $scope, $queue, $since);
 
         $pairs = [];
 
@@ -100,7 +101,7 @@ final class PairStats
      *
      * @return Collection<string, object{games: int, wins: int}>
      */
-    private function aggregate(bool $sameTeam, callable $scope, ?MatchQueue $queue): Collection
+    private function aggregate(bool $sameTeam, callable $scope, ?MatchQueue $queue, ?CarbonInterface $since = null): Collection
     {
         $query = DB::table('match_participants as a')
             ->join('match_participants as b', 'a.match_id', '=', 'b.match_id')
@@ -110,6 +111,10 @@ final class PairStats
 
         if ($queue !== null) {
             $query->where('m.queue_id', $queue->queueId());
+        }
+
+        if ($since !== null) {
+            $query->where('m.game_start_at', '>=', $since);
         }
 
         $scope($query);

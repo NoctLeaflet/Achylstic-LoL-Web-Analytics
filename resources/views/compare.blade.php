@@ -9,7 +9,10 @@
             <p class="mt-1 text-sm text-slate-400">Pilih {{ $min }} sampai {{ $max }} pemain. Data: {{ $queueLabel }}.</p>
         </div>
 
-        <x-queue-toggle :queue="$queue" :options="$queueOptions" all />
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('duel') }}" class="rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-1.5 text-sm font-medium text-orange-300 transition hover:bg-orange-500/20">⚔️ Duel 1 lawan 1</a>
+            <x-queue-toggle :queue="$queue" :options="$queueOptions" all />
+        </div>
     </div>
 
     {{-- Player picker. Submits as /compare?players=1,2,3&queue=solo --}}
