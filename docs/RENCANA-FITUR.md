@@ -16,22 +16,23 @@ Disusun 5 Desember 2026. Upload ke hosting dilakukan sekali di akhir, setelah se
 | Tahap | Fitur | Tingkat kerja | Status |
 |---|---|---|---|
 | 0 | Simpan tampilan baru dan cari champion (commit) | Ringan | Belum |
-| 1 | Nemesis dan mangsa | Ringan | Diterapkan, belum di-commit |
-| 2 | Duel 1 lawan 1 | Ringan | Diterapkan, belum di-commit |
+| 1 | Nemesis dan mangsa | Ringan | Diterapkan, commit beef827 |
+| 2 | Duel 1 lawan 1 | Ringan | Diterapkan, commit beef827 |
 | 3 | Pembagi tim custom | Sedang | Digantikan oleh 7d |
-| 4 | Formasi 5 terbaik | Sedang | Diterapkan, belum di-commit |
-| 5 | Tantangan mingguan | Sedang | Diterapkan, belum di-commit |
-| 6 | Rekap bulanan ala "Wrapped" | Sedang | Diterapkan, belum di-commit |
-| 7 | Bisa dipasang di HP | Ringan | Diterapkan, belum di-commit |
-| 7b | Revisi: Lv di grafik Exp, menu Synergy, Formasi hanya lima terbaik | Ringan | Diterapkan, belum di-commit |
-| 7c | Revisi: tampilan baru Synergy | Sedang | Diterapkan, belum di-commit |
-| 7d | Revisi: menu Tim Building menggantikan Pembagi tim | Sedang | Diterapkan, belum di-commit |
-| 7e | Revisi: tampilan baru menu Champion | Sedang | Diterapkan, belum di-commit |
-| 7f | Revisi: halaman detail Build champion | Sedang | Diterapkan, belum di-commit |
-| 7g | Revisi: halaman awal Build | Sedang | Diterapkan, belum di-commit |
-| 7h | Revisi: tampilan baru Home | Sedang | Diterapkan, belum di-commit |
-| 7i | Revisi: tampilan baru Live | Sedang | Diterapkan, belum di-commit |
-| 7j | Revisi: halaman Pemain dan animasi (pindah halaman, hover) | Sedang | Diterapkan, belum di-commit |
+| 4 | Formasi 5 terbaik | Sedang | Diterapkan, commit beef827 |
+| 5 | Tantangan mingguan | Sedang | Diterapkan, commit beef827 |
+| 6 | Rekap bulanan ala "Wrapped" | Sedang | Diterapkan, commit beef827 |
+| 7 | Bisa dipasang di HP | Ringan | Diterapkan, commit beef827 |
+| 7b | Revisi: Lv di grafik Exp, menu Synergy, Formasi hanya lima terbaik | Ringan | Diterapkan, commit beef827 |
+| 7c | Revisi: tampilan baru Synergy | Sedang | Diterapkan, commit beef827 |
+| 7d | Revisi: menu Tim Building menggantikan Pembagi tim | Sedang | Diterapkan, commit beef827 |
+| 7e | Revisi: tampilan baru menu Champion | Sedang | Diterapkan, commit beef827 |
+| 7f | Revisi: halaman detail Build champion | Sedang | Diterapkan, commit beef827 |
+| 7g | Revisi: halaman awal Build | Sedang | Diterapkan, commit beef827 |
+| 7h | Revisi: tampilan baru Home | Sedang | Diterapkan, commit beef827 |
+| 7i | Revisi: tampilan baru Live | Sedang | Diterapkan, commit beef827 |
+| 7j | Revisi: halaman Pemain dan animasi (pindah halaman, hover) | Sedang | Diterapkan, commit beef827 |
+| 7k | Revisi: tampilan baru Admin dan Login | Sedang | Diterapkan dan di-commit |
 | 8 | Upload ke achylstic.online dan cek akhir | Ringan | Belum |
 
 Urutannya dari yang ringan dan cepat terasa. Tahap boleh dilewati atau ditukar.
@@ -91,6 +92,9 @@ Contoh tampilan: [live.html](mockups/live.html) (tambahkan `?sepi` untuk keadaan
 
 ### 7j. Pemain dan animasi
 Contoh interaktif: [player.html](mockups/player.html) (buka di Chrome atau Edge). Usulan: hero dengan splash champion andalan dan cincin winrate, 10 game terakhir tanpa scrollbar, statistik berwarna dengan pembanding rata-rata grup, kartu champion andalan, animasi pindah halaman (Sweep / Geser / Zoom) dan hover menu serta kartu. Disetujui dengan animasi Sweep, lalu diterapkan (`players/show.blade.php`, `app.css` bagian view transition, `nav-fx`, `fx-lift`). Sweep diperiksa di Chrome 158 headless.
+
+### 7k. Admin
+Contoh tampilan: [admin.html](mockups/admin.html) (tambahkan `?login` untuk halaman masuk). Usulan: banner dengan empat kartu kesehatan, peringatan dengan tombol salin, kartu sinkron dan tambah teman, pemain sebagai kartu dengan pencarian dan filter. Sudah diterapkan sesuai contoh.
 
 ### 8. Upload dan cek akhir
 `.\deploy\make-update.ps1`, upload, cron `migrate` dan `view:clear`, lalu cek tiap halaman. Lihat

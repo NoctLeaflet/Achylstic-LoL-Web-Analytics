@@ -155,6 +155,8 @@ LP chart of everyone in one graph, a radar chart (KDA, CS/min, damage/min, visio
 
 A **Login Admin** button leads to a small admin area where the admin can add a friend by Riot ID (`Name#TAG`), change nicknames and hide or show players on the leaderboard. A **Sinkron sekarang** button fetches ranks, matches and timelines in the background without waiting for the schedule (it also starts by itself after adding a friend). Under **Lainnya** on each player the admin can also change the server, refresh the Riot ID after a rename, or delete the player for good (rank history and achievements go with them; the matches stay). Admin accounts are created only from the command line, there is no sign-up page.
 
+The page opens with a banner of four health cards (scheduler, Riot API key, last manual sync, database backup; green is fine, amber or red needs a look) and a copy button for the scheduler command. Players are cards with their rank colour and most played champion, with a search box and a shown/hidden filter.
+
 ### Discord slash commands
 
 Optional. `/leaderboard`, `/cek` (recent form against earlier games), `/rank`, `/last`, `/live`, `/duo` and `/climber` answer from the database, the first two with jokes from `config/quips.php`. Discord calls the site's interactions endpoint (every request is verified by its Ed25519 signature, so it needs the PHP `sodium` extension and a public HTTPS site), which means no bot process has to keep running. Setup, in Indonesian: [docs/DISCORD-COMMANDS.md](docs/DISCORD-COMMANDS.md).

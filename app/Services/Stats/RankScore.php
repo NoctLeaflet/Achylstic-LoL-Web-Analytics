@@ -64,6 +64,16 @@ final class RankScore
         return $tierIndex * self::POINTS_PER_TIER + $divisionIndex * self::POINTS_PER_DIVISION + $lp;
     }
 
+    /** The accent colour of a tier, used for rings and glows; slate for unranked. */
+    public static function color(?string $tier): string
+    {
+        return match (strtoupper($tier ?? '')) {
+            'IRON' => '#94a3b8', 'BRONZE' => '#d97745', 'SILVER' => '#cbd5e1', 'GOLD' => '#facc15',
+            'PLATINUM' => '#2dd4bf', 'EMERALD' => '#34d399', 'DIAMOND' => '#38bdf8', 'MASTER' => '#c084fc',
+            'GRANDMASTER' => '#f87171', 'CHALLENGER' => '#fcd34d', default => '#475569',
+        };
+    }
+
     /** "Gold II" or "Master" (no division for Master and above). */
     public static function tierLabel(string $tier, string $division): string
     {

@@ -13,11 +13,7 @@
 
     @php
         $ddragon = app(\App\Services\Riot\DataDragonService::class);
-        $tierColor = match (strtoupper($current?->tier ?? '')) {
-            'IRON' => '#94a3b8', 'BRONZE' => '#d97745', 'SILVER' => '#cbd5e1', 'GOLD' => '#facc15',
-            'PLATINUM' => '#2dd4bf', 'EMERALD' => '#34d399', 'DIAMOND' => '#38bdf8', 'MASTER' => '#c084fc',
-            'GRANDMASTER' => '#f87171', 'CHALLENGER' => '#fcd34d', default => '#475569',
-        };
+        $tierColor = \App\Services\Stats\RankScore::color($current?->tier);
         $ranked = $current ? $current->wins + $current->losses : 0;
         $rankWinrate = $ranked > 0 ? (int) round($current->wins / $ranked * 100) : 0;
         // Apex tiers have no 100 LP ladder, so they get no progress bar.
