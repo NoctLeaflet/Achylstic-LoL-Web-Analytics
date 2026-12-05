@@ -1,5 +1,7 @@
 # Deploy Achylstic ke server (VPS)
 
+> Memakai hosting cPanel? Ikuti [DEPLOY-CPANEL.md](DEPLOY-CPANEL.md).
+
 Panduan ini untuk satu VPS Ubuntu 24.04 dengan Nginx, PHP 8.3 dan MySQL. Dengan ini situs hidup 24 jam,
 sinkron Riot jalan sendiri, dan teman-temanmu cukup membuka alamat domain. Perkiraan waktu: 1 sampai 2 jam
 untuk pertama kali.
@@ -68,8 +70,8 @@ sudo chmod -R ug+rwx storage bootstrap/cache
 
 Riwayat LP hanya ada di databasemu, Riot tidak menyimpannya. Di laptop (Laragon), ekspor:
 
-```bash
-C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysqldump.exe -u root achylstic > achylstic.sql
+```powershell
+& "C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysqldump.exe" -u root --result-file=achylstic.sql achylstic
 ```
 
 Kirim `achylstic.sql` ke server (`scp`), lalu impor SETELAH langkah migrate di atas:

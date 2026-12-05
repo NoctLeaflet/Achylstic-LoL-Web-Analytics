@@ -117,6 +117,10 @@ LP chart of everyone in one graph, a radar chart (KDA, CS/min, damage/min, visio
 
 A **Login Admin** button leads to a small admin area where the admin can add a friend by Riot ID (`Name#TAG`), change nicknames and hide or show players on the leaderboard. A **Sinkron sekarang** button fetches ranks, matches and timelines in the background without waiting for the schedule (it also starts by itself after adding a friend). Under **Lainnya** on each player the admin can also change the server, refresh the Riot ID after a rename, or delete the player for good (rank history and achievements go with them; the matches stay). Admin accounts are created only from the command line, there is no sign-up page.
 
+### Discord slash commands
+
+Optional. `/leaderboard`, `/cek` (recent form against earlier games), `/rank`, `/last`, `/live`, `/duo` and `/climber` answer from the database, the first two with jokes from `config/quips.php`. Discord calls the site's interactions endpoint (every request is verified by its Ed25519 signature, so it needs the PHP `sodium` extension and a public HTTPS site), which means no bot process has to keep running. Setup, in Indonesian: [docs/DISCORD-COMMANDS.md](docs/DISCORD-COMMANDS.md).
+
 ### Discord notifications
 
 Optional. A webhook posts a message when a match of the group ends, when someone is promoted or demoted, and on win streaks (3, 5, 7, 10, 15 and 20 games).
@@ -225,7 +229,7 @@ php artisan serve
 
 ### Run it on a server
 
-For a site that stays online 24/7, follow [docs/DEPLOY.md](docs/DEPLOY.md) (Ubuntu VPS with Nginx, PHP 8.3-FPM and MySQL, in Indonesian). The `deploy/` folder has an Nginx config, a cron line for the scheduler and an update script, and `.env.production.example` is the starting point for the server's `.env`.
+For a site that stays online 24/7, follow [docs/DEPLOY.md](docs/DEPLOY.md) (Ubuntu VPS with Nginx, PHP 8.3-FPM and MySQL, in Indonesian). The `deploy/` folder has an Nginx config, a cron line for the scheduler and an update script, and `.env.production.example` is the starting point for the server's `.env`. For cPanel shared hosting without a terminal, follow [docs/DEPLOY-CPANEL.md](docs/DEPLOY-CPANEL.md) instead: `.\deploy\make-update.ps1` builds the zips to upload.
 
 ### Share it with friends
 
@@ -261,6 +265,7 @@ Which game modes are fetched is set in `config/services.php` (`riot.tracked_queu
 | `riot:sync-all` | Runs ranks, matches, timelines and mastery one after another (what the admin "Sinkron sekarang" button starts); a mastery failure does not fail the rest | |
 | `db:backup` | Dumps the database to a compressed file in `storage/app/backups` and keeps the newest 14 | nightly 03:30 |
 | `discord:test` | Sends a test message to the configured webhook | |
+| `discord:register-commands` | Registers the bot's slash commands at Discord (again after they change) | |
 | `discord:weekly` | Sends the weekly summary to the webhook | Mondays 09:00 |
 | `admin:set-password {username}` | Creates an admin or changes their password | |
 

@@ -457,10 +457,9 @@ final class DiscordMessages
         return $version ? ' · Patch '.implode('.', array_slice(explode('.', $version), 0, 2)) : '';
     }
 
-    /** Escape Discord markdown so a name like "*Boss*" cannot change the formatting. */
     private function escape(string $text): string
     {
-        return preg_replace('/([\\\\*_~`|>#\[\]()])/', '\\\\$1', $text);
+        return DiscordText::escape($text);
     }
 
     /**
@@ -468,15 +467,7 @@ final class DiscordMessages
      */
     private function siteUrl(string $route, array $parameters): ?string
     {
-        $host = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
-
-        $local = $host === ''
-            || in_array($host, ['localhost', '127.0.0.1', '::1', '[::1]'], true)
-            || str_ends_with($host, '.test')
-            || str_ends_with($host, '.local')
-            || str_ends_with($host, '.localhost');
-
-        return $local ? null : route($route, $parameters);
+        return DiscordText::siteUrl($route, $parameters);
     }
 
     /**

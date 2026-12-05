@@ -1,15 +1,22 @@
 <?php
 
+use App\Http\Controllers\DiscordInteractionController;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Called by Discord, not by a browser: no session, cookies or CSRF token. Every request is
+        // verified by its signature instead.
+        then: function () {
+            Route::post('discord/interactions', DiscordInteractionController::class)->name('discord.interactions');
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // The only login on the site is the admin one: send visitors there, and send an

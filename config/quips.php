@@ -202,4 +202,132 @@ return [
         '{name} mampir dulu di {tier}. Besok naik lagi, kan?',
         'Demote itu cuma plot twist. Comeback arc {name} dimulai dari {tier}.',
     ],
+
+    // ---------- Command /leaderboard ----------
+
+    'leaderboard_top' => [ // {name}, {rank}
+        '{name} duduk di puncak dengan {rank}. Yang lain tolong jangan cuma nonton.',
+        'Raja sementara: {name}. Takhta {rank} bisa direbut kapan saja.',
+        '{name} lagi memandang kalian semua dari {rank}.',
+        'Hormat dulu ke {name}, penghuni lantai paling atas.',
+        '{rank} milik {name}. Katanya sih nggak joki.',
+        'Selama {name} masih di atas, grup chat harap sabar sama pamernya.',
+    ],
+
+    'leaderboard_drop' => [ // {name}, {lp} = LP yang hilang 7 hari terakhir
+        '{name} minus {lp} LP minggu ini. Ada yang bisa antar pulang ke rank lama?',
+        'Donatur LP minggu ini: {name}, total {lp} LP. Terima kasih atas kebaikannya.',
+        '{name} kehilangan {lp} LP. Kalau ada yang nemu, tolong dikembalikan.',
+        'Grafik LP {name} lagi main perosotan, turun {lp}.',
+        '{lp} LP {name} menguap minggu ini. Penyelidikan masih berlangsung.',
+        '{name} turun {lp} LP. Bukan salah dia, salah tombol "Find Match".',
+    ],
+
+    'leaderboard_bottom' => [ // {name}, {rank}
+        '{name} menjaga fondasi klasemen dari {rank}. Tanpa dia semua ambruk.',
+        'Paling bawah: {name} ({rank}). Tenang, cuma ada satu arah dari sini.',
+        '{name} lagi mengumpulkan tenaga di {rank}. Katanya.',
+        'Salam hangat dari lantai dasar, ditandatangani {name}.',
+        '{name} di {rank}. Anak tangga pertama juga butuh penghuni.',
+        'Semua legenda mulai dari bawah, kan, {name}?',
+    ],
+
+    // ---------- Command /cek ----------
+
+    'cek_kda_down' => [ // {name}, {now}, {before}, {percent}
+        'KDA {name} terjun {percent}%, dari {before} jadi {now}. Parasutnya mana?',
+        '{name} sekarang KDA {now}, dulu {before}. Kembalikan {name} yang lama.',
+        'KDA turun {percent}%. {name} lagi rajin silaturahmi ke fountain.',
+        'Dulu {before}, sekarang {now}. {name}, ada yang mau diceritakan?',
+        'KDA {name} diskon {percent}%. Sayangnya bukan yang kita tunggu.',
+        '{name} lagi eksperimen: seberapa rendah KDA bisa turun dari {before}.',
+    ],
+
+    'cek_cs_down' => [ // {name}, {now}, {before}, {percent}
+        'CS/min {name} turun {percent}%. Minion mengaku kesepian.',
+        'Dulu {before} CS/min, sekarang {now}. {name} sudah kenyang?',
+        '{name} jadi dermawan, minion dibiarkan hidup. Turun {percent}%.',
+        'Farm {name} lagi musim paceklik: {now} CS/min.',
+        'Cannon minion kirim surat: {name}, kenapa kita menjauh?',
+        '{percent}% minion {name} berhasil lolos. Selamat untuk para minion.',
+    ],
+
+    'cek_damage_down' => [ // {name}, {now}, {before}, {percent}
+        'Damage {name} turun {percent}%. Pedangnya lagi diasah ya?',
+        '{name} sekarang {now} damage/menit. Lawan merasa dipijat.',
+        'Dulu {before} damage/menit, sekarang {now}. {name} lagi cinta damai?',
+        'Tim lawan berterima kasih, damage {name} berkurang {percent}%.',
+        '{name} mulai pelit damage. Ayo dibagi sedikit.',
+        'Skill {name} akhir-akhir ini lebih sering kena angin.',
+    ],
+
+    'cek_vision_down' => [ // {name}, {now}, {before}, {percent}
+        'Vision {name} turun {percent}%. Peta gelap, hati ikut gelap.',
+        '{name}, ward itu gratis lho. Vision tinggal {now} per menit.',
+        'Jungle lawan nyaman sekali sejak vision {name} turun {percent}%.',
+        'Dulu {before}, sekarang {now} vision/menit. {name} main sambil merem?',
+        'Trinket {name} tercatat sebagai pengangguran.',
+        '{name} percaya penuh pada insting, ward sudah tidak diperlukan.',
+    ],
+
+    'cek_winrate_down' => [ // {name}, {now}, {before} = winrate %, {percent} = poin
+        'Winrate {name} dari {before}% jadi {now}%. Hoki lagi cuti.',
+        '{name} turun {percent} poin winrate. Saatnya ganti kursi gaming?',
+        'Winrate {now}%. {name}, koin dilempar pun peluangnya lebih jelas.',
+        'Dulu {before}%, sekarang {now}%. Matchmaking dan {name} lagi marahan.',
+        '{name} lagi fase penurunan winrate {percent} poin. Semoga cepat pulih.',
+        'Winrate {name} butuh ditolong. Ada relawan duo?',
+    ],
+
+    'cek_lp_down' => [ // {name}, {lp}
+        '{lp} LP melayang dari {name} minggu ini. Al-Fatihah.',
+        '{name} minus {lp} LP. Rank lama melambaikan tangan.',
+        'Minggu yang berat: {name} kehilangan {lp} LP.',
+        '{name} menyumbang {lp} LP untuk kesejahteraan lawan.',
+        'LP {name} turun {lp}. Istirahat dulu, jangan dibalas dendam.',
+        '{lp} LP hilang. {name}, dompet LP-mu bocor.',
+    ],
+
+    'cek_loss_streak' => [ // {name}, {streak}
+        '{name} lagi kalah {streak} kali beruntun. Tolong jangan diajak ngomong dulu.',
+        '{streak} defeat berturut-turut. {name}, minum air dulu.',
+        'Loss streak {streak}. Grup sepakat {name} butuh pelukan.',
+        '{name} konsisten: {streak} game, {streak} kalah.',
+        'Sudah {streak} kali, {name}. Tombol uninstall jangan dilirik.',
+        '{streak} kekalahan antre rapi di riwayat {name}.',
+    ],
+
+    'cek_win_streak' => [ // {name}, {streak}
+        '{name} menang {streak} kali beruntun. Siapa yang kasih makan?',
+        'Awas panas: {name} lagi streak {streak}.',
+        '{streak} win berturut-turut. {name} mode serius sudah aktif.',
+        '{name} nggak kenal kalah sejak {streak} game lalu.',
+    ],
+
+    'cek_lp_up' => [ // {name}, {lp}
+        '{name} panen {lp} LP minggu ini. Traktiran ditunggu.',
+        '+{lp} LP buat {name}. Tangga rank dinaiki dua-dua.',
+        'Minggu cerah: {name} naik {lp} LP.',
+        '{name} lagi nabung LP, sudah {lp} minggu ini.',
+    ],
+
+    'cek_up' => [ // {name}, {stat}, {percent}
+        '{stat} {name} naik {percent}%. Habis latihan di mana?',
+        '{name} upgrade: {stat} naik {percent}%.',
+        'Ada kemajuan! {stat} {name} naik {percent}%.',
+        '{name} diam-diam jago, {stat} melonjak {percent}%.',
+    ],
+
+    'cek_stable' => [ // {name}
+        '{name} stabil. Nggak naik, nggak turun, kayak harga diri.',
+        'Performa {name} datar-datar saja. Ayo dong bikin kejutan.',
+        '{name} konsisten. Itu pujian, sebagian besar.',
+        'Tidak ada berita dari {name}. Aman, atau terlalu aman?',
+    ],
+
+    'cek_new' => [ // {name}
+        '{name} belum cukup main buat dikomentari. Gas dulu beberapa game.',
+        'Data {name} masih tipis. Main lagi biar bisa diroasting dengan adil.',
+        '{name} lolos hari ini karena datanya kurang.',
+    ],
 ];

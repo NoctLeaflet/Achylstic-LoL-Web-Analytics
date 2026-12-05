@@ -111,6 +111,12 @@ return [
 
     'discord' => [
         'webhook_url' => env('DISCORD_WEBHOOK_URL'),
+        // The slash command bot (optional). The token is a secret like the webhook URL; it is only
+        // used to register the commands. guild_id limits the commands to your own server.
+        'application_id' => env('DISCORD_APPLICATION_ID'),
+        'public_key' => env('DISCORD_PUBLIC_KEY'),
+        'bot_token' => env('DISCORD_BOT_TOKEN'),
+        'guild_id' => env('DISCORD_GUILD_ID'),
         'max_match_age_minutes' => 180,
         'win_streak_milestones' => [3, 5, 7, 10, 15, 20],
     ],
