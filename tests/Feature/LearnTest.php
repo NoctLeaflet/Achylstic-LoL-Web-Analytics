@@ -109,7 +109,8 @@ class LearnTest extends TestCase
 
         $response = $this->get('/belajar/champion')->assertOk()->assertSeeInOrder(['Ahri', 'Garen']);
 
-        $this->assertSame(['Assassin', 'Mage'], $response->viewData('roles'));
+        // Every role with the number of champions that have it.
+        $this->assertSame(['Assassin' => 2, 'Mage' => 2], $response->viewData('roles'));
     }
 
     public function test_champion_page_shows_skills_tips_and_stats_in_plain_text(): void
@@ -162,13 +163,13 @@ class LearnTest extends TestCase
             ->assertSee('Belum cukup data');
     }
 
-    public function test_item_page_opens_the_first_explained_item_by_default_and_hides_trinkets(): void
+    public function test_item_page_opens_no_item_until_one_is_picked_and_hides_trinkets(): void
     {
         $this->fakeDragon();
 
-        $response = $this->get('/belajar/item')->assertOk();
+        $response = $this->get('/belajar/item')->assertOk()->assertSee('Belum ada item yang dipilih')->assertDontSee('Cara kerjanya');
 
-        $this->assertSame(3302, $response->viewData('selected')['id']);
+        $this->assertNull($response->viewData('selected'));
         $this->assertSame(['Terminus'], array_column($response->viewData('list'), 'name'));
     }
 
@@ -227,14 +228,32 @@ class LearnTest extends TestCase
         $this->get('/belajar/panduan')->assertOk()
             ->assertSee('Creep score')
             ->assertSee('Mengenal tiap role')
-            ->assertSee('Support');
+            ->assertSee('Support')
+            // The pop-up of a role.
+            ->assertSee('Panduan Jungle')
+            ->assertSee('Champion untuk pemula')
+            ->assertSee('Kesalahan yang sering terjadi');
     }
 
-    public function test_menu_links_to_belajar_and_keeps_synergy_and_compare_under_lainnya(): void
+    public function test_the_menu_has_no_champion_link_and_keeps_synergy_and_compare_under_lainnya(): void
     {
         $this->fakeDragon();
 
-        $this->get('/belajar')->assertSee('Belajar')->assertSee(route('duos'), false)->assertSee(route('compare'), false);
+        $this->get('/belajar')->assertSee('Belajar')->assertSee(route('duos'), false)->assertSee(route('compare'), false)
+            ->assertDontSee('href="'.route('champions').'"', false)
+            ->assertSee('Login Admin');
+    }
+
+    public function test_the_champion_pages_share_a_switch_between_the_encyclopedia_and_the_group(): void
+    {
+        $this->fakeDragon();
+
+        $this->get('/belajar/champion')->assertOk()
+            ->assertSee('Champion acak hari ini')
+            ->assertSee('Champion grup')
+            ->assertSee('href="'.route('champions').'"', false);
+
+        $this->get('/champions')->assertOk()->assertSee('Ensiklopedia')->assertSee('href="'.route('learn.champions').'"', false);
     }
 
     public function test_item_text_splits_stats_and_effects(): void

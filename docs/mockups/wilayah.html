@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Wilayah Runeterra</title>
+<style>
+  :root{--bg:#020617;--panel:#0b1224;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--gold:#fbbf24;--red:#fb7185;--green:#34d399;--sky:#38bdf8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .top{border-bottom:1px solid var(--line);background:#0f172acc}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+  .brand{font-weight:700;font-size:18px}nav{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}nav span{padding:6px 10px;border-radius:8px}
+  nav .on{color:#fff;background:#1e293b}nav .coin{border:1px solid #b4530966;background:#422006;color:var(--gold);border-radius:99px;padding:4px 12px}
+  .pc{width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:2px}
+  .wrap{max-width:1000px;margin:0 auto;padding:22px 16px 50px}
+  h1{font-size:26px}h2{font-size:16px}h3{font-size:14px}.sub{color:var(--muted)}
+  .view{display:none}.view.on{display:block}
+  .hero{border:1px solid #b4530977;background:linear-gradient(135deg,#2a1d0b,#0b1224 70%);border-radius:18px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px}
+  .hero .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#d6a53a}.hero b{font-size:24px;color:var(--gold);display:block;line-height:1.2}
+  .btn{display:inline-block;text-align:center;border:1px solid;border-radius:10px;padding:7px 13px;font-weight:800;font-size:13px}
+  .btn.g{border-color:#d97706;background:#92400e}.btn.s{border-color:#be123c;background:#881337}.btn.b{border-color:#0284c7;background:#075985}.btn.o{border-color:#334155;background:#0b1224;color:var(--text)}.btn.off{border-color:#334155;background:#0b1224;color:var(--dim)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .reg{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;position:relative;overflow:hidden}
+  .reg:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c,#475569)}
+  .reg.mine{border-color:#d97706;box-shadow:0 0 0 1px #d9770655}
+  .reg .em{font-size:24px}.reg h3{font-size:16px}.reg .own{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .reg .nums{display:flex;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}.reg .nums b{display:block;color:var(--text);font-size:14px}
+  .reg .acts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800}
+  .t-sh{background:#0c4a6e;color:#bae6fd}.t-me{background:#78350f;color:#fde68a}.t-fr{background:#052e1f;color:var(--green)}.t-du{background:#4c0519;color:#fecdd3}
+  .lv{letter-spacing:2px;color:var(--gold);font-size:12px}
+  .reg{padding:0}.reg>*:not(.ph){margin-left:14px;margin-right:14px}.reg .ph{height:92px;background-size:cover;background-position:center 18%;position:relative;margin:0}.reg .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b122400 40%,#0b1224)}.reg .ph .em{position:absolute;left:12px;bottom:6px;z-index:1;font-size:22px;filter:drop-shadow(0 1px 3px #000)}.reg .ph .tag{position:absolute;right:10px;top:10px;z-index:1}.reg .acts{margin-bottom:14px}.reg .nums{margin-top:8px}.reg h3{margin-top:2px}.reg:before{z-index:2}.mh .rimg{width:100%;height:110px;background-size:cover;background-position:center 18%;border-radius:20px 20px 0 0}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px;margin-top:14px}
+  .rules{margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.8}
+  .hint{font-size:11.5px;color:var(--dim);margin-top:6px}
+  .modal-bg{position:fixed;inset:0;background:#020617cc;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal-bg.on{display:flex}
+  .modal{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#0b1224;border:1px solid #334155;border-radius:20px}
+  .mh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.mh h2{flex:1;font-size:17px}.x{width:30px;height:30px;border-radius:50%;border:1px solid #334155;display:grid;place-items:center;color:var(--muted)}
+  .mb{padding:14px 16px 18px}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.kv:first-of-type{border-top:0}.kv b{color:#fff}
+  .warn{border:1px solid #92400e88;background:#2a1d0b;border-radius:12px;padding:10px 12px;color:#fde68a;font-size:12.5px;margin-top:12px}
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:14px}
+  .side{border:1px solid var(--line);border-radius:14px;padding:12px;background:#0a1020;text-align:center}
+  .side .sc{font-size:34px;font-weight:900;line-height:1.1}.side small{display:block;color:var(--muted);font-size:12px}
+  .side.l .sc{color:var(--gold)}.side.r .sc{color:var(--sky)}
+  .bar{height:10px;border-radius:99px;background:#0c4a6e;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:#d97706}
+  .row{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0;flex-wrap:wrap}.row:first-of-type{border-top:0}.row .grow{flex:1;min-width:140px}.row small{color:var(--muted);display:block;font-size:12px}
+  .plus{color:var(--green);font-weight:800}.minus{color:var(--red);font-weight:800}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.vs{grid-template-columns:1fr}.vs .mid{text-align:center}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN. Nama dan angka hanya contoh. Tambahkan #peta, #serang, atau #duel di alamat. Poro Coin adalah koin virtual.</div>
+<div class="top"><div class="in"><span class="brand">Achylstic</span>
+  <nav><span>🔴 Live</span><span class="on">🗺️ Wilayah</span><span class="coin"><img class="pc" src="poro-coin.webp" alt=""> 1.240</span></nav></div></div>
+<div class="wrap">
+
+<section class="view" id="peta">
+  <h1>Wilayah Runeterra</h1>
+  <p class="sub">Beli wilayah, ambil pemasukan tiap minggu, dan pertahankan dari penantang lewat Duel Performa.</p>
+
+  <div class="hero">
+    <div><span class="k">Pemasukan mingguan</span><b><img class="pc" src="poro-coin.webp" alt=""> 460</b></div>
+    <div><span class="k">Siap diklaim</span><b><img class="pc" src="poro-coin.webp" alt=""> 615</b></div>
+    <span class="btn g" style="margin-left:auto">Klaim semua +615</span>
+    <div class="hint" style="width:100%;margin:0">Pemasukan menumpuk maksimal 2 minggu per wilayah. Kamu punya 2 wilayah. Wilayah berikutnya harganya +25%.</div>
+  </div>
+
+  <div class="grid">
+    <div class="reg mine" style="--c:#f59e0b"><div class="ph" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Garen_0.jpg)"><span class="em">🛡️</span><span class="tag t-me">milikmu</span></div>
+      <h3>Demacia</h3><div class="own">Kamu · <span class="lv">★★★☆☆</span> benteng <span class="lv">▮▮▯</span></div>
+      <div class="nums"><div><b>264</b>per minggu</div><div><b>396</b>siap klaim</div><div><b>+4</b>poin bertahan</div></div>
+      <div class="acts"><span class="btn o">Upgrade 720</span><span class="btn o">Benteng 540</span></div></div>
+    <div class="reg" style="--c:#dc2626"><div class="ph" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Darius_0.jpg)"><span class="em">⚔️</span><span class="tag t-sh">🛡 perisai 1 hari 14 jam</span></div>
+      <h3>Noxus</h3><div class="own">Budi · <span class="lv">★★☆☆☆</span> benteng <span class="lv">▮▯▯</span></div>
+      <div class="nums"><div><b>264</b>per minggu</div><div><b>2</b>poin bertahan</div></div>
+      <div class="acts"><span class="btn off">Tidak bisa diserang</span></div></div>
+    <div class="reg" style="--c:#ec4899"><div class="ph" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Irelia_0.jpg)"><span class="em">🌸</span><span class="tag t-fr">kosong</span></div>
+      <h3>Ionia</h3><div class="own">Belum ada pemilik</div>
+      <div class="nums"><div><b>240</b>per minggu</div><div><b>2.500</b>harga untukmu</div></div>
+      <div class="acts"><span class="btn g">Beli 2.500</span></div></div>
+
+    <div class="reg" style="--c:#64748b"><div class="ph" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Caitlyn_0.jpg)"><span class="em">⚙️</span><span class="tag t-du">sedang diduel</span></div>
+      <h3>Piltover</h3><div class="own">Dewi · <span class="lv">★☆☆☆☆</span> benteng <span class="lv">▯▯▯</span></div>
+      <div class="nums"><div><b>260</b>per minggu</div><div><b>sisa 4 hari</b>duel</div></div>
+      <div class="acts"><span class="btn b">Lihat duel</span></div></div>
+    <div class="reg mine" style="--c:#84cc16"><div class="ph" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg)"><span class="em">🧪</span><span class="tag t-me">milikmu</span></div>
+      <h3>Zaun</h3><div class="own">Kamu · <span class="lv">★☆☆☆☆</span> benteng <span class="lv">▯▯▯</span></div>
+      <div class="nums"><div><b>200</b>per minggu</div><div><b>219</b>siap klaim</div><div><b>0</b>poin bertahan</div></div>
+      <div class="acts"><span class="btn o">Upgrade 640</span><span class="btn o">Benteng 480</span></div></div>
+    <div class="reg" style="--c:#f97316"><div class="ph" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Azir_0.jpg)"><span class="em">☀️</span></div><h3>Shurima</h3><div class="own">Joko · <span class="lv">★★★★☆</span> benteng <span class="lv">▮▮▮</span></div>
+      <div class="nums"><div><b>306</b>per minggu</div><div><b>6</b>poin bertahan</div></div>
+      <div class="acts"><span class="btn s">Serang · biaya 140</span></div></div>
+
+    <div class="reg" style="--c:#38bdf8"><div class="ph" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ashe_0.jpg)"><span class="em">❄️</span><span class="tag t-fr">kosong</span></div><h3>Freljord</h3><div class="own">Belum ada pemilik</div><div class="nums"><div><b>150</b>per minggu</div><div><b>1.500</b>harga untukmu</div></div><div class="acts"><span class="btn g">Beli 1.500</span></div></div>
+    <div class="reg" style="--c:#0ea5e9"><div class="ph" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/MissFortune_0.jpg)"><span class="em">⚓</span><span class="tag t-fr">kosong</span></div><h3>Bilgewater</h3><div class="own">Belum ada pemilik</div><div class="nums"><div><b>150</b>per minggu</div><div><b>1.500</b>harga untukmu</div></div><div class="acts"><span class="btn g">Beli 1.500</span></div></div>
+    <div class="reg" style="--c:#a78bfa"><div class="ph" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Leona_0.jpg)"><span class="em">⛰️</span><span class="tag t-fr">kosong</span></div><h3>Targon</h3><div class="own">Belum ada pemilik</div><div class="nums"><div><b>180</b>per minggu</div><div><b>1.875</b>harga untukmu</div></div><div class="acts"><span class="btn off">Saldo kurang</span></div></div>
+  </div>
+  <div class="hint" style="margin-top:8px">+3 wilayah lain: Shadow Isles, Bandle City, Ixtal (12 wilayah semuanya). Di HP kartu tersusun satu kolom.</div>
+
+  <div class="rules"><b style="color:var(--text)">Aturan singkat:</b><br>
+  • Hanya member yang akunnya tertaut ke pemain yang bisa membeli atau menyerang wilayah.<br>
+  • Satu pemilik per wilayah. Pemilik tidak bisa menolak serangan.<br>
+  • Setelah berhasil bertahan, wilayah dapat perisai 3 hari. Satu serangan per penantang per minggu.</div>
+</section>
+
+<div class="modal-bg" id="m-serang"><div class="modal">
+  <div class="rimg" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Azir_0.jpg)"></div><div class="mh"><h2>⚔️ Serang Shurima</h2><span class="x">✕</span></div>
+  <div class="mb">
+    <p class="sub" style="font-size:13px">Pemilik: <b style="color:#fff">Joko</b> · ★★★★☆ · benteng ▮▮▮ (+6 poin bertahan). Duel Performa selama <b style="color:#fff">7 hari</b>: rata-rata skor performa game kalian dibandingkan.</p>
+    <div style="margin-top:10px">
+      <div class="kv"><span>Biaya serang (tidak kembali)</span><b><img class="pc" src="poro-coin.webp" alt=""> 140</b></div>
+      <div class="kv"><span>Jaminan (kembali kalau kalah)</span><b><img class="pc" src="poro-coin.webp" alt=""> 580</b></div>
+      <div class="kv"><span>Total ditahan sekarang</span><b><img class="pc" src="poro-coin.webp" alt=""> 720</b></div>
+    </div>
+    <div class="warn"><b>Kalau menang:</b> wilayah jadi milikmu, jaminan 580 diberikan ke Joko sebagai kompensasi.<br><b>Kalau kalah:</b> jaminan kembali, biaya 140 hilang (setengahnya untuk Joko).</div>
+    <div class="hint" style="margin-top:10px">Syarat: masing-masing minimal 5 game (Solo/Duo, Flex, Normal; ARAM tidak dihitung) selama duel. Seri atau kurang game: pemilik menang. Poin bertahan benteng ditambahkan ke skor pemilik.</div>
+    <div style="display:flex;gap:8px;margin-top:14px"><span class="btn s" style="flex:1">Mulai serangan · 720</span><span class="btn o">Batal</span></div>
+  </div>
+</div></div>
+
+<section class="view" id="duel">
+  <h1>Duel Performa</h1>
+  <p class="sub">Shurima · Dewi (penantang) melawan Joko (pemilik). Berakhir Sabtu 12 Des 21.00 · sisa 4 hari.</p>
+
+  <div class="vs">
+    <div class="side l"><small>Joko · pemilik</small><div class="sc">61,4</div><small>rata-rata skor + 6 benteng = <b style="color:#fff">67,4</b></small><small>6 game · syarat 5 ✓</small></div>
+    <div class="mid sub" style="font-weight:800">VS</div>
+    <div class="side r"><small>Dewi · penantang</small><div class="sc">66,9</div><small>rata-rata skor</small><small>4 game · syarat 5 (kurang 1)</small></div>
+  </div>
+  <div class="bar"><i style="width:50%"></i></div>
+  <div class="hint">Saat ini pemilik unggul tipis. Skor memakai penilaian match yang sama dengan MVP/ACE: KDA, partisipasi kill, damage, vision, gold, CS. Seri: pemilik menang.</div>
+
+  <div class="card">
+    <h2>Game yang dihitung</h2>
+    <div class="row"><div class="grow"><b>Dewi · Ahri</b> <span class="sub">Solo/Duo · menang</span><small>Hari ini 19.40</small></div><span class="plus">72</span></div>
+    <div class="row"><div class="grow"><b>Joko · Garen</b> <span class="sub">Solo/Duo · kalah</span><small>Hari ini 18.10</small></div><span class="minus">48</span></div>
+    <div class="row"><div class="grow"><b>Dewi · Jinx</b> <span class="sub">Flex · menang</span><small>Kemarin 21.05</small></div><span class="plus">81</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Riwayat duel</h2>
+    <div class="row"><div class="grow"><b>Noxus</b> · Budi bertahan dari Raka<small>3 hari lalu · 63,2 lawan 58,0 · perisai 3 hari</small></div><span class="tag t-sh">bertahan</span></div>
+    <div class="row"><div class="grow"><b>Zaun</b> · Kamu merebut dari Siti<small>9 hari lalu · 70,1 lawan 55,3</small></div><span class="tag t-fr">direbut</span></div>
+  </div>
+</section>
+
+</div>
+<script>
+const v=(location.hash||'#peta').slice(1);
+const view=document.getElementById(v); if(view&&view.classList.contains('view')) view.classList.add('on');
+else {document.getElementById('peta').classList.add('on'); const m=document.getElementById('m-'+v); if(m) m.classList.add('on');}
+</script>
+</body>
+</html>

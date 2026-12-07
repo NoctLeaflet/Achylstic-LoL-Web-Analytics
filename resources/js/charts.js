@@ -5,6 +5,7 @@
 import {
     BarController,
     BarElement,
+    BubbleController,
     CategoryScale,
     Chart,
     Filler,
@@ -21,6 +22,7 @@ import {
 Chart.register(
     BarController,
     BarElement,
+    BubbleController,
     CategoryScale,
     Filler,
     Legend,
@@ -86,7 +88,314 @@ const fadeDown = (color) => ({ chart }) => {
     return gradient;
 };
 
+const GOOD = '#34d399';
+const BAD = '#fb7185';
+const EVEN = '#94a3b8';
+
+// "Champion vs own level": one bubble per champion with its portrait. The backend sends every
+// number (winrate on the champion, winrate on the others, the gap); this only filters by mode and
+// minimum games and draws. data = { modes: { key: { label, games, champions: [{ id, name, icon, games, wins, winrate, other, delta }] } }, minimums: [3, 5, 10] }
+function champLevelColor(delta) {
+    return delta >= 3 ? GOOD : delta <= -3 ? BAD : EVEN;
+}
+
+export function registerChampLevel(Alpine) {
+    Alpine.data('champLevel', (data) => ({
+        mode: Object.keys(data.modes)[0],
+        min: data.minimums.includes(5) ? 5 : data.minimums[0],
+        minimums: data.minimums,
+        modes: data.modes,
+        chart: null,
+        images: {},
+
+        init() {
+            this.$watch('mode', () => this.draw());
+            this.$watch('min', () => this.draw());
+            // The chart needs a visible canvas, so it is drawn when the pop-up opens.
+            this.$watch('panel', (panel) => panel === 'champlevel' && this.$nextTick(() => this.draw()));
+
+            if (this.panel === 'champlevel') {
+                this.$nextTick(() => this.draw());
+            }
+        },
+
+        get current() {
+            return this.modes[this.mode];
+        },
+
+        get shown() {
+            return this.current.champions.filter((champion) => champion.games >= this.min);
+        },
+
+        get ranked() {
+            return [...this.shown].sort((a, b) => b.delta - a.delta);
+        },
+
+        get best() {
+            return this.ranked.filter((champion) => champion.delta > 0).slice(0, 3);
+        },
+
+        get worst() {
+            return this.ranked
+                .filter((champion) => champion.delta < 0)
+                .slice(-3)
+                .reverse();
+        },
+
+        sign(delta) {
+            return `${delta >= 0 ? '+' : '−'}${Math.abs(Math.round(delta))}`;
+        },
+
+        image(champion) {
+            if (!champion.icon) {
+                return null;
+            }
+
+            if (!this.images[champion.id]) {
+                const image = new Image();
+                image.onload = () => this.chart?.draw();
+                image.src = champion.icon;
+                this.images[champion.id] = image;
+            }
+
+            return this.images[champion.id];
+        },
+
+        draw() {
+            const canvas = this.$refs.canvas;
+
+            if (!canvas) {
+                return;
+            }
+
+            this.chart?.destroy();
+            this.chart = null;
+
+            const champions = this.shown;
+
+            if (champions.length === 0) {
+                return;
+            }
+
+            // X is the number of games and Y the winrate, so champions spread out; the dashed line is the winrate
+            // over all games of the mode ("the player's level"). Portraits stay the same size.
+            const winrates = [...champions.map((champion) => champion.winrate), this.current.winrate];
+            const low = Math.max(0, Math.floor((Math.min(...winrates) - 6) / 10) * 10);
+            const high = Math.min(100, Math.ceil((Math.max(...winrates) + 6) / 10) * 10);
+            const gameCounts = champions.map((champion) => champion.games);
+            const xMin = Math.max(0, Math.min(...gameCounts) - 2);
+            const xMax = Math.max(...gameCounts) + 2;
+            const radius = 17;
+            const baseline = this.current.winrate;
+            const component = this;
+            let labels = [];
+
+            const portraits = {
+                id: 'champPortraits',
+
+                // Bubbles that would sit on top of each other (same games and winrate, or close) are pushed apart,
+                // and the elements are moved too so the tooltips follow what is drawn.
+                afterUpdate(chart) {
+                    const { chartArea } = chart;
+                    const points = chart.getDatasetMeta(0).data;
+                    const gap = radius * 2 + 3;
+
+                    for (let round = 0; round < 80; round++) {
+                        let moved = false;
+
+                        for (let i = 0; i < points.length; i++) {
+                            for (let j = i + 1; j < points.length; j++) {
+                                let dx = points[j].x - points[i].x;
+                                let dy = points[j].y - points[i].y;
+                                let distance = Math.hypot(dx, dy);
+
+                                if (distance >= gap) {
+                                    continue;
+                                }
+
+                                if (distance < 0.01) {
+                                    const angle = (i * 2.4 + j) % (Math.PI * 2);
+                                    dx = Math.cos(angle);
+                                    dy = Math.sin(angle);
+                                    distance = 1;
+                                }
+
+                                const push = (gap - distance) / 2;
+                                points[i].x -= (dx / distance) * push;
+                                points[i].y -= (dy / distance) * push;
+                                points[j].x += (dx / distance) * push;
+                                points[j].y += (dy / distance) * push;
+                                moved = true;
+                            }
+                        }
+
+                        points.forEach((point) => {
+                            point.x = Math.min(Math.max(point.x, chartArea.left + radius), chartArea.right - radius);
+                            point.y = Math.min(Math.max(point.y, chartArea.top + radius), chartArea.bottom - radius);
+                        });
+
+                        if (!moved) {
+                            break;
+                        }
+                    }
+
+                    // Name tags: to the right of the bubble (left near the edge), moved down until they touch no other tag.
+                    const ctx = chart.ctx;
+                    ctx.save();
+                    ctx.font = '700 12px sans-serif';
+                    const placed = [];
+                    labels = [...points.keys()]
+                        .sort((a, b) => points[a].y - points[b].y)
+                        .map((index) => {
+                            const point = points[index];
+                            const width = ctx.measureText(champions[index].name).width + 14;
+                            const toRight = point.x + radius + 6 + width < chartArea.right;
+                            const x = toRight ? point.x + radius + 6 : point.x - radius - 6 - width;
+                            let y = point.y - 11;
+
+                            while (placed.some((box) => x < box.x + box.w + 2 && box.x < x + width + 2 && y < box.y + 22 + 2 && box.y < y + 22 + 2)) {
+                                y += 24;
+                            }
+
+                            placed.push({ x, y, w: width });
+
+                            return { index, x, y, width };
+                        });
+                    ctx.restore();
+                },
+
+                afterDatasetsDraw(chart) {
+                    const { ctx, chartArea, scales } = chart;
+                    const points = chart.getDatasetMeta(0).data;
+
+                    // The player's own level: the winrate over all games of the mode.
+                    const lineY = scales.y.getPixelForValue(baseline);
+                    ctx.save();
+                    ctx.setLineDash([6, 5]);
+                    ctx.strokeStyle = 'rgba(167, 139, 250, 0.7)';
+                    ctx.beginPath();
+                    ctx.moveTo(chartArea.left, lineY);
+                    ctx.lineTo(chartArea.right, lineY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#c4b5fd';
+                    ctx.font = '600 11px sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(`level sendiri ${baseline}%`, chartArea.right - 4, lineY - 4);
+                    ctx.restore();
+
+                    points.forEach((point, index) => {
+                        const champion = champions[index];
+                        const color = champLevelColor(champion.delta);
+                        const image = component.image(champion);
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+                        ctx.fillStyle = '#0b1224';
+                        ctx.fill();
+                        ctx.clip();
+
+                        if (image && image.complete && image.naturalWidth > 0) {
+                            ctx.drawImage(image, point.x - radius, point.y - radius, radius * 2, radius * 2);
+                        } else {
+                            ctx.fillStyle = '#fff';
+                            ctx.font = '700 12px sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(champion.name[0], point.x, point.y);
+                        }
+
+                        ctx.restore();
+
+                        ctx.save();
+                        ctx.lineWidth = 3;
+                        ctx.strokeStyle = color;
+                        ctx.beginPath();
+                        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.restore();
+                    });
+
+                    labels.forEach(({ index, x, y, width }) => {
+                        const champion = champions[index];
+
+                        ctx.save();
+                        ctx.font = '700 12px sans-serif';
+                        ctx.fillStyle = '#0b1224';
+                        ctx.strokeStyle = champLevelColor(champion.delta);
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.roundRect(x, y, width, 22, 5);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#f1f5f9';
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(champion.name, x + 7, y + 12);
+                        ctx.restore();
+                    });
+                },
+            };
+
+            this.chart = new Chart(canvas, {
+                type: 'bubble',
+                data: {
+                    datasets: [
+                        {
+                            // The bubbles are drawn by the plugin; the dataset only provides positions and tooltips.
+                            data: champions.map((champion) => ({ x: champion.games, y: champion.winrate, r: radius })),
+                            backgroundColor: 'transparent',
+                            borderColor: 'transparent',
+                        },
+                    ],
+                },
+                options: {
+                    // No animation: it would move the bubbles back to their plain positions after they were pushed apart.
+                    animation: false,
+                    layout: { padding: { right: 8, top: 8 } },
+                    scales: {
+                        x: {
+                            min: xMin,
+                            max: xMax,
+                            title: { display: true, text: 'jumlah game dengan champion ini', color: TEXT_STRONG, font: { weight: 'bold' } },
+                            ticks: { precision: 0 },
+                        },
+                        y: {
+                            min: low,
+                            max: high,
+                            title: { display: true, text: 'winrate di champion ini', color: TEXT_STRONG, font: { weight: 'bold' } },
+                            ticks: { callback: (value) => `${value}%` },
+                        },
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => champions[items[0].dataIndex].name,
+                                label: (item) => {
+                                    const champion = champions[item.dataIndex];
+
+                                    return [
+                                        `${champion.winrate}% di sini (${champion.games} game)`,
+                                        `${champion.other}% di champion lainnya`,
+                                        `Selisih ${component.sign(champion.delta)} poin`,
+                                    ];
+                                },
+                            },
+                        },
+                    },
+                },
+                plugins: [portraits],
+            });
+        },
+    }));
+}
+
 export function registerCharts(Alpine) {
+    registerChampLevel(Alpine);
+
     // LP over time. data = { datasets: [{ label, color, points: [{ x, y, label }] }], ticks: [{ value, label }] }
     Alpine.data('lpChart', (data) => ({
         chart: null,

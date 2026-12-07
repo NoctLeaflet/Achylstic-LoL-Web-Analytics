@@ -129,11 +129,12 @@ final class Wallet
 
     /**
      * Adds coins and one ledger row. Returns null when this `ref` was already paid (or the guard failed).
+     * A spend that would leave the balance below zero throws InsufficientCoins, unless $allowNegative is set.
      */
-    private function add(Member $member, int $amount, string $type, string $label, ?string $ref, ?int $onlyBelow = null): ?CoinTransaction
+    public function add(Member $member, int $amount, string $type, string $label, ?string $ref, ?int $onlyBelow = null, bool $allowNegative = false): ?CoinTransaction
     {
         try {
-            return DB::transaction(function () use ($member, $amount, $type, $label, $ref, $onlyBelow) {
+            return DB::transaction(function () use ($member, $amount, $type, $label, $ref, $onlyBelow, $allowNegative) {
                 $locked = Member::whereKey($member->id)->lockForUpdate()->firstOrFail();
 
                 if ($ref !== null && CoinTransaction::where('member_id', $locked->id)->where('ref', $ref)->exists()) {
@@ -144,7 +145,13 @@ final class Wallet
                     return null;
                 }
 
-                $balance = max(0, $locked->coins + $amount);
+                // Only the bank collecting a loan may push a balance below zero; every other spend is refused.
+                // Earning while the balance is negative is fine: it only brings the balance closer to zero.
+                if ($amount < 0 && ! $allowNegative && $locked->coins + $amount < 0) {
+                    throw new InsufficientCoins('Saldo tidak cukup.');
+                }
+
+                $balance = $locked->coins + $amount;
                 $locked->forceFill(['coins' => $balance])->save();
 
                 $row = CoinTransaction::create([

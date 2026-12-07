@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Profil member yang dirapikan</title>
+<style>
+  :root{--bg:#020617;--panel:#0b1224;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--gold:#fbbf24;--green:#34d399;--red:#fb7185;--sky:#38bdf8;--pink:#f472b6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .top{border-bottom:1px solid var(--line);background:#0f172acc}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+  .brand{font-weight:700;font-size:18px}.coin{border:1px solid #b4530966;background:#422006;color:var(--gold);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px 16px 50px}
+  .view{display:none}.view.on{display:block}
+  .back{display:inline-flex;gap:6px;align-items:center;border:1px solid #334155;background:var(--panel);color:#e2e8f0;border-radius:11px;padding:5px 12px;font-weight:700;font-size:13px;margin-bottom:12px}
+  .tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800;background:#1e293b;color:var(--muted)}.tag.g{background:#052e1f;color:var(--green)}.tag.y{background:#422006;color:var(--gold)}.tag.p{background:#500724;color:#f9a8d4}
+  /* hero */
+  .hero{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel)}
+  .cover{height:96px;background:linear-gradient(120deg,#1e1b4b,#0c4a6e 55%,#500724);background-size:cover;background-position:center 20%}
+  .heroin{display:flex;gap:14px;align-items:flex-end;padding:0 16px 14px;margin-top:-38px;flex-wrap:wrap}
+  .av{position:relative;width:84px;height:84px;border-radius:22px;border:3px solid #fbbf24;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:grid;place-items:center;font-size:36px;box-shadow:0 6px 20px #000a;flex:none}
+  .av .pen{position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;background:#0f172a;border:1px solid #475569;display:grid;place-items:center;font-size:13px}
+  .who{flex:1;min-width:180px;padding-top:42px}
+  h1{font-size:24px;line-height:1.2}.sub{color:var(--muted);font-size:13px}
+  .gear{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:12px;background:#020617aa;border:1px solid #475569;display:grid;place-items:center;font-size:18px}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 16px}
+  .q{border:1px solid var(--line);background:#0f172a;border-radius:14px;padding:9px 6px;text-align:center;font-weight:700;font-size:12.5px;color:#e2e8f0}
+  .q span{display:block;font-size:20px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+  .st{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:10px 12px}
+  .st small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}.st b{font-size:20px}
+  .st.coinc{border-color:#b4530966;background:#2a1d0b}.st.coinc b{color:var(--gold)}
+  .linked{display:flex;gap:12px;align-items:center;border:1px solid #075985aa;background:linear-gradient(135deg,#0c2a43,#0b1224 70%);border-radius:16px;padding:12px 14px;margin-top:12px}
+  .pi{width:44px;height:44px;border-radius:50%;background:#334155;display:grid;place-items:center}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px}
+  .card h2{font-size:15px;margin-bottom:4px}
+  .row{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:7px 0}.row:first-of-type{border-top:0}.row .t{flex:1;min-width:0}.row small{display:block;color:var(--dim);font-size:12px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.bd{border:1px solid var(--line);background:#0f172a;border-radius:12px;padding:6px 10px;font-size:12.5px}
+  /* modals */
+  .veil{position:fixed;inset:0;background:#020617cc;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+  .modal{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#0f172a;border:1px solid #334155;border-radius:22px;box-shadow:0 20px 60px #000a}
+  .mh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.mh h2{flex:1;font-size:18px}.x{width:30px;height:30px;border-radius:50%;border:1px solid #334155;display:grid;place-items:center;color:var(--muted)}
+  .mb{padding:12px 16px 18px}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs span{padding:6px 12px;border-radius:9px;border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:13px}.tabs .on{background:#0c4a6e;border-color:#0369a1;color:#e0f2fe}
+  .field{display:block;width:100%;border:1px solid #334155;background:#020617;border-radius:12px;padding:9px 12px;color:var(--muted);font-size:14px;margin-top:5px}
+  label{font-size:12px;font-weight:700;color:#cbd5e1;display:block;margin-top:12px}
+  .btn{display:inline-block;border:1px solid #334155;background:var(--panel);color:#e2e8f0;border-radius:11px;padding:8px 14px;font-weight:800;font-size:13px;margin-top:10px}
+  .btn.red{border-color:#9f1239;background:#4c0519;color:#fda4af}.btn.pri{background:#0369a1;border-color:#0ea5e9;color:#fff}
+  .picks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+  .pk{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;font-size:24px;background:#1e293b}
+  .pk.on{border-color:var(--pink);box-shadow:0 0 0 3px #f472b633}
+  .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .sk{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1224}.sk i{display:block;height:64px;background:linear-gradient(135deg,#475569,#1e293b)}.sk.on{border-color:var(--pink)}.sk span{display:block;padding:4px 7px;font-size:11.5px;color:var(--muted)}
+  .prev{display:flex;gap:12px;align-items:center;border:1px dashed #475569;border-radius:14px;padding:10px 12px;margin-top:12px}
+  /* shop */
+  .shopcard{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center}
+  @media(max-width:620px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.quick{grid-template-columns:repeat(2,1fr)}.picks{grid-template-columns:repeat(4,1fr)}.veil{align-items:flex-end;padding:0}.modal{border-radius:22px 22px 0 0}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN. Nama, angka, dan gambar hanya contoh. Tambahkan #profil, #pengaturan, #ikon, #skin, atau #toko di alamat.</div>
+<div class="top"><div class="in"><span class="brand">Achylstic</span><span class="coin">🪙 1.240</span></div></div>
+
+<div class="wrap">
+
+<!-- PROFIL -->
+<section class="view" id="v-profil">
+  <div class="hero">
+    <div class="cover"></div>
+    <span class="gear" title="Pengaturan akun">⚙️</span>
+    <div class="heroin">
+      <div class="av">🦊<span class="pen">✏️</span></div>
+      <div class="who">
+        <h1>Dewi <span class="tag y">Raja Koin</span> <span class="tag p">Penghoetang</span></h1>
+        <p class="sub">@dewi · bergabung 12 Nov 2026</p>
+      </div>
+    </div>
+    <div class="quick">
+      <div class="q"><span>📋</span>Misi</div>
+      <div class="q"><span>🛍️</span>Toko</div>
+      <div class="q"><span>👛</span>Dompet</div>
+      <div class="q"><span>🏆</span>Peringkat</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="st coinc"><small>Poro Coin</small><b>🪙 1.240</b></div>
+    <div class="st"><small>Bonus harian</small><b>🔥 6 hari</b></div>
+    <div class="st"><small>Poin minggu ini</small><b style="color:var(--green)">+85</b></div>
+    <div class="st"><small>Wilayah /minggu</small><b style="color:var(--gold)">+120</b></div>
+  </div>
+
+  <div class="linked"><div class="pi">🎮</div><div style="flex:1"><b>Ridho</b> <span class="tag g">tertaut</span><div class="sub">HENDRA#0001 · Gold III · 185 game, winrate 51%</div></div><span class="tag">Halaman pemain →</span></div>
+
+  <div class="card" style="margin-top:12px"><h2>🏅 Lencana <span class="tag">3 / 8</span></h2><div class="badges"><span class="bd">🎯 Penaruh Jitu</span><span class="bd">🗺️ Raja Wilayah</span><span class="bd">🔥 Rajin Harian</span></div></div>
+
+  <div class="grid">
+    <div class="card"><h2>🎲 Hari ini</h2>
+      <div class="row"><div class="t"><b>Tebak champion</b><small>Belum dimainkan</small></div><span class="tag">Main</span></div>
+      <div class="row"><div class="t"><b>Bonus harian</b><small>Sudah diklaim</small></div><span class="tag g">selesai</span></div></div>
+    <div class="card"><h2>🎯 Taruhan</h2><p class="sub" style="font-size:12.5px">Tidak ada taruhan aktif. Minggu ini bersih <b style="color:var(--green)">+40</b>.</p></div>
+    <div class="card"><h2>🗺️ Wilayahku</h2>
+      <div class="row"><div class="t"><b>Jakarta ★★</b><small>siap klaim 60</small></div><span class="tag">80/mgg</span></div></div>
+    <div class="card"><h2>🧾 Riwayat koin</h2>
+      <div class="row"><div class="t"><b>Bonus harian</b><small>7 Des 08.10</small></div><b style="color:var(--green)">+25</b></div>
+      <div class="row"><div class="t"><b>Taruhan menang</b><small>6 Des 21.40</small></div><b style="color:var(--green)">+40</b></div></div>
+  </div>
+</section>
+
+<!-- PENGATURAN -->
+<section class="view" id="v-pengaturan">
+  <div class="sub">Profil di belakang, popup ini terbuka dari ikon ⚙️.</div>
+  <div class="veil"><div class="modal">
+    <div class="mh"><h2>⚙️ Pengaturan akun</h2><span class="x">✕</span></div>
+    <div class="mb">
+      <div class="tabs"><span class="on">Profil</span><span>Password</span></div>
+      <label>Nama profil</label><span class="field">Dewi</span>
+      <label>Ikon profil</label>
+      <div class="prev"><div class="av" style="width:52px;height:52px;border-radius:14px;font-size:24px;border-width:2px">🦊</div><div style="flex:1"><b>Ikon sekarang</b><div class="sub" style="font-size:12px">Ikon Data Dragon #4568</div></div><span class="btn" style="margin:0">Ganti</span></div>
+      <span class="btn pri">Simpan</span>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0 4px">
+      <span class="btn red">Keluar</span>
+    </div>
+  </div></div>
+</section>
+
+<!-- PICKER IKON -->
+<section class="view" id="v-ikon">
+  <div class="veil"><div class="modal">
+    <div class="mh"><h2>🖼️ Pilih ikon profil</h2><span class="x">✕</span></div>
+    <div class="mb">
+      <div class="tabs"><span class="on">Ikon</span><span>Champion dan skin</span></div>
+      <span class="field">🔎 Cari ikon (nama atau nomor)</span>
+      <div class="picks">
+        <div class="pk">🦊</div><div class="pk on">🐙</div><div class="pk">🐉</div><div class="pk">🦉</div><div class="pk">🐺</div><div class="pk">🌙</div>
+        <div class="pk">⚔️</div><div class="pk">🔥</div><div class="pk">🍀</div><div class="pk">🐱</div><div class="pk">👑</div><div class="pk">🛡️</div>
+      </div>
+      <p class="sub" style="font-size:12px;margin-top:10px">Ikon diambil dari Data Dragon. Daftar dimuat 48 sekali per halaman, ketuk "Lebih banyak" untuk lanjut.</p>
+      <span class="btn">Lebih banyak</span> <span class="btn pri">Pakai ikon ini</span>
+    </div>
+  </div></div>
+</section>
+
+<!-- PICKER CHAMPION + SKIN -->
+<section class="view" id="v-skin">
+  <div class="veil"><div class="modal">
+    <div class="mh"><h2>🖼️ Pilih ikon profil</h2><span class="x">✕</span></div>
+    <div class="mb">
+      <div class="tabs"><span>Ikon</span><span class="on">Champion dan skin</span></div>
+      <span class="field">🔎 Cari champion: Ahri</span>
+      <div class="picks"><div class="pk on">A</div><div class="pk">Ak</div><div class="pk">Al</div><div class="pk">Am</div><div class="pk">An</div><div class="pk">Ap</div></div>
+      <label>Skin Ahri</label>
+      <div class="skins"><div class="sk"><i></i><span>Klasik</span></div><div class="sk on"><i></i><span>Dynasty Ahri</span></div><div class="sk"><i></i><span>Foxfire Ahri</span></div></div>
+      <div class="prev"><div class="av" style="width:52px;height:52px;border-radius:14px;font-size:22px;border-width:2px">A</div><div style="flex:1"><b>Pratinjau</b><div class="sub" style="font-size:12px">Ahri · Dynasty Ahri</div></div></div>
+      <span class="btn pri">Pakai ikon ini</span>
+    </div>
+  </div></div>
+</section>
+
+<!-- TOKO -->
+<section class="view" id="v-toko">
+  <a class="back">← Kembali ke profil</a>
+  <h1 style="font-size:26px">Toko</h1>
+  <p class="sub">Tombol kembali di atas judul. Isi toko tidak berubah.</p>
+  <div class="shopcard"><span style="font-size:26px">🏷️</span><div style="flex:1"><b>Gelar Raja Koin</b><div class="sub" style="font-size:12px">Gelar di samping namamu</div></div><span class="tag y">🪙 500</span></div>
+</section>
+
+</div>
+<script>
+  const v=(location.hash||'#profil').slice(1);
+  document.getElementById('v-'+(document.getElementById('v-'+v)?v:'profil')).classList.add('on');
+  // The pop-ups show on top of the profile.
+  if(['pengaturan','ikon','skin'].includes(v)) document.getElementById('v-profil').classList.add('on');
+</script>
+</body>
+</html>

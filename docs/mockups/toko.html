@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Toko gelar dan bingkai</title>
+<style>
+  :root{--bg:#020617;--panel:#0b1224;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--gold:#fbbf24;--green:#34d399;--red:#fb7185}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .top{border-bottom:1px solid var(--line);background:#0f172acc}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+  .brand{font-weight:700;font-size:18px}.coin{border:1px solid #b4530966;background:#422006;color:var(--gold);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px}
+  .wrap{max-width:1000px;margin:0 auto;padding:22px 16px 50px}
+  h1{font-size:26px}h2{font-size:16px}.sub{color:var(--muted)}
+  .view{display:none}.view.on{display:block}
+  .tabs{display:flex;gap:6px;margin:14px 0}.tabs span{padding:6px 14px;border-radius:10px;border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:13px}.tabs .on{background:#0c4a6e;border-color:#0369a1;color:#e0f2fe}
+  .preview{border:1px solid #0e749066;background:linear-gradient(135deg,#082f49,#0b1224 70%);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .av{width:54px;height:54px;border-radius:16px;background:#1e293b;display:grid;place-items:center;font-size:22px;font-weight:800;border:3px solid #b45309}
+  .f-gold{border-color:#f59e0b;box-shadow:0 0 0 2px #78350f,0 0 14px #f59e0b88}
+  .f-ice{border-color:#7dd3fc;box-shadow:0 0 0 2px #075985,0 0 14px #38bdf888}
+  .f-rose{border-color:#fb7185;box-shadow:0 0 0 2px #881337,0 0 14px #fb718588}
+  .f-void{border-color:#c084fc;box-shadow:0 0 0 2px #581c87,0 0 16px #a855f7aa}
+  .f-mint{border-color:#6ee7b7;box-shadow:0 0 0 2px #065f46}
+  .f-plain{border-color:#475569}
+  .ttl{display:inline-block;border-radius:99px;padding:1px 10px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle}
+  .t-c{background:#1e293b;color:#cbd5e1}.t-r{background:#082f49;color:#7dd3fc}.t-e{background:#3b0764;color:#e9d5ff}.t-l{background:#422006;color:#fcd34d;box-shadow:0 0 10px #f59e0b55}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .it{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;text-align:center}
+  .it.own{border-color:#059669}.it.on{border-color:#d97706;background:#1c1405}
+  .it .av{margin:0 auto 10px;width:58px;height:58px}
+  .it small{display:block;color:var(--dim);font-size:11.5px;margin-top:2px}
+  .t-w{background:#052e1f;color:#6ee7b7;box-shadow:0 0 0 1px #059669}.t-w.off{background:#0b1224;color:#64748b;box-shadow:0 0 0 1px #1e293b}.r-w{color:#34d399}
+  .rar{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.r-c{color:#94a3b8}.r-r{color:#38bdf8}.r-e{color:#c084fc}.r-l{color:var(--gold)}
+  .btn{display:block;margin-top:10px;border:1px solid #d97706;background:#92400e;color:#fff;border-radius:10px;padding:7px;font-weight:800;font-size:13px}
+  .btn.eq{border-color:#059669;background:#064e3b}.btn.off{border-color:#334155;background:#0b1224;color:var(--dim)}.btn.on{border-color:#d97706;background:#451a03;color:var(--gold)}
+  .hint{font-size:11.5px;color:var(--dim);margin-top:10px}
+  .who{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:9px 0}.who .av{width:30px;height:30px;font-size:13px;border-radius:9px;border-width:2px}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;margin-top:12px}
+  @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN. Harga dan daftar hanya contoh. Tambahkan #gelar, #bingkai, atau #terpasang di alamat.</div>
+<div class="top"><div class="in"><span class="brand">Achylstic</span><span class="coin">🪙 1.240</span></div></div>
+<div class="wrap">
+
+<h1>Toko</h1>
+<p class="sub">Beli gelar dan bingkai dengan Poro Coin. Hanya hiasan: tidak mengubah skor, taruhan, atau wilayah.</p>
+
+<div class="preview" style="margin-top:14px">
+  <div class="av f-ice">D</div>
+  <div><b style="font-size:17px">Dewi</b><span class="ttl t-r">Raja Lane</span><div class="sub" style="font-size:12.5px">Begini namamu terlihat di peta wilayah, daftar taruhan, dan dashboard.</div></div>
+</div>
+
+<div class="tabs"><span id="tg">Gelar</span><span id="tb">Bingkai</span></div>
+
+<section class="view" id="gelar">
+  <div class="grid">
+    <div class="it on"><span class="ttl t-c" style="margin:0">Pendatang</span><small class="rar r-c">Biasa · gratis</small><span class="btn on">Terpasang</span></div>
+    <div class="it own"><span class="ttl t-c" style="margin:0">Tukang Gank</span><small class="rar r-c">Biasa · 200</small><span class="btn eq">Pakai</span></div>
+    <div class="it"><span class="ttl t-c" style="margin:0">Penjaga Wards</span><small class="rar r-c">Biasa · 300</small><span class="btn">Beli 300</span></div>
+    <div class="it"><span class="ttl t-r" style="margin:0">Raja Lane</span><small class="rar r-r">Langka · 800</small><span class="btn">Beli 800</span></div>
+    <div class="it"><span class="ttl t-r" style="margin:0">Penakluk Baron</span><small class="rar r-r">Langka · 1.000</small><span class="btn off">Saldo kurang</span></div>
+    <div class="it"><span class="ttl t-e" style="margin:0">Tuan Tanah</span><small class="rar r-e">Epik · 2.000</small><small>Syarat: punya 3 wilayah</small><span class="btn off">Terkunci</span></div>
+    <div class="it"><span class="ttl t-e" style="margin:0">Dewa Taruhan</span><small class="rar r-e">Epik · 2.500</small><small>Syarat: 10 taruhan menang</small><span class="btn off">Terkunci</span></div>
+    <div class="it"><span class="ttl t-l" style="margin:0">Legenda Achylstic</span><small class="rar r-l">Legendaris · 5.000</small><small>Syarat: 20 hari beruntun</small><span class="btn off">Terkunci</span></div>
+  </div>
+
+  <h2 style="margin:20px 0 4px">🏅 Gelar Mingguan</h2>
+  <p class="sub" style="font-size:12.5px;margin-bottom:10px">Tidak dijual. Didapat dengan juara satu di tantangan mingguan yang bersangkutan (pemain yang tertaut ke akunmu). Sekali menang, gelarnya jadi milikmu selamanya.</p>
+  <div class="grid">
+    <div class="it own"><span class="ttl t-w" style="margin:0">👁️ Mata Dewa</span><small class="rar r-w">Mingguan</small><small>Juara 2× · terakhir 30 Nov</small><span class="btn eq">Pakai</span></div>
+    <div class="it on"><span class="ttl t-w" style="margin:0">🔥 Lagi Panas</span><small class="rar r-w">Mingguan</small><small>Juara 1× · 16 Nov</small><span class="btn on">Terpasang</span></div>
+    <div class="it"><span class="ttl t-w off" style="margin:0">💣 Tukang Bom</span><small class="rar r-w">Mingguan</small><small>Juara satu Tukang Bom: damage per menit tertinggi dalam satu game</small><span class="btn off">Terkunci</span></div>
+    <div class="it"><span class="ttl t-w off" style="margin:0">🛡️ Susah Mati</span><small class="rar r-w">Mingguan</small><small>Juara satu Susah Mati: rata-rata death terendah</small><span class="btn off">Terkunci</span></div>
+    <div class="it"><span class="ttl t-w off" style="margin:0">🤝 Sahabat Sejati</span><small class="rar r-w">Mingguan</small><small>Juara satu Sahabat Sejati: assist terbanyak dalam satu game</small><span class="btn off">Terkunci</span></div>
+    <div class="it"><span class="ttl t-w off" style="margin:0">🌾 Petani Teladan</span><small class="rar r-w">Mingguan</small><small>Juara satu Petani Teladan: CS per menit tertinggi</small><span class="btn off">Terkunci</span></div>
+    <div class="it"><span class="ttl t-w off" style="margin:0">🎯 Si Konsisten</span><small class="rar r-w">Mingguan</small><small>Juara satu Si Konsisten: skor rata-rata tertinggi</small><span class="btn off">Terkunci</span></div>
+    <div class="it"><span class="ttl t-w off" style="margin:0">🧭 Petualang</span><small class="rar r-w">Mingguan</small><small>Juara satu Petualang: menang dengan champion berbeda terbanyak</small><span class="btn off">Terkunci</span></div>
+  </div>
+  <p class="hint">Juara minggu lalu otomatis mendapat gelarnya begitu hasil minggu ditutup (Senin pagi). Gelar mingguan punya warna emas-hijau sendiri supaya beda dari gelar beli.</p>
+</section>
+
+<section class="view" id="bingkai">
+  <div class="grid">
+    <div class="it on"><div class="av f-plain">D</div><b>Polos</b><small class="rar r-c">Biasa · gratis</small><span class="btn on">Terpasang</span></div>
+    <div class="it own"><div class="av f-mint">D</div><b>Mint</b><small class="rar r-c">Biasa · 300</small><span class="btn eq">Pakai</span></div>
+    <div class="it"><div class="av f-rose">D</div><b>Mawar</b><small class="rar r-r">Langka · 700</small><span class="btn">Beli 700</span></div>
+    <div class="it"><div class="av f-ice">D</div><b>Es Freljord</b><small class="rar r-r">Langka · 900</small><span class="btn">Beli 900</span></div>
+    <div class="it"><div class="av f-gold">D</div><b>Emas Demacia</b><small class="rar r-e">Epik · 2.000</small><span class="btn off">Saldo kurang</span></div>
+    <div class="it"><div class="av f-void">D</div><b>Void</b><small class="rar r-l">Legendaris · 4.000</small><small>Syarat: Gold ke atas</small><span class="btn off">Terkunci</span></div>
+  </div>
+</section>
+
+<section class="view" id="terpasang">
+  <div class="card"><h2>Terlihat di mana</h2>
+    <div class="who"><div class="av f-ice">D</div><b>Dewi</b><span class="ttl t-r">Raja Lane</span><span class="sub" style="margin-left:auto;font-size:12px">menu atas dan dashboard</span></div>
+    <div class="who"><div class="av f-gold">B</div><b>Budi</b><span class="ttl t-e">Tuan Tanah</span><span class="sub" style="margin-left:auto;font-size:12px">pemilik wilayah di peta</span></div>
+    <div class="who"><div class="av f-mint">J</div><b>Joko</b><span class="ttl t-c">Tukang Gank</span><span class="sub" style="margin-left:auto;font-size:12px">daftar penaruh di Live</span></div>
+  </div>
+</section>
+
+<p class="hint">Membeli memotong koin sekali dan item jadi milikmu selamanya. Yang terkunci dibuka lewat syarat (bukan dibeli). Satu gelar dan satu bingkai bisa dipasang bersamaan.</p>
+</div>
+<script>
+  const v=(location.hash||'#gelar').slice(1), id=['gelar','bingkai','terpasang'].includes(v)?v:'gelar';
+  document.getElementById(id).classList.add('on');
+  document.getElementById(id==='bingkai'?'tb':'tg').classList.add('on');
+</script>
+</body>
+</html>

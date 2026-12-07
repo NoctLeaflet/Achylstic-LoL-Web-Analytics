@@ -9,10 +9,10 @@
         $chip = 'rounded-full border px-3 py-1 text-xs font-bold';
     @endphp
 
-    @include('learn._tabs')
-
-    <h1 class="text-2xl font-semibold tracking-tight text-white">🛡️ Kamus item</h1>
-    <p class="mt-1 text-sm text-slate-400">Harga, efek, dan resep. Tekan item untuk melihat detailnya.</p>
+    <x-page-hero accent="#a78bfa" eyebrow="🛡️ Belajar · Item" title="Kamus item" splash="Ornn">
+        <x-slot:lead>Cari atau pilih item untuk melihat harga, efek, dan resepnya.</x-slot:lead>
+    </x-page-hero>
+    <div class="mt-3.5">@include('learn._tabs')</div>
 
     @if ($list === [])
         <p class="mt-4 rounded-xl border border-amber-900 bg-amber-950/40 p-4 text-sm text-amber-200">Data item belum bisa diambil dari Data Dragon. Coba lagi beberapa menit lagi.</p>
@@ -27,7 +27,13 @@
             </div>
         @endif
 
-        @if ($selected)
+        @if (! $selected)
+            <div class="mt-4 rounded-2xl border border-dashed border-slate-700 px-4 py-8 text-center">
+                <span class="block text-3xl" aria-hidden="true">🛡️</span>
+                <b class="block text-slate-200">Belum ada item yang dipilih</b>
+                <span class="text-sm text-slate-400">Tekan salah satu item di bawah. Detailnya muncul di sini.</span>
+            </div>
+        @else
             <div id="detail" class="mt-4 grid items-start gap-4 lg:grid-cols-[1fr_1.5fr]">
                 <section class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
                     <div class="flex items-center gap-3">

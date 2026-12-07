@@ -56,6 +56,9 @@
                 </div>
             @endif
 
+            {{-- Weekly prediction: guess who climbs the most this week --}}
+            <div class="mt-4">@include('partials.prediction')</div>
+
             {{-- Biggest LP gain of the chosen period (only shown when somebody actually gained LP) --}}
             @if ($climber)
                 <div class="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">

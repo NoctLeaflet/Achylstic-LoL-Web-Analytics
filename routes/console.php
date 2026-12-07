@@ -69,6 +69,14 @@ Schedule::command('discord:weekly')
     ->withoutOverlapping(10)
     ->appendOutputTo(storage_path('logs/riot-sync.log'));
 
+// Monday morning too, a few minutes after the summary: who is richest and who is the Penghoetang.
+// Unlike the summary it also goes out in a week without games. Only reads the database.
+Schedule::command('discord:bank')
+    ->weeklyOn(1, '09:05')
+    ->timezone(ServerActivity::TIMEZONE)
+    ->withoutOverlapping(10)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
 // On the 1st of the month (Indonesian time): a short note in Discord that the monthly recap is ready.
 Schedule::command('discord:monthly')
     ->monthlyOn(1, '09:00')
@@ -87,6 +95,31 @@ Schedule::command('db:backup')
 Schedule::command('riot:sync-live')
     ->everyTwoMinutes()
     ->withoutOverlapping(5)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
+// Close betting that ran out of time and pay the bets of games whose match is stored by now.
+// Only reads the database, so it can run every minute.
+Schedule::command('bets:settle')
+    ->everyMinute()
+    ->withoutOverlapping(5)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
+// Bank loans are collected at their deadline (a minute late at most); only reads the database.
+Schedule::command('loans:settle')
+    ->everyMinute()
+    ->withoutOverlapping(5)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
+// Region duels end after a week; only reads the database.
+Schedule::command('regions:settle')
+    ->everyTenMinutes()
+    ->withoutOverlapping(5)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
+// Pays the right guesses of the weekly prediction once the week is over. Only reads the database.
+Schedule::command('predictions:settle')
+    ->hourly()
+    ->withoutOverlapping(10)
     ->appendOutputTo(storage_path('logs/riot-sync.log'));
 
 // Champion mastery changes slowly: once a day is plenty.

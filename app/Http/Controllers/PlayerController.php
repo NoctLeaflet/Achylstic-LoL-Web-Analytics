@@ -11,6 +11,7 @@ use App\Services\Achievements\AchievementTracker;
 use App\Services\Challenges\WeeklyChallenges;
 use App\Services\Riot\DataDragonService;
 use App\Services\Riot\MasteryService;
+use App\Services\Stats\ChampionForm;
 use App\Services\Stats\GameRows;
 use App\Services\Stats\LaneRivals;
 use App\Services\Stats\LpHistory;
@@ -80,6 +81,8 @@ class PlayerController extends Controller
             // "Saran Pelatih" pop-up; follows the mode filter.
             'coach' => app(PlayerCoach::class)->for($player, $queue),
             'challengeBadges' => app(WeeklyChallenges::class)->badges($player),
+            // "Champion vs level sendiri" pop-up; has its own mode choice, so it ignores the page filter.
+            'championForm' => app(ChampionForm::class)->forPlayer($player),
             'topChampions' => $stats->topChampions($player->id, $queue, self::TOP_CHAMPIONS),
             'roles' => $stats->roles($player->id, $queue),
             'recentMatches' => $recentMatches,

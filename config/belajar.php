@@ -109,11 +109,71 @@ return [
     ],
 
     'roles' => [
-        ['icon' => '🛡️', 'name' => 'Top', 'text' => 'Pulau terpencil. Pelajari mengatur wave dan kapan memakai Teleport. Cocok kalau kamu suka bertarung satu lawan satu.'],
-        ['icon' => '🌿', 'name' => 'Jungle', 'text' => 'Mengatur rute, gank, dan objective. Kamu pemimpin tak resmi: pegang timer dragon dan grub.'],
-        ['icon' => '⚡', 'name' => 'Mid', 'text' => 'Pusat peta. Farming rapi dan roaming di saat yang tepat membuat seluruh tim bergerak lebih cepat.'],
-        ['icon' => '🏹', 'name' => 'ADC', 'text' => 'Damage utama di akhir game. Posisi dalam war adalah segalanya, dan item adalah nyawamu.'],
-        ['icon' => '💚', 'name' => 'Support', 'text' => 'Vision dan melindungi tim. Pasang ward, buka war yang tepat, dan jaga carry tetap hidup.'],
+        [
+            'icon' => '🛡️', 'name' => 'Top', 'tone' => 'orange', 'level' => 'Sedang',
+            'text' => 'Pulau terpencil, duel satu lawan satu.',
+            'task' => 'Menjaga lane atas, menang duel, dan jadi tank atau pembunuh yang menekan dari samping. Kamu bermain jauh dari teman, jadi kamu yang memutuskan kapan menekan dan kapan mundur.',
+            'phases' => [
+                ['Awal', 'Atur wave minion, jangan terlalu maju. Kalau musuh kuat, biarkan wave datang ke turret-mu.'],
+                ['Tengah', 'Pakai Teleport untuk bergabung di objective. Dorong lane lalu bantu dragon atau grub.'],
+                ['Akhir', 'Pecah tim musuh dari sisi lain, atau jaga barisan depan sebagai tank.'],
+            ],
+            'starters' => [['Garen', 'Garen'], ['Malphite', 'Malphite'], ['Darius', 'Darius'], ['Sion', 'Sion']],
+            'mistakes' => ['Mengejar musuh sampai jauh di bawah turret mereka.', 'Lupa memakai Teleport untuk pertarungan penting.', 'Terus dorong lane sampai mudah di-gank.'],
+            'tips' => ['Pelajari kapan harus menahan wave dan kapan mendorongnya.', 'Lihat minimap sebelum maju.'],
+        ],
+        [
+            'icon' => '🌿', 'name' => 'Jungle', 'tone' => 'green', 'level' => 'Tinggi',
+            'text' => 'Rute, gank, dan objective.',
+            'task' => 'Mengatur rute di hutan, membantu lane yang butuh (gank), dan merebut objective seperti dragon dan baron. Kamu pemimpin tak resmi: pegang timer objective.',
+            'phases' => [
+                ['Awal', 'Bersihkan camp, ambil scuttle, lalu cari lane yang bisa di-gank.'],
+                ['Tengah', 'Dragon, grub, dan vision di sungai. Bantu lane yang sedang menang.'],
+                ['Akhir', 'Baron dan elder, jaga carry, dan ingat timer objective.'],
+            ],
+            'starters' => [['Amumu', 'Amumu'], ['Warwick', 'Warwick'], ['MasterYi', 'Master Yi'], ['Sejuani', 'Sejuani']],
+            'mistakes' => ['Terlalu lama di hutan sendiri tanpa membantu tim.', 'Lupa timer dragon dan grub.', 'Gank lane yang sedang tertekan jauh di bawah turret.'],
+            'tips' => ['Lihat minimap tiap beberapa detik.', 'Tanyakan lane mana yang butuh bantuan.'],
+        ],
+        [
+            'icon' => '⚡', 'name' => 'Mid', 'tone' => 'purple', 'level' => 'Sedang',
+            'text' => 'Pusat peta, roaming tepat waktu.',
+            'task' => 'Menguasai jalur tengah, yang dekat ke semua sisi peta. Farming rapi dan roaming di saat yang tepat membuat seluruh tim bergerak lebih cepat.',
+            'phases' => [
+                ['Awal', 'Fokus farming dan jaga level. Dorong wave lalu bantu jungler kalau ada kesempatan.'],
+                ['Tengah', 'Roaming ke lane lain setelah mendorong wave. Rebut vision di sungai.'],
+                ['Akhir', 'Jadi sumber damage sihir atau burst. Jaga posisi supaya tidak mudah ditangkap.'],
+            ],
+            'starters' => [['Ahri', 'Ahri'], ['Annie', 'Annie'], ['Malzahar', 'Malzahar'], ['Lux', 'Lux']],
+            'mistakes' => ['Roaming sebelum mendorong wave, jadi kehilangan farming.', 'Tidak memberi tahu tim saat meninggalkan lane.', 'Terlalu sering mati demi mengejar kill.'],
+            'tips' => ['Dorong wave dulu, baru roaming.', 'Beri ping saat musuh menghilang dari lane.'],
+        ],
+        [
+            'icon' => '🏹', 'name' => 'ADC', 'tone' => 'red', 'level' => 'Tinggi',
+            'text' => 'Damage utama di akhir game.',
+            'task' => 'Memberi damage utama lewat serangan biasa, terutama di akhir game. Posisi dalam pertarungan adalah segalanya, dan item adalah nyawamu.',
+            'phases' => [
+                ['Awal', 'Farming dengan support. Jaga jarak dan hindari duel yang tidak perlu.'],
+                ['Tengah', 'Ikut dragon dan turret. Selalu dekat dengan support.'],
+                ['Akhir', 'Berdiri di belakang barisan, serang yang terdekat dan aman dulu.'],
+            ],
+            'starters' => [['Ashe', 'Ashe'], ['Caitlyn', 'Caitlyn'], ['Jinx', 'Jinx'], ['MissFortune', 'Miss Fortune']],
+            'mistakes' => ['Maju terlalu depan di pertarungan tim.', 'Berpisah dari support dan jadi sasaran gank.', 'Lupa membeli item pertahanan saat musuh punya assassin.'],
+            'tips' => ['Latihan last hit (CS) lebih penting dari kill di awal.', 'Pikirkan jalan mundur sebelum menyerang.'],
+        ],
+        [
+            'icon' => '💚', 'name' => 'Support', 'tone' => 'cyan', 'level' => 'Sedang',
+            'text' => 'Vision dan melindungi tim.',
+            'task' => 'Menjaga vision, melindungi carry, dan membuka pertarungan yang tepat. Pasang ward, buka war yang tepat, dan jaga carry tetap hidup.',
+            'phases' => [
+                ['Awal', 'Pasang ward di semak dan bantu ADC lewat poke atau perlindungan.'],
+                ['Tengah', 'Bawa vision ke objective dan sungai. Gabung dengan jungler untuk mengincar sasaran.'],
+                ['Akhir', 'Pasang vision sebelum objective besar. Jaga carry dari assassin musuh.'],
+            ],
+            'starters' => [['Soraka', 'Soraka'], ['Lulu', 'Lulu'], ['Leona', 'Leona'], ['Nautilus', 'Nautilus']],
+            'mistakes' => ['Tidak memasang ward atau tidak mengganti ward yang rusak.', 'Mengambil minion yang seharusnya untuk ADC.', 'Membuka pertarungan sendirian tanpa tim siap.'],
+            'tips' => ['Beli ward kontrol dan pasang sebelum objective.', 'Perhatikan cooldown kemampuan musuh.'],
+        ],
     ],
 
 ];

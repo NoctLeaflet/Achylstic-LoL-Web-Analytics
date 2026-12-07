@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Dashboard akun dan Tebak/Kuis ikut akun</title>
+<style>
+  :root{--bg:#020617;--panel:#0b1224;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--gold:#fbbf24;--pink:#f472b6;--red:#fb7185;--green:#34d399;--sky:#38bdf8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .top{border-bottom:1px solid var(--line);background:#0f172acc}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+  .brand{font-weight:700;font-size:18px}nav{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}nav span{padding:6px 10px;border-radius:8px}
+  nav .coin{border:1px solid #b4530966;background:#422006;color:var(--gold);border-radius:99px;padding:4px 12px}
+  .wrap{max-width:1000px;margin:0 auto;padding:22px 16px 50px}
+  h1{font-size:26px}h2{font-size:16px}.sub{color:var(--muted)}
+  .view{display:none}.view.on{display:block}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .st{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px}.st small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}.st b{font-size:20px}
+  .gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}
+  .row{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0;flex-wrap:wrap}.row:first-of-type{border-top:0}.row .grow{flex:1;min-width:130px}.row small{color:var(--muted);display:block;font-size:12px}
+  .tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800;background:#1e293b;color:var(--muted)}.tag.g{background:#052e1f;color:var(--green)}.tag.y{background:#422006;color:var(--gold)}.tag.r{background:#2a0f1a;color:var(--red)}
+  .who{display:flex;gap:12px;align-items:center;border:1px solid #0e749066;background:linear-gradient(135deg,#082f49,#0b1224 70%);border-radius:16px;padding:14px 16px;margin-top:12px;flex-wrap:wrap}
+  .who .av{width:42px;height:42px;border-radius:12px;background:#1e293b;display:grid;place-items:center;font-weight:800}
+  .btn{display:inline-block;border:1px solid #334155;background:#0b1224;color:#e2e8f0;border-radius:11px;padding:7px 13px;font-weight:700;font-size:13px}
+  .hint{font-size:11.5px;color:var(--dim);margin-top:6px}
+  .picker{border:1px dashed #334155;border-radius:14px;padding:14px;margin-top:12px;color:var(--muted)}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.opt{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#0f172a}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN. Angka hanya contoh. Tambahkan #dashboard, #tebak, atau #tebak-tamu di alamat.</div>
+<div class="top"><div class="in"><span class="brand">Achylstic</span>
+  <nav><span>🏆 Leaderboard</span><span>🎲 Seru</span><span class="coin">🪙 1.240</span><span>Dewi ▾</span></nav></div></div>
+<div class="wrap">
+
+<section class="view" id="dashboard">
+  <h1>Halo, Dewi</h1>
+  <p class="sub">Ringkasan akunmu: koin, permainan, taruhan, dan wilayah.</p>
+
+  <div class="who">
+    <i class="av">D</i>
+    <div class="grow" style="flex:1"><b>RakaGG</b> <span class="tag g">tertaut</span><div class="sub" style="font-size:12.5px">RakaGG#SG2 · Gold II · 54 LP · menang 12 dari 20 game terakhir</div></div>
+    <span class="btn">Buka halaman pemain →</span>
+  </div>
+
+  <div class="stats">
+    <div class="st"><small>Poro Coin</small><b class="gold">1.240</b></div>
+    <div class="st"><small>Bonus harian</small><b>🔥 3 hari</b></div>
+    <div class="st"><small>Poin Tebak + Kuis (minggu ini)</small><b class="green">+120</b></div>
+    <div class="st"><small>Pemasukan wilayah</small><b class="gold">+440 / minggu</b></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>🎲 Hari ini</h2>
+      <div class="row"><div class="grow">Tebak champion<small>Sudah ditebak · 3 dari 6 percobaan</small></div><span class="tag g">+30 poin</span></div>
+      <div class="row"><div class="grow">Tebak item<small>Belum dimainkan</small></div><span class="btn">Main</span></div>
+      <div class="row"><div class="grow">Kuis grup<small>Belum dijawab</small></div><span class="btn">Main</span></div>
+      <div class="row"><div class="grow">Bonus harian<small>Siap diklaim · +80</small></div><span class="btn">Klaim</span></div>
+    </div>
+    <div class="card">
+      <h2>🎯 Taruhan</h2>
+      <div class="row"><div class="grow">Budi menang? <small>Berjalan · 300 koin di sisi menang</small></div><span class="tag y">aktif</span></div>
+      <div class="row"><div class="grow">Joko kalah? <small>Selesai kemarin</small></div><span class="tag g">+300</span></div>
+      <div class="row"><div class="grow">Raka menang? <small>Selesai 2 hari lalu</small></div><span class="tag r">−150</span></div>
+      <p class="hint">Minggu ini: bersih +150 · 2 menang, 1 kalah.</p>
+    </div>
+    <div class="card">
+      <h2>🗺️ Wilayahku</h2>
+      <div class="row"><div class="grow">Demacia ★★☆☆☆<small>benteng ▮▯▯ · siap klaim 210</small></div><span class="tag">220/mgg</span></div>
+      <div class="row"><div class="grow">Noxus ★☆☆☆☆<small>sedang diduel · 4 hari lagi</small></div><span class="tag r">diserang</span></div>
+      <p class="hint">Total siap klaim: 330 koin.</p>
+    </div>
+    <div class="card">
+      <h2>🧾 Riwayat koin terakhir</h2>
+      <div class="row"><div class="grow">Klaim pemasukan wilayah<small>Hari ini 09.12</small></div><b class="green">+330</b></div>
+      <div class="row"><div class="grow">Taruhan Joko kalah<small>Kemarin</small></div><b class="green">+300</b></div>
+      <div class="row"><div class="grow">Upgrade Demacia<small>2 hari lalu</small></div><b class="red">−550</b></div>
+      <p class="hint">Riwayat lengkap ada di Dompet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="tebak">
+  <h1>Tebak champion</h1>
+  <div class="who" style="margin-top:8px">
+    <i class="av">D</i>
+    <div style="flex:1">Bermain sebagai <b>RakaGG</b> lewat akun <b>Dewi</b> <span class="tag g">otomatis</span><div class="sub" style="font-size:12.5px">Skormu langsung masuk papan peringkat dan bisa ditukar jadi koin di dompet.</div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>Tebakan hari ini</h2><p class="sub">Percobaan 3 dari 6 · tidak ada pilihan nama lagi karena akunmu sudah tertaut.</p>
+    <div class="opts"><div class="opt">Ahri</div><div class="opt">Lux</div><div class="opt">Syndra</div><div class="opt">Orianna</div></div></div>
+</section>
+
+<section class="view" id="tebak-tamu">
+  <h1>Tebak champion</h1>
+  <div class="picker">
+    <b style="color:#e2e8f0">Siapa kamu?</b> Pilih nama temanmu (disimpan di browser ini).
+    <div class="opts"><div class="opt">Budi</div><div class="opt">Joko</div><div class="opt">Raka</div><div class="opt">Dewi</div></div>
+    <p class="hint">Punya akun member yang sudah ditautkan? <b style="color:var(--pink)">Masuk</b> dan skormu otomatis ikut akun, tanpa pilih nama.</p>
+  </div>
+</section>
+
+</div>
+<script>
+  const v = (location.hash || '#dashboard').slice(1);
+  document.getElementById(document.getElementById(v) ? v : 'dashboard').classList.add('on');
+</script>
+</body>
+</html>

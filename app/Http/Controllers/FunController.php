@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Member;
 use App\Models\Player;
 use App\Services\Fun\DailyGuess;
 use App\Services\Fun\GroupQuiz;
 use App\Services\Fun\GuessImage;
 use App\Services\Fun\GuessScoreboard;
-use App\Services\Fun\VictimPicker;
+use App\Services\Fun\PrizeWheel;
 use App\Services\Riot\DataDragonService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,9 +27,15 @@ class FunController extends Controller
 
     public function __construct(private readonly DailyGuess $guess, private readonly DataDragonService $ddragon) {}
 
-    public function hub(GuessScoreboard $board): View
+    public function hub(Request $request, GuessScoreboard $board, PrizeWheel $wheel): View
     {
-        return view('fun.hub', ['leader' => $board->ranking('minggu', $this->guess->today())[0] ?? null]);
+        $member = $request->user('member');
+
+        return view('fun.hub', [
+            'leader' => $board->ranking('minggu', $this->guess->today())[0] ?? null,
+            // A member who has not spun yet today sees a badge on the wheel card.
+            'wheelReady' => $member !== null && $wheel->today($member) === null,
+        ]);
     }
 
     public function guessing(Request $request, GuessScoreboard $board): View
@@ -55,6 +63,7 @@ class FunController extends Controller
         return view('fun.guess', [
             'players' => $players,
             'player' => $player,
+            'viaAccount' => $this->accountPlayer($request) !== null,
             'date' => $date,
             'modes' => DailyGuess::MODES,
             'plays' => $plays,
@@ -161,28 +170,38 @@ class FunController extends Controller
         ]);
     }
 
-    /**
-     * The punishment wheel. A link carries the result (p = punishment number, v = friend id).
-     */
-    public function wheel(Request $request, VictimPicker $victims): View
+    /** The daily prize wheel. Anyone can look; spinning needs a member login. */
+    public function wheel(Request $request, PrizeWheel $wheel): View
     {
-        $players = Player::query()->active()->orderBy('display_name')->orderBy('game_name')->get();
-        $punishments = config('fun.wheel');
-
-        $punishment = $request->query('p');
-        $victim = (int) $request->query('v');
-        $shared = ctype_digit((string) $punishment) && isset($punishments[(int) $punishment]) && $players->contains('id', $victim);
+        $member = $request->user('member');
+        $won = $member ? $wheel->today($member) : null;
 
         return view('fun.wheel', [
-            'shared' => $shared,
+            'member' => $member,
+            'recent' => $wheel->recent(),
             'config' => [
-                'punishments' => array_map(fn (array $p) => ['icon' => $p[0], 'title' => $p[1], 'text' => $p[2]], $punishments),
-                'players' => $players->map(fn (Player $player) => ['id' => $player->id, 'name' => $player->name])->all(),
-                'suggestions' => array_map(fn (array $s) => ['id' => $s['player']->id, 'name' => $s['player']->name, 'reason' => $s['reason'], 'detail' => $s['detail']], $victims->suggestions()),
-                'start' => $shared ? ['punishment' => (int) $punishment, 'victim' => $victim] : null,
-                'url' => route('fun.wheel'),
+                'prizes' => $wheel->prizes(),
+                // The slice the member already won today: the wheel opens stopped on it.
+                'won' => $won,
+                'canSpin' => $member !== null && $won === null,
+                'seconds' => $wheel->secondsToNext(),
+                'url' => route('fun.wheel.spin'),
             ],
         ]);
+    }
+
+    /** Draws today's prize for the logged-in member. The page only animates what this returns. */
+    public function spin(Request $request, PrizeWheel $wheel): JsonResponse
+    {
+        /** @var Member $member */
+        $member = $request->user('member');
+        $prize = $wheel->spin($member);
+
+        if ($prize === null) {
+            return response()->json(['message' => 'Kamu sudah memutar roda hari ini. Coba lagi besok.'], 422);
+        }
+
+        return response()->json(['prize' => $prize, 'balance' => $member->coins, 'seconds' => $wheel->secondsToNext()]);
     }
 
     public function quiz(Request $request, GroupQuiz $quiz): View
@@ -203,6 +222,7 @@ class FunController extends Controller
         return view('fun.quiz', [
             'players' => $players,
             'player' => $player,
+            'viaAccount' => $this->accountPlayer($request) !== null,
             'total' => count($questions),
             'ready' => count($questions) >= GroupQuiz::MIN_QUESTIONS,
             'done' => $done,
@@ -240,9 +260,26 @@ class FunController extends Controller
         ]);
     }
 
-    /** The friend who plays on this browser, if they picked a name that still exists. */
+    /** The player of a logged-in member whose account is linked to an active player. */
+    private function accountPlayer(Request $request): ?Player
+    {
+        $player = $request->user('member')?->player;
+
+        return $player !== null && $player->is_active ? $player : null;
+    }
+
+    /**
+     * Who plays: the player linked to the logged-in member's account, else the friend who picked
+     * a name on this browser (if that name still exists).
+     */
     private function player(Request $request, $players): ?Player
     {
+        $linked = $this->accountPlayer($request);
+
+        if ($linked !== null) {
+            return $linked;
+        }
+
         $id = (int) $request->cookie(self::PLAYER_COOKIE);
 
         return $id > 0 ? $players->firstWhere('id', $id) : null;

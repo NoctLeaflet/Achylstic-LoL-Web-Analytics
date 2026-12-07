@@ -47,10 +47,14 @@ class LearnController extends Controller
     public function champions(): View
     {
         $champions = array_values($this->ddragon->learnChampions());
+        $day = (int) now()->format('z');
 
         return view('learn.champions', [
             'champions' => $champions,
-            'roles' => collect($champions)->pluck('tags')->flatten()->unique()->sort()->values()->all(),
+            // How many champions each role has, for the filter chips.
+            'roles' => collect($champions)->pluck('tags')->flatten()->countBy()->sortKeys()->all(),
+            // The same champion all day, as on the Belajar start page.
+            'feature' => $champions === [] ? null : $champions[($day * 7) % count($champions)],
         ]);
     }
 
@@ -75,8 +79,7 @@ class LearnController extends Controller
 
         abort_if($itemId !== null && $selected === null && $items !== [], 404);
 
-        // The first item with an explanation opens when none is asked for.
-        $selected ??= $items[array_key_first(array_filter($explained, fn ($e, $id) => isset($items[$id]), ARRAY_FILTER_USE_BOTH)) ?? array_key_first($items)] ?? null;
+        // No item opens until one is asked for: the page then shows a hint to pick one.
 
         $list = collect($items)
             ->filter(fn (array $item) => $item['finished'] || $item['boots'])

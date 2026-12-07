@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\BankController as AdminBankController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\PlayerController as AdminPlayerController;
 use App\Http\Controllers\Admin\SyncController;
+use App\Http\Controllers\BetController;
 use App\Http\Controllers\BuildController;
 use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\ChampionController;
@@ -21,10 +23,16 @@ use App\Http\Controllers\LiveController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MatchListController;
 use App\Http\Controllers\MemberAuthController;
+use App\Http\Controllers\MemberAvatarController;
 use App\Http\Controllers\MemberProfileController;
+use App\Http\Controllers\MissionController;
 use App\Http\Controllers\MonthlyController;
 use App\Http\Controllers\PlayerController;
+use App\Http\Controllers\PredictionController;
+use App\Http\Controllers\RankingController;
 use App\Http\Controllers\RecapController;
+use App\Http\Controllers\RegionController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +51,7 @@ Route::get('/duel', DuelController::class)->name('duel');
 Route::get('/tim-building', DraftController::class)->name('draft');
 Route::get('/formasi', FormationController::class)->name('formation');
 Route::get('/tantangan', ChallengeController::class)->name('challenges');
+Route::get('/peringkat', RankingController::class)->name('ranking');
 Route::get('/bulanan', MonthlyController::class)->name('monthly');
 Route::get('/champions', ChampionController::class)->name('champions');
 Route::get('/builds', [BuildController::class, 'index'])->name('builds');
@@ -58,6 +67,7 @@ Route::get('/belajar/panduan', [LearnController::class, 'guide'])->name('learn.g
 Route::get('/seru', [FunController::class, 'hub'])->name('fun');
 Route::get('/seru/roulette', [FunController::class, 'roulette'])->name('fun.roulette');
 Route::get('/seru/roda', [FunController::class, 'wheel'])->name('fun.wheel');
+Route::post('/seru/roda/putar', [FunController::class, 'spin'])->middleware('auth:member')->name('fun.wheel.spin');
 Route::get('/seru/kuis', [FunController::class, 'quiz'])->name('fun.quiz');
 Route::post('/seru/kuis', [FunController::class, 'answer'])->name('fun.quiz.answer');
 Route::get('/seru/tebak', [FunController::class, 'guessing'])->name('fun.guess');
@@ -76,15 +86,38 @@ Route::middleware('guest:member')->group(function () {
     Route::post('/masuk', [MemberAuthController::class, 'storeLogin'])->name('member.login.store');
 });
 Route::get('/daftar/terkirim', [MemberAuthController::class, 'waiting'])->name('member.waiting');
+// Regions: the map and every duel can be seen by anyone; buying and attacking needs a member login.
+Route::get('/wilayah', [RegionController::class, 'index'])->name('regions');
+Route::get('/wilayah/{region}/duel', [RegionController::class, 'duel'])->name('regions.duel');
+Route::middleware('auth:member')->group(function () {
+    Route::post('/wilayah/klaim', [RegionController::class, 'claim'])->name('regions.claim');
+    Route::post('/wilayah/{region}/beli', [RegionController::class, 'buy'])->name('regions.buy');
+    Route::post('/wilayah/{region}/upgrade', [RegionController::class, 'upgrade'])->name('regions.upgrade');
+    Route::post('/wilayah/{region}/benteng', [RegionController::class, 'fortress'])->name('regions.fortress');
+    Route::post('/wilayah/{region}/serang', [RegionController::class, 'attack'])->name('regions.attack');
+});
 Route::middleware('auth:member')->group(function () {
     Route::post('/keluar', [MemberAuthController::class, 'logout'])->name('member.logout');
     Route::get('/akun', [MemberProfileController::class, 'show'])->name('member.profile');
     Route::patch('/akun/profil', [MemberProfileController::class, 'updateProfile'])->name('member.profile.update');
+    Route::get('/akun/ikon/daftar', [MemberAvatarController::class, 'icons'])->name('member.avatar.icons');
+    Route::get('/akun/ikon/champion', [MemberAvatarController::class, 'champions'])->name('member.avatar.champions');
+    Route::get('/akun/ikon/champion/{file}', [MemberAvatarController::class, 'skins'])->where('file', '[A-Za-z0-9]+')->name('member.avatar.skins');
+    Route::patch('/akun/ikon', [MemberAvatarController::class, 'update'])->name('member.avatar.update');
     Route::get('/dompet', [WalletController::class, 'show'])->name('member.wallet');
+    Route::post('/taruhan', [BetController::class, 'store'])->name('bets.store');
+    Route::post('/misi/klaim', [MissionController::class, 'claim'])->name('missions.claim');
+    Route::post('/prediksi', [PredictionController::class, 'store'])->name('predictions.store');
+    Route::get('/toko', [ShopController::class, 'index'])->name('member.shop');
+    Route::post('/toko/beli', [ShopController::class, 'buy'])->name('member.shop.buy');
+    Route::post('/toko/pasang', [ShopController::class, 'equip'])->name('member.shop.equip');
     Route::post('/dompet/harian', [WalletController::class, 'daily'])->name('member.wallet.daily');
     Route::post('/dompet/mingguan', [WalletController::class, 'weekly'])->name('member.wallet.weekly');
     Route::post('/dompet/poin', [WalletController::class, 'points'])->name('member.wallet.points');
+    Route::post('/dompet/kirim', [WalletController::class, 'send'])->name('member.wallet.send');
     Route::post('/dompet/darurat', [WalletController::class, 'emergency'])->name('member.wallet.emergency');
+    Route::post('/dompet/pinjam', [WalletController::class, 'borrow'])->name('member.wallet.borrow');
+    Route::delete('/dompet/pinjam', [WalletController::class, 'cancelLoan'])->name('member.wallet.borrow.cancel');
     Route::patch('/akun/password', [MemberProfileController::class, 'updatePassword'])->name('member.password.update');
 });
 
@@ -107,6 +140,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('anggota/{member}/aktifkan', [AdminMemberController::class, 'reactivate'])->name('members.reactivate');
         Route::patch('anggota/{member}/tautan', [AdminMemberController::class, 'link'])->name('members.link');
         Route::post('anggota/{member}/reset-password', [AdminMemberController::class, 'resetPassword'])->name('members.reset');
+        Route::get('bank', [AdminBankController::class, 'index'])->name('bank');
+        Route::post('bank/beri-koin', [AdminBankController::class, 'grant'])->name('bank.grant');
+        Route::post('bank/{loan}/setujui', [AdminBankController::class, 'approve'])->name('bank.approve');
+        Route::post('bank/{loan}/tolak', [AdminBankController::class, 'reject'])->name('bank.reject');
         Route::post('players', [AdminPlayerController::class, 'store'])->name('players.store');
         Route::patch('players/{player}', [AdminPlayerController::class, 'update'])->name('players.update');
         Route::patch('players/{player}/platform', [AdminPlayerController::class, 'updatePlatform'])->name('players.platform');

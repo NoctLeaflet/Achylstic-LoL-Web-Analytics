@@ -6,10 +6,8 @@
 @section('content')
     @php $dragon = app(\App\Services\Riot\DataDragonService::class); @endphp
 
-    @include('learn._tabs')
-
-    <h1 class="text-2xl font-semibold tracking-tight text-white">🔮 Rune</h1>
-    <p class="mt-1 text-sm text-slate-400">Lima pohon rune. Rune utama (keystone) ada di baris pertama tiap pohon.</p>
+    <x-page-hero accent="#a78bfa" eyebrow="🔮 Belajar · Rune" title="Lima pohon rune" subtitle="Lima pohon rune. Rune utama (keystone) ada di baris pertama tiap pohon." splash="Ryze" />
+    <div class="mt-3.5">@include('learn._tabs')</div>
 
     @if ($tree === null)
         <p class="mt-4 rounded-xl border border-amber-900 bg-amber-950/40 p-4 text-sm text-amber-200">Data rune belum bisa diambil dari Data Dragon. Coba lagi beberapa menit lagi.</p>

@@ -38,13 +38,27 @@ Disusun 5 Desember 2026. Upload ke hosting dilakukan sekali di akhir, setelah se
 | 10 | Belajar: ensiklopedia champion, kamus item dan rune, glosarium dan panduan pemula | Sedang | Selesai dibuat dan dites (675 test hijau), belum di-commit dan diunggah |
 | 11 | Tebak Champion harian (SELESAI dibuat dan dites, belum di-commit) dengan papan skor teman | Sedang | Belum |
 | 12 | Roulette tantangan (SELESAI dibuat dan dites, belum di-commit) | Ringan | Belum |
-| 13 | Roda hukuman (SELESAI dibuat dan dites, belum di-commit) dan nasib | Ringan | Belum |
+| 13 | Roda hukuman dan nasib (diganti Roda hadiah di tahap 30) | Ringan | Belum |
 | 14 | (SELESAI dibuat dan dites, belum di-commit) Kuis tentang grup | Sedang | Belum |
 | 15 | (SELESAI dibuat dan dites, belum di-commit) Akun member: daftar, persetujuan admin, login, tautan ke pemain | Besar | Ya (jalankan `php artisan migrate`) |
 | 16 | (SELESAI dibuat dan dites, belum di-commit) Dompet koin: bonus harian dan mingguan, konversi poin tebakan, dana darurat | Sedang | Direncanakan |
-| 17 | Betting koin virtual di game teman | Besar | Direncanakan |
-| 18 | Aset region: beli, upgrade, klaim mingguan, perebutan lewat Duel Performa dan perisai | Besar | Direncanakan |
-| 19 | Integrasi akun: skor Tebak dan Kuis ikut akun, prediksi mingguan, dashboard pribadi | Sedang | Direncanakan |
+| 17 | (SELESAI dibuat dan dites, belum di-commit) Betting koin virtual di game teman | Besar | Ya (jalankan `php artisan migrate`) |
+| 18 | (SELESAI dibuat dan dites, belum di-commit) Aset region: beli, upgrade, klaim mingguan, perebutan lewat Duel Performa dan perisai | Besar | Ya (jalankan `php artisan migrate`) |
+| 19 | (SELESAI dibuat dan dites, belum di-commit) Integrasi akun: skor Tebak dan Kuis ikut akun, dashboard pribadi. Prediksi mingguan dan toko kosmetik ditunda (fitur ikuti pemain dibatalkan) (toko jadi tahap 20) | Sedang | Tidak ada migrasi |
+| 20 | (SELESAI dibuat dan dites, belum di-commit) Toko gelar dan bingkai (Poro Coin) plus 8 gelar mingguan dari juara tantangan mingguan | Sedang | Ya (jalankan `php artisan migrate`) |
+| 21 | (SELESAI dibuat dan dites, belum di-commit) Prediksi mingguan (popup): tebak climber of the week, hadiah 300 koin, bonus tebakan berani, papan penebak | Sedang | Ya (jalankan `php artisan migrate`) |
+| 22 | (SELESAI dibuat dan dites, belum di-commit) Misi harian dan mingguan (popup di dashboard): 3 misi per periode, hadiah diklaim dengan tombol, peti bonus jika semua selesai | Sedang | Ya (jalankan `php artisan migrate`) |
+| 23 | (SELESAI dibuat dan dites, belum di-commit) Kirim koin antar member (popup di dompet): batas 500 koin per hari, minimal 10, tanpa potongan, catatan, riwayat kirim | Kecil | Tidak ada migrasi |
+| 24 | (SELESAI dibuat dan dites, belum di-commit) Lencana pencapaian permanen (8 lencana) di dashboard akun, banner lencana baru, jumlah lencana di papan penebak | Sedang | Ya (jalankan `php artisan migrate`) |
+| 25 | (SELESAI dibuat dan dites, belum di-commit) Papan peringkat member /peringkat: tab Kekayaan, Naik minggu ini, Lencana, dengan podium dan baris milik sendiri | Kecil | Tidak ada migrasi |
+| 26 | (SELESAI dibuat dan dites, belum di-commit) Event mingguan: banner dan tab Event di popup Misi, hadiah misi dikali 2, 2 misi khusus (Minggu ARAM Mayhem, Penaruh, Tebak), sinkron ARAM Mayhem (2400) diaktifkan | Sedang | Tidak ada migrasi |
+| 27 | (SELESAI dibuat dan dites, belum di-commit) Champion vs level sendiri (popup di halaman pemain): grafik gelembung dengan gambar champion, mode Semua game / Ranked + Normal / ARAM, minimal 3/5/10 game | Sedang | Tidak ada migrasi |
+| 28 | (SELESAI dibuat dan dites, belum di-commit) Profil member dirapikan: ikon gear untuk pengaturan akun, ikon profil (Data Dragon atau champion + skin), tombol kembali di Toko | Sedang | 2 kolom di members (migrasi) |
+| 29 | (SELESAI dibuat dan dites, belum di-commit) Navbar dirapikan (menu Lainnya berkelompok, menu akun, Login Admin di footer), Champion grup pindah ke Belajar > Champion, panduan role dengan popup, Item tidak membuka item otomatis | Sedang | Tidak ada migrasi |
+| 30 | (SELESAI dibuat dan dites, belum di-commit) Roda hadiah menggantikan Roda hukuman: satu putaran gratis per hari, hadiah koin ditentukan server | Ringan | Tidak ada migrasi |
+| 31 | (SELESAI dibuat dan dites, belum di-commit) Bank Poro: pinjaman koin 100-2.500, 1-7 hari, bunga flat 5%, persetujuan admin, tagih otomatis, saldo minus + sita wilayah secukupnya, gelar Penghoetang, admin dibagi Player/Member/Bank, beri koin manual | Sedang | Ada migrasi (tabel loans, saldo bertanda) |
+| 32 | (SELESAI dibuat dan dites, belum di-commit) Kabar Bank Poro mingguan ke Discord: member terkaya, Penghoetang, saldo minus, lengkap dengan celetukan satir | Ringan | Tidak ada migrasi |
+| 33 | (SELESAI dibuat dan dites, belum di-commit) Tampilan seragam: hero bergambar, tab bergaris bawah, kartu beraksen di Peringkat, Seru, Belajar, Rune, Dompet; Masuk dan Daftar dua kolom | Sedang | Tidak ada migrasi |
 
 Urutannya dari yang ringan dan cepat terasa. Tahap boleh dilewati atau ditukar.
 
@@ -154,11 +168,13 @@ Perebutan lewat **Duel Performa**: penantang membayar biaya serang, lalu selama 
 - Satu serangan per penantang per minggu.
 - Pemilik yang menang mendapat sebagian biaya serang; kalau kalah, pemilik lama mendapat kompensasi kecil.
 - Level benteng (dibeli pemilik) menambah poin bertahan.
+
+**Yang dibuat:** halaman `/wilayah` (peta 12 region dengan banner) dan `/wilayah/{region}/duel`; aturan dan angka ada di `config/regions.php`. Harga wilayah berikutnya +25% per wilayah yang sudah dimiliki; upgrade sampai level 5 (+20% pemasukan per level); benteng sampai 3 (+2 poin per level). Duel 7 hari, game Solo/Duo, Flex, Normal (ARAM tidak), minimal 5 game, biaya 10% + jaminan 40% harga. Menang: wilayah pindah dan jaminan jadi kompensasi pemilik lama; kalah: jaminan kembali, separuh biaya ke pemilik, perisai 3 hari. `regions:settle` jalan tiap 10 menit. Gambar bisa diganti dengan menaruh `public/images/regions/{key}.webp|jpg|png` (key: demacia, noxus, ionia, piltover, zaun, shurima, freljord, bilgewater, targon, shadow-isles, bandle-city, ixtal); bawaannya splash champion dari Data Dragon.
 - Bisa ditambah nanti: Duel Kuis (untuk yang belum tertaut), lelang, perang mingguan.
 Belum diputuskan: durasi duel (7 hari atau 3 hari) dan apakah ada perang mingguan serentak.
 
 ### 19. Integrasi akun
-Skor Tebak dan Kuis ikut akun (menggantikan pilihan nama lewat cookie), prediksi mingguan (misalnya siapa climber of the week), dashboard pribadi (koin, riwayat, streak, rank pemain yang ditautkan), mengikuti pemain dengan notifikasi Discord, toko kosmetik (gelar dan bingkai).
+Skor Tebak dan Kuis ikut akun (menggantikan pilihan nama lewat cookie), prediksi mingguan (misalnya siapa climber of the week), dashboard pribadi (koin, riwayat, streak, rank pemain yang ditautkan), toko kosmetik (gelar dan bingkai).
 
 ### Letak di menu
 Dua menu baru: "Belajar" (tahap 10) dan "Seru" (tahap 11 sampai 14, satu halaman awal `/seru`). Header sudah berisi delapan menu, jadi usulannya Compare dan Synergy dipindah ke satu menu "Lainnya" di header; di HP keduanya masuk menu "Lainnya" yang sudah ada. Menunggu persetujuan.

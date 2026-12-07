@@ -12,29 +12,42 @@
         $tz = \App\Services\Fun\DailyGuess::TIMEZONE;
     @endphp
 
-    <h1 class="text-2xl font-bold tracking-tight text-white">Dompet</h1>
-    <p class="mt-1 text-sm text-slate-400">Poro Coin: koin virtual untuk taruhan dan aset di tahap berikutnya. Tidak bisa ditukar dengan uang asli.</p>
+    <x-page-hero :accent="$broke ? '#fb7185' : '#f59e0b'" eyebrow="🪙 Poro Coin" title="Dompet" splash="Teemo">
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <p @class(['flex items-center gap-2 text-4xl font-black leading-none sm:text-5xl', 'text-amber-300' => ! $broke, 'text-rose-300' => $broke])>
+                    <x-poro-coin size="size-12 sm:size-14" /> {{ $nf($member->coins) }}
+                    <span class="mt-2 text-sm font-bold opacity-80">Poro Coin</span>
+                </p>
+                <p class="mt-2 text-xs text-amber-100/80">Minggu ini: +{{ $nf($weekIn) }}{{ $weekOut > 0 ? ' · −'.$nf($weekOut) : '' }}</p>
+            </div>
+            <span class="rounded-full bg-slate-950/70 px-3 py-1 text-xs font-bold text-slate-300 ring-1 ring-white/15">
+                {{ $member->display_name }}<x-debtor-tag :member="$member" class="!ml-1.5" /> · {{ $linked ? 'tertaut ke '.$member->player->riot_id : 'belum tertaut ke pemain' }}
+            </span>
+        </div>
+    </x-page-hero>
+    <p class="mt-2 text-sm text-slate-400">Poro Coin: koin virtual untuk taruhan dan aset di tahap berikutnya. Tidak bisa ditukar dengan uang asli. Pakai untuk taruhan di <a href="{{ route('live') }}" class="font-bold text-amber-300 underline">Live</a> atau beli <a href="{{ route('regions') }}" class="font-bold text-amber-300 underline">wilayah</a>.</p>
 
     @if (session('status'))
         <p role="status" class="mt-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">{{ session('status') }}</p>
     @endif
-
-    <section @class([
-        'mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5',
-        'border-amber-700/50 bg-gradient-to-br from-amber-950/60 to-slate-900' => ! $broke,
-        'border-rose-700/50 bg-gradient-to-br from-rose-950/60 to-slate-900' => $broke,
-    ])>
-        <div>
-            <p @class(['flex items-center gap-2 text-4xl font-black leading-none sm:text-5xl', 'text-amber-300' => ! $broke, 'text-rose-300' => $broke])>
-                <x-poro-coin size="size-12 sm:size-14" /> {{ $nf($member->coins) }}
-                <span class="mt-2 text-sm font-bold opacity-80">Poro Coin</span>
-            </p>
-            <p class="mt-2 text-xs text-amber-200/70">Minggu ini: +{{ $nf($weekIn) }}{{ $weekOut > 0 ? ' · −'.$nf($weekOut) : '' }}</p>
+    @if ($member->coins < 0)
+        <div role="alert" class="mt-3.5 rounded-2xl border border-rose-700/60 bg-rose-950/50 p-4 text-sm text-rose-100">
+            <p><b>Saldomu minus {{ $nf(abs($member->coins)) }}.</b> Utang bank sudah ditagih tapi koinmu tidak cukup.</p>
+            <div class="mt-2 flex flex-wrap gap-2 text-xs">
+                <span class="rounded-full border border-rose-800/70 px-3 py-1 text-rose-300">🔒 Toko</span>
+                <span class="rounded-full border border-rose-800/70 px-3 py-1 text-rose-300">🔒 Taruhan</span>
+                <span class="rounded-full border border-rose-800/70 px-3 py-1 text-rose-300">🔒 Kirim koin</span>
+                <span class="rounded-full border border-rose-800/70 px-3 py-1 text-rose-300">🔒 Beli dan upgrade wilayah</span>
+                <span class="rounded-full border border-slate-600 px-3 py-1 text-slate-300">✔ Bonus harian dan mingguan, roda, misi</span>
+            </div>
+            <p class="mt-2"><b>Cara pulih:</b> klaim bonus harian dan mingguan, putar roda hadiah, dan selesaikan misi sampai saldo kembali nol atau lebih.</p>
         </div>
-        <span class="rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-slate-300">
-            {{ $member->display_name }} · {{ $linked ? 'tertaut ke '.$member->player->riot_id : 'belum tertaut ke pemain' }}
-        </span>
-    </section>
+    @endif
+
+    @include('partials.bank')
+
+    @include('partials.transfer')
 
     @if ($canEmergency)
         <div class="mt-3.5 rounded-2xl border border-rose-700/50 bg-rose-950/40 p-4 text-sm text-rose-100">
@@ -122,6 +135,6 @@
     </section>
 
     <p class="mt-4 text-xs leading-relaxed text-slate-500">
-        Bonus pasif (harian, mingguan) sengaja lebih kecil dari koin hasil bermain aktif (Tebak dan Kuis). Semua koin masuk dan keluar tercatat di riwayat dan tidak bisa diubah. Tidak ada transfer antar member.
+        Bonus pasif (harian, mingguan) sengaja lebih kecil dari koin hasil bermain aktif (Tebak dan Kuis). Semua koin masuk dan keluar tercatat di riwayat dan tidak bisa diubah. Koin hanya bisa dikirim ke sesama member lewat tombol Kirim koin, dengan batas harian.
     </p>
 @endsection

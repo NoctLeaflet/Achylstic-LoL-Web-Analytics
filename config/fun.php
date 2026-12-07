@@ -50,19 +50,4 @@ return [
 
     ],
 
-    // Roda hukuman. [ikon, judul singkat (tampil di roda), penjelasan]. Tambahkan yang baru di bagian
-    // bawah: link hukuman yang sudah dibagikan memakai nomor urutnya. Roda paling enak dibaca dengan 6 sampai 12 isi.
-    'wheel' => [
-        ['🎤', 'Nyanyi', 'Menyanyikan satu lagu yang diminta grup. Wajib direkam dan dikirim ke grup.'],
-        ['🧼', 'Cuci piring', 'Mencuci piring setelah makan bersama, atau menawarkan diri kalau tidak ada yang makan bareng.'],
-        ['🥤', 'Traktir minum', 'Mentraktir satu teman yang paling sering menang minggu ini minuman pilihannya.'],
-        ['🕺', 'Joget', 'Berjoget 30 detik di depan kamera dan mengirimnya ke grup.'],
-        ['📣', 'Puji lawan', 'Di game berikutnya, ketik pujian tulus untuk lawan di chat setelah game selesai.'],
-        ['🍜', 'Traktir mie', 'Mentraktir satu mangkuk mie untuk grup. Tidak harus mahal, harus ikhlas.'],
-        ['🙇', 'Minta maaf', 'Minta maaf ke tim dengan kalimat paling dramatis yang bisa kamu karang.'],
-        ['🧢', 'Foto lucu', 'Mengganti foto profil Discord dengan foto lucu pilihan grup selama sehari.'],
-        ['🐔', 'Suara ayam', 'Setiap kali mati di game berikutnya, wajib berkokok di voice chat.'],
-        ['🙊', 'Diam semua', 'Satu game penuh tanpa bicara di voice chat dan tanpa ping.'],
-    ],
-
 ];

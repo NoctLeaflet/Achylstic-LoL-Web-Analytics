@@ -26,7 +26,8 @@
 
 @section('content')
     {{-- Reloads by itself, so a game that starts or ends shows up without pressing anything. --}}
-    <div x-data x-init="setTimeout(() => location.reload(), {{ $refreshSeconds * 1000 }})">
+    {{-- Not while the betting popup is open, so a bet being typed is not lost. --}}
+    <div x-data x-init="setInterval(() => { if (! document.documentElement.dataset.betOpen) location.reload() }, {{ $refreshSeconds * 1000 }})">
         {{-- Status banner --}}
         <section @class(['relative overflow-hidden rounded-3xl border p-5 sm:p-6', 'border-rose-900 bg-[#1a0610]' => $busy, 'border-indigo-900 bg-[#0f0b2e]' => ! $busy])>
             <img src="{{ $ddragon->championSplash($busy ? 'Jhin' : 'Zoe') }}" alt=""
@@ -61,6 +62,8 @@
                 </div>
             </div>
         </section>
+
+        @include('partials.betting')
 
         {{-- Running games --}}
         @foreach ($games as $game)

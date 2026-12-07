@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Navbar, Belajar Champion, Panduan role, Item</title>
+<style>
+  :root{--bg:#020617;--panel:#0b1224;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--gold:#fbbf24;--green:#34d399;--red:#fb7185;--sky:#38bdf8;--pink:#f472b6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .view{display:none}.view.on{display:block}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px 16px 50px}
+  h1{font-size:24px}h2{font-size:17px}.sub{color:var(--muted);font-size:13px}
+  .tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800;background:#1e293b;color:var(--muted)}.tag.g{background:#052e1f;color:var(--green)}.tag.y{background:#422006;color:var(--gold)}.tag.s{background:#082f49;color:var(--sky)}
+  /* navbar */
+  .top{border-bottom:1px solid var(--line);background:#0f172acc;position:relative}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:6px}
+  .brand{font-weight:700;font-size:18px;margin-right:auto;display:flex;gap:9px;align-items:center}.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#0ea5e9);display:inline-block}
+  .nl{padding:6px 11px;border-radius:9px;color:var(--muted);font-weight:600;font-size:13.5px}.nl.on{color:#fff;background:#1e293b}
+  .coin{border:1px solid #b4530966;background:#422006;color:var(--gold);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px}
+  .me{display:flex;gap:7px;align-items:center;border:1px solid #334155;border-radius:99px;padding:2px 10px 2px 2px;font-weight:600;font-size:13px;background:#0b1224}.me b{width:26px;height:26px;border-radius:50%;background:#7c3aed;display:grid;place-items:center;font-size:12px}
+  .btn{display:inline-block;border:1px solid #334155;background:var(--panel);color:#e2e8f0;border-radius:11px;padding:6px 14px;font-weight:700;font-size:13px}.btn.pink{background:#9d174d;border-color:#db2777;color:#fff}
+  .menu{position:absolute;top:100%;margin-top:4px;background:#0f172a;border:1px solid #334155;border-radius:14px;padding:6px;min-width:190px;box-shadow:0 14px 40px #000a;z-index:3}
+  .menu a{display:flex;gap:9px;align-items:center;padding:7px 11px;border-radius:9px;color:#cbd5e1;font-weight:600;font-size:13.5px}.menu a:first-child{background:#1e293b;color:#fff}
+  .menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}
+  .menu .cap{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:6px 11px 2px}
+  .stateLabel{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:18px 0 6px}
+  .phone{width:360px;border:1px solid #334155;border-radius:26px;overflow:hidden;background:#020617;position:relative;height:640px}
+  .sheet{position:absolute;left:10px;right:10px;bottom:74px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:8px;max-height:480px;overflow:hidden}
+  .sheet .cap{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:7px 10px 2px}
+  .sheet a{display:block;padding:8px 10px;border-radius:9px;color:#cbd5e1;font-weight:600}
+  .sheet .row2{display:grid;grid-template-columns:1fr 1fr}
+  .tabbar{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#0f172a;text-align:center;font-size:11px;padding:6px 0;color:var(--muted)}.tabbar span{display:block;font-size:17px}.tabbar .on{color:var(--sky)}
+  /* belajar */
+  .ltabs{display:inline-flex;gap:3px;border:1px solid var(--line);background:#0b122499;border-radius:11px;padding:4px;margin-bottom:14px}.ltabs span{padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--muted)}.ltabs .on{background:#0c4a6e;color:#e0f2fe}
+  .seg{display:inline-flex;border:1px solid #334155;border-radius:11px;overflow:hidden}.seg span{padding:6px 14px;font-weight:700;font-size:13px;color:var(--muted)}.seg .on{background:#0c4a6e;color:#e0f2fe}
+  .feature{position:relative;border-radius:18px;overflow:hidden;border:1px solid #334155;min-height:150px;background:linear-gradient(110deg,#0f172a 30%,#4c1d95aa 70%,#0c4a6e);display:flex;align-items:flex-end;padding:16px;margin:12px 0}
+  .feature .art{position:absolute;right:0;top:0;bottom:0;width:48%;background:linear-gradient(135deg,#6d28d9,#0ea5e9);opacity:.55;clip-path:polygon(22% 0,100% 0,100% 100%,0 100%)}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+  .chip{border:1px solid #334155;background:#0b1224;border-radius:99px;padding:4px 13px;font-size:12.5px;font-weight:700;color:var(--muted)}.chip.on{background:#0c4a6e;border-color:#0369a1;color:#e0f2fe}.chip small{color:var(--dim);margin-left:3px}
+  .search{display:block;width:100%;max-width:300px;border:1px solid #334155;background:#020617;border-radius:11px;padding:8px 12px;color:var(--dim)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:6px}
+  .cc{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}
+  .cc i{display:block;aspect-ratio:1;background:linear-gradient(135deg,#334155,#1e293b)}
+  .cc div{padding:6px 9px 8px}.cc b{display:block;font-size:13px}.cc small{color:var(--dim);font-size:11px}
+  .dots{display:flex;gap:3px;margin-top:4px}.dots u{width:12px;height:4px;border-radius:3px;background:#334155;text-decoration:none}.dots u.f{background:var(--gold)}
+  .grp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px}
+  .mem{display:flex;gap:9px;align-items:center;border-top:1px solid var(--line);padding:7px 0}.mem:first-of-type{border-top:0}.mem i{width:34px;height:34px;border-radius:50%;background:#334155}.mem .t{flex:1}
+  /* panduan */
+  .terms{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.term{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 13px}.term b{color:var(--sky)}
+  .roles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}
+  .role{border:1px solid;border-radius:18px;padding:14px 12px 12px;text-align:center;position:relative;overflow:hidden}
+  .role .ic{font-size:30px;display:block}.role b{display:block;font-size:16px;margin-top:2px}.role small{display:block;font-size:11.5px;margin-top:3px;opacity:.85}.role em{display:inline-block;margin-top:8px;font-style:normal;font-size:11px;font-weight:800;border-radius:99px;padding:2px 10px;background:#ffffff18}
+  .r1{border-color:#9a3412;background:linear-gradient(180deg,#431407,#0b1224);color:#fdba74}.r2{border-color:#166534;background:linear-gradient(180deg,#052e16,#0b1224);color:#86efac}.r3{border-color:#6b21a8;background:linear-gradient(180deg,#3b0764,#0b1224);color:#d8b4fe}.r4{border-color:#991b1b;background:linear-gradient(180deg,#450a0a,#0b1224);color:#fca5a5}.r5{border-color:#0e7490;background:linear-gradient(180deg,#083344,#0b1224);color:#67e8f9}
+  .veil{position:fixed;inset:0;background:#020617cc;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+  .modal{width:100%;max-width:600px;max-height:94vh;overflow:hidden;background:#0f172a;border:1px solid #334155;border-radius:22px;box-shadow:0 20px 60px #000a}
+  .mh{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#052e16,#0f172a)}.mh .ic{font-size:34px}.mh h2{flex:1;font-size:20px}.x{width:30px;height:30px;border-radius:50%;border:1px solid #334155;display:grid;place-items:center;color:var(--muted)}
+  .mb{padding:14px 16px 18px}.mb h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--gold);margin:12px 0 5px}.mb h3:first-child{margin-top:0}
+  .mb ul{padding-left:18px;color:#cbd5e1;font-size:13.5px}
+  .pick{display:flex;gap:8px;flex-wrap:wrap}.pick span{display:flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:3px 11px 3px 3px;font-size:12.5px;font-weight:600}.pick i{width:24px;height:24px;border-radius:50%;background:#334155}
+  .phase{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.phase div{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 10px;font-size:12.5px;color:#cbd5e1}.phase b{display:block;color:#fff;font-size:12px}
+  /* item */
+  .empty{border:1px dashed #334155;border-radius:16px;padding:26px;text-align:center;color:var(--muted);margin-top:14px}.empty span{font-size:30px;display:block}
+  .items{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}.it{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px;display:flex;gap:8px;align-items:center}.it i{width:34px;height:34px;border-radius:8px;background:#334155}.it b{font-size:12.5px;display:block}.it small{color:var(--gold);font-size:11px}
+  @media(max-width:640px){.roles{grid-template-columns:1fr 1fr}.terms,.grp{grid-template-columns:1fr}.items{grid-template-columns:1fr 1fr}.phase{grid-template-columns:1fr}.veil{align-items:flex-end;padding:0}.modal{border-radius:22px 22px 0 0}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN. Isi dan angka hanya contoh. Tambahkan #navbar, #hp, #champion, #grup, #panduan, #role, atau #item di alamat.</div>
+
+<!-- NAVBAR DESKTOP -->
+<section class="view" id="v-navbar">
+  <div class="wrap">
+    <div class="stateLabel">Member (sudah masuk), menu akun terbuka</div>
+    <div style="position:relative;border:1px solid var(--line);border-radius:14px;height:300px;overflow:hidden">
+      <div class="top"><div class="in">
+        <span class="brand"><i></i>Achylstic</span>
+        <span class="nl on">Leaderboard</span><span class="nl">🔴 Live</span><span class="nl">Matches</span><span class="nl">Belajar</span><span class="nl">Seru</span><span class="nl">Lainnya ▾</span>
+        <span style="width:8px"></span><span class="coin">🪙 1.240</span><span class="me"><b>D</b>Dewi ▾</span>
+      </div>
+      <div class="menu" style="right:16px;width:210px">
+        <a>👤 Profil saya</a><a>👛 Dompet</a><a>🛍️ Toko</a><a>🏆 Peringkat</a><hr><a style="color:#fda4af">Keluar</a>
+      </div></div>
+    </div>
+
+    <div class="stateLabel">Menu "Lainnya" terbuka</div>
+    <div style="position:relative;border:1px solid var(--line);border-radius:14px;height:330px;overflow:hidden">
+      <div class="top"><div class="in">
+        <span class="brand"><i></i>Achylstic</span>
+        <span class="nl">Leaderboard</span><span class="nl">🔴 Live</span><span class="nl">Matches</span><span class="nl">Belajar</span><span class="nl">Seru</span><span class="nl on">Lainnya ▾</span>
+        <span style="width:8px"></span><span class="btn">Masuk</span><span class="btn pink">Daftar</span>
+      </div>
+      <div class="menu" style="right:200px;width:210px">
+        <div class="cap">Alat</div><a>🧩 Tim Building</a><a>🛠️ Build</a><a>📊 Compare</a><a>💞 Synergy</a>
+        <div class="cap">Komunitas</div><a>🗺️ Wilayah</a><a>🏆 Peringkat</a>
+      </div></div>
+    </div>
+    <p class="sub" style="margin-top:12px">Tampilan tamu (belum masuk): hanya Masuk dan Daftar di kanan. "Login Admin" pindah ke footer halaman, dan hanya admin yang sudah masuk melihat chip "Admin" di kanan.</p>
+  </div>
+</section>
+
+<!-- NAVBAR HP -->
+<section class="view" id="v-hp">
+  <div class="wrap" style="display:flex;gap:24px;flex-wrap:wrap">
+    <div class="phone">
+      <div class="top"><div class="in"><span class="brand"><i></i>Achylstic</span><span class="coin">🪙 1.240</span></div></div>
+      <div style="padding:14px"><h2>Leaderboard</h2></div>
+      <div class="sheet">
+        <div class="cap">Alat</div>
+        <div class="row2"><a>🧩 Tim Building</a><a>🛠️ Build</a><a>📊 Compare</a><a>🎴 Kartu rangkuman</a><a>⚔️ Duel 1 lawan 1</a><a>⭐ Formasi 5 terbaik</a></div>
+        <div class="cap">Komunitas</div>
+        <div class="row2"><a>🗺️ Wilayah</a><a>🏆 Peringkat</a><a>🎯 Tantangan</a><a>📅 Rekap bulanan</a></div>
+        <div class="cap">Akun</div>
+        <div class="row2"><a>👛 Dompet · 1.240</a><a>🛍️ Toko</a><a>👤 Profil</a><a style="color:#fda4af">Keluar</a></div>
+      </div>
+      <div class="tabbar"><div class="on"><span>🏆</span>Rank</div><div><span>🔴</span>Live</div><div><span>📚</span>Belajar</div><div><span>🎲</span>Seru</div><div class="on"><span>☰</span>Lainnya</div></div>
+    </div>
+    <div style="flex:1;min-width:240px"><p class="sub">Bar bawah HP: Rank, Live, Belajar, Seru, Lainnya. "Matches" dan "Synergy" pindah ke Lainnya. Isi Lainnya dikelompokkan dengan judul (Alat, Komunitas, Akun) dan dua kolom supaya tidak panjang ke bawah.</p></div>
+  </div>
+</section>
+
+<!-- BELAJAR > CHAMPION -->
+<section class="view" id="v-champion">
+  <div class="top"><div class="in"><span class="brand"><i></i>Achylstic</span><span class="nl">Leaderboard</span><span class="nl on">Belajar</span><span class="nl">Seru</span></div></div>
+  <div class="wrap">
+    <div class="ltabs"><span>📚 Belajar</span><span class="on">🐾 Champion</span><span>🛡️ Item</span><span>🔮 Rune</span><span>🧭 Panduan</span></div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1 style="flex:1">Champion</h1><div class="seg"><span class="on">Ensiklopedia</span><span>Champion grup</span></div></div>
+    <div class="feature"><span class="art"></span><div style="position:relative"><span class="tag y">Champion acak hari ini</span><h2 style="font-size:24px;margin-top:6px">Ahri</h2><div class="sub" style="color:#e2e8f0">Rubah Berekor Sembilan · Mage, Assassin</div></div></div>
+    <span class="search">🔍 Cari champion...</span>
+    <div class="chips"><span class="chip on">Semua <small>173</small></span><span class="chip">Fighter <small>62</small></span><span class="chip">Mage <small>55</small></span><span class="chip">Assassin <small>34</small></span><span class="chip">Marksman <small>28</small></span><span class="chip">Tank <small>32</small></span><span class="chip">Support <small>30</small></span></div>
+    <div class="grid">
+      <div class="cc"><i></i><div><b>Aatrox</b><small>Fighter</small><div class="dots"><u class="f"></u><u class="f"></u><u class="f"></u><u></u></div></div></div>
+      <div class="cc"><i></i><div><b>Ahri</b><small>Mage</small><div class="dots"><u class="f"></u><u class="f"></u><u></u><u></u></div></div></div>
+      <div class="cc"><i></i><div><b>Akali</b><small>Assassin</small><div class="dots"><u class="f"></u><u class="f"></u><u class="f"></u><u class="f"></u></div></div></div>
+      <div class="cc"><i></i><div><b>Alistar</b><small>Tank, Support</small><div class="dots"><u class="f"></u><u></u><u></u><u></u></div></div></div>
+      <div class="cc"><i></i><div><b>Amumu</b><small>Tank</small><div class="dots"><u class="f"></u><u></u><u></u><u></u></div></div></div>
+      <div class="cc"><i></i><div><b>Anivia</b><small>Mage</small><div class="dots"><u class="f"></u><u class="f"></u><u class="f"></u><u></u></div></div></div>
+    </div>
+    <p class="hint sub" style="margin-top:10px;font-size:12px">Titik kuning di kartu = tingkat kesulitan. Gambar champion lebih besar (kotak penuh), ada hitungan di tiap peran, dan champion acak hari ini di atas.</p>
+  </div>
+</section>
+
+<!-- CHAMPION GRUP -->
+<section class="view" id="v-grup">
+  <div class="top"><div class="in"><span class="brand"><i></i>Achylstic</span><span class="nl">Leaderboard</span><span class="nl on">Belajar</span><span class="nl">Seru</span></div></div>
+  <div class="wrap">
+    <div class="ltabs"><span>📚 Belajar</span><span class="on">🐾 Champion</span><span>🛡️ Item</span><span>🔮 Rune</span><span>🧭 Panduan</span></div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1 style="flex:1">Champion</h1><div class="seg"><span>Ensiklopedia</span><span class="on">Champion grup</span></div></div>
+    <p class="sub" style="margin-top:6px">Halaman "Champion grup" yang sekarang ada di menu atas dipindah ke sini. Isinya sama persis: daftar champion yang dimainkan teman dan andalan tiap member. Alamat lama /champions diarahkan ke sini.</p>
+    <div class="grp">
+      <div class="card"><h2>Daftar champion</h2><div class="mem"><i></i><div class="t"><b>Ahri</b><div class="sub" style="font-size:12px">42 game · 57% menang</div></div><span class="tag g">57%</span></div><div class="mem"><i></i><div class="t"><b>Teemo</b><div class="sub" style="font-size:12px">31 game · 61% menang</div></div><span class="tag g">61%</span></div></div>
+      <div class="card"><h2>Andalan tiap member</h2><div class="mem"><i></i><div class="t"><b>Ridho</b><div class="sub" style="font-size:12px">Ashe · 12 game</div></div><span class="tag s">Ashe</span></div><div class="mem"><i></i><div class="t"><b>Raka</b><div class="sub" style="font-size:12px">Ahri · 18 game</div></div><span class="tag s">Ahri</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PANDUAN -->
+<section class="view" id="v-panduan">
+  <div class="top"><div class="in"><span class="brand"><i></i>Achylstic</span><span class="nl">Leaderboard</span><span class="nl on">Belajar</span><span class="nl">Seru</span></div></div>
+  <div class="wrap">
+    <div class="ltabs"><span>📚 Belajar</span><span>🐾 Champion</span><span>🛡️ Item</span><span>🔮 Rune</span><span class="on">🧭 Panduan</span></div>
+    <h1>Panduan pemula</h1>
+    <p class="sub">Mulai dari mengenal role, lalu istilah yang sering dipakai teman-teman.</p>
+    <h2 style="margin-top:16px">Mengenal tiap role <span class="sub" style="font-size:12px;font-weight:400">· tekan untuk panduan lengkap</span></h2>
+    <div class="roles">
+      <div class="role r1"><span class="ic">🛡️</span><b>Top</b><small>Pulau terpencil, duel satu lawan satu.</small><em>Lihat panduan</em></div>
+      <div class="role r2"><span class="ic">🌿</span><b>Jungle</b><small>Rute, gank, dan objective.</small><em>Lihat panduan</em></div>
+      <div class="role r3"><span class="ic">⚡</span><b>Mid</b><small>Pusat peta, roaming tepat waktu.</small><em>Lihat panduan</em></div>
+      <div class="role r4"><span class="ic">🏹</span><b>ADC</b><small>Damage utama di akhir game.</small><em>Lihat panduan</em></div>
+      <div class="role r5"><span class="ic">💚</span><b>Support</b><small>Vision dan melindungi tim.</small><em>Lihat panduan</em></div>
+    </div>
+    <h2 style="margin-top:22px">Istilah sehari-hari</h2>
+    <span class="search" style="margin-top:8px">🔍 Cari istilah (gank, cs, kite...)</span>
+    <div class="terms">
+      <div class="term"><b>Gank</b><div class="sub">Datang ke lane lain untuk membantu membunuh musuh.</div></div>
+      <div class="term"><b>CS</b><div class="sub">Jumlah minion dan monster yang dibunuh sendiri.</div></div>
+      <div class="term"><b>Kite</b><div class="sub">Menyerang sambil bergerak mundur supaya tidak terkena.</div></div>
+      <div class="term"><b>Ward</b><div class="sub">Alat penglihatan di peta untuk melihat gerakan musuh.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- POPUP ROLE -->
+<section class="view" id="v-role">
+  <div class="veil"><div class="modal">
+    <div class="mh" style="background:linear-gradient(120deg,#052e16,#0f172a)"><span class="ic">🌿</span><h2>Jungle</h2><span class="tag g">Level sulit: tinggi</span><span class="x">✕</span></div>
+    <div class="mb">
+      <h3>Tugas utama</h3>
+      <p style="font-size:13.5px;color:#cbd5e1">Mengatur rute di hutan, membantu lane yang butuh (gank), dan merebut objective seperti dragon dan baron.</p>
+      <h3>Dari awal sampai akhir</h3>
+      <div class="phase"><div><b>Awal</b>Clear camp, ambil scuttle, cari lane yang bisa di-gank.</div><div><b>Tengah</b>Dragon, grub, dan vision di sungai. Bantu lane yang menang.</div><div><b>Akhir</b>Baron dan elder, jaga carry, pegang timer objective.</div></div>
+      <h3>Champion untuk pemula</h3>
+      <div class="pick"><span><i></i>Amumu</span><span><i></i>Warwick</span><span><i></i>Master Yi</span><span><i></i>Sejuani</span></div>
+      <h3>Kesalahan yang sering terjadi</h3>
+      <ul><li>Terlalu lama di hutan sendiri tanpa membantu tim.</li><li>Lupa timer dragon dan grub.</li><li>Gank lane yang sedang tertekan jauh di bawah turret.</li></ul>
+      <h3>Tips cepat</h3>
+      <ul><li>Lihat minimap tiap beberapa detik.</li><li>Tanyakan lane mana yang butuh bantuan.</li></ul>
+    </div>
+  </div></div>
+</section>
+
+<!-- ITEM KOSONG -->
+<section class="view" id="v-item">
+  <div class="top"><div class="in"><span class="brand"><i></i>Achylstic</span><span class="nl">Leaderboard</span><span class="nl on">Belajar</span><span class="nl">Seru</span></div></div>
+  <div class="wrap">
+    <div class="ltabs"><span>📚 Belajar</span><span>🐾 Champion</span><span class="on">🛡️ Item</span><span>🔮 Rune</span><span>🧭 Panduan</span></div>
+    <h1>Kamus item</h1>
+    <p class="sub">Cari atau pilih item untuk melihat harga, efek, dan resepnya.</p>
+    <span class="search" style="margin-top:12px">🔍 Cari item...</span>
+    <div class="chips"><span class="chip">💡 Sering bikin bingung:</span><span class="chip">Terminus</span><span class="chip">Hextech Rocketbelt</span><span class="chip">Liandry's Torment</span></div>
+    <div class="empty"><span>🛡️</span><b style="color:#e2e8f0">Belum ada item yang dipilih</b><div style="font-size:13px;margin-top:3px">Tekan salah satu item di bawah. Detailnya muncul di sini.</div></div>
+    <div class="chips" style="margin-top:16px"><span class="chip on">Semua</span><span class="chip">Damage</span><span class="chip">Sihir</span><span class="chip">Pertahanan</span><span class="chip">Sepatu</span><span class="chip">Support</span></div>
+    <div class="items"><div class="it"><i></i><div><b>Abyssal Mask</b><small>2.500 gold</small></div></div><div class="it"><i></i><div><b>Banshee's Veil</b><small>3.100 gold</small></div></div><div class="it"><i></i><div><b>Blade of the Ruined King</b><small>3.200 gold</small></div></div><div class="it"><i></i><div><b>Bloodthirster</b><small>3.400 gold</small></div></div></div>
+  </div>
+</section>
+
+<script>
+  addEventListener('hashchange',()=>location.reload());
+  const ids=['navbar','hp','champion','grup','panduan','role','item'];
+  const v=(location.hash||'#navbar').slice(1);
+  const key=ids.includes(v)?v:'navbar';
+  document.getElementById('v-'+key).classList.add('on');
+  if(key==='role') document.getElementById('v-panduan').classList.add('on');
+</script>
+</body>
+</html>

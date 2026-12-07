@@ -4,12 +4,10 @@
 @section('description', 'Putar untuk mendapat champion, role, dan aturan aneh untuk game berikutnya. Kirim hasilnya ke teman lewat link.')
 
 @section('content')
-    @include('fun._tabs')
-
-    <h1 class="text-2xl font-semibold tracking-tight text-white">🎰 {{ $shared ? 'Tantangan dari temanmu' : 'Roulette tantangan' }}</h1>
-    <p class="mt-1 text-sm text-slate-400">
-        {{ $shared ? 'Seseorang mengirim tantangan ini. Mau coba juga?' : 'Putar untuk mendapat champion, role, dan aturan aneh untuk game berikutnya. Mau main bareng? Kirim link hasilnya ke teman.' }}
-    </p>
+    <x-page-hero accent="#38bdf8" eyebrow="🎰 Roulette" :title="$shared ? 'Tantangan dari temanmu' : 'Roulette tantangan'" splash="TwistedFate">
+        <x-slot:lead>{{ $shared ? 'Seseorang mengirim tantangan ini. Mau coba juga?' : 'Putar untuk mendapat champion, role, dan aturan aneh untuk game berikutnya. Mau main bareng? Kirim link hasilnya ke teman.' }}</x-slot:lead>
+    </x-page-hero>
+    <div class="mt-3.5">@include('fun._tabs')</div>
 
     @if (! $ready)
         <p class="mt-5 rounded-xl border border-amber-900 bg-amber-950/40 p-4 text-sm text-amber-200">Daftar champion belum bisa diambil dari Data Dragon. Coba lagi beberapa menit lagi.</p>

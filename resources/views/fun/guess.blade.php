@@ -9,25 +9,12 @@
         $finished = (bool) $play?->finished;
     @endphp
 
-    @include('fun._tabs')
+    <x-page-hero accent="#f472b6" eyebrow="🎯 Tebak champion" title="Tebak champion hari ini" splash="Ahri">
+        <x-slot:lead>Tiga tebakan baru tiap hari (ganti jam 00.00 WIB). Makin sedikit percobaan, makin banyak poin.</x-slot:lead>
+    </x-page-hero>
+    <div class="mt-3.5">@include('fun._tabs')</div>
 
-    <h1 class="text-2xl font-semibold tracking-tight text-white">🎯 Tebak champion hari ini</h1>
-    <p class="mt-1 text-sm text-slate-400">Tiga tebakan baru tiap hari (ganti jam 00.00 WIB). Makin sedikit percobaan, makin banyak poin.</p>
-
-    {{-- Who plays on this browser --}}
-    <form method="POST" action="{{ route('fun.choose') }}" class="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-        @csrf
-        <label for="who">Bermain sebagai:</label>
-        <select id="who" name="player" onchange="this.form.submit()"
-                class="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500">
-            @unless ($player) <option value="">Pilih namamu...</option> @endunless
-            @foreach ($players as $item)
-                <option value="{{ $item->id }}" @selected($player && $player->id === $item->id)>{{ $item->name }}</option>
-            @endforeach
-        </select>
-        <noscript><button type="submit" class="rounded-md border border-slate-700 px-3 py-1.5 text-slate-200">Pilih</button></noscript>
-        <span class="text-xs text-slate-500">(tanpa login, cukup sekali per browser)</span>
-    </form>
+    @include('fun._who')
 
     @if (! $player)
         <p class="mt-5 rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm text-slate-300">Pilih namamu di atas untuk mulai bermain.</p>

@@ -4,10 +4,10 @@
 @section('description', 'Papan skor Tebak champion: poin minggu ini, sepanjang masa, dan streak.')
 
 @section('content')
-    @include('fun._tabs')
-
-    <h1 class="text-2xl font-semibold tracking-tight text-white">🏅 Papan skor tebakan</h1>
-    <p class="mt-1 text-sm text-slate-400">Poin dari semua tebakan yang sudah selesai. Satu tebakan paling banyak {{ $pointsList[0] }} poin.</p>
+    <x-page-hero accent="#f472b6" eyebrow="🏅 Papan skor" title="Papan skor tebakan" splash="Draven">
+        <x-slot:lead>Poin dari semua tebakan yang sudah selesai. Satu tebakan paling banyak {{ $pointsList[0] }} poin.</x-slot:lead>
+    </x-page-hero>
+    <div class="mt-3.5">@include('fun._tabs')</div>
 
     <div class="mt-4 inline-flex flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
         @foreach ($periods as $key => $label)

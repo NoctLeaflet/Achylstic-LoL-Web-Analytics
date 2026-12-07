@@ -624,4 +624,31 @@ return [
         'Data {name} masih tipis. Main lagi biar bisa diroasting dengan adil.',
         '{name} lolos hari ini karena datanya kurang.',
     ],
+
+    // ---------- Kabar Bank Poro (Senin pagi) ----------
+
+    'bank_rich' => [
+        'Kaya raya, tapi tetap mati di lane. Uang tidak bisa membeli skill.',
+        'Dompet tebal, KDA tipis. Seimbang, kata semesta.',
+        'Pasti ini hasil roda hadiah. Mustahil dari skill.',
+        'Orang kaya baru. Tolong jangan pamer di voice chat.',
+    ],
+
+    'bank_debtor' => [
+        'Gelar ini diberikan dengan bangga. Bunga 5% ikut menyampaikan salam.',
+        'Kalau utang itu olahraga, dia sudah juara nasional.',
+        'Bank tidak lupa. Bank hanya menunggu dengan sabar, sambil melihat jam.',
+        'Dia berutang, kita yang deg-degan.',
+    ],
+
+    'bank_negative' => [
+        'Saldo minus tapi masih sempat main ranked. Prioritas yang menarik.',
+        'Wilayah disita, harga diri menyusul. Klaim bonus harian dulu.',
+        'Bukan bangkrut, hanya sedang pre-kaya.',
+    ],
+
+    'bank_quiet' => [
+        'Bank kehabisan korban minggu ini. Pasti ada yang khilaf lagi.',
+        'Tidak ada yang berutang. Mencurigakan, atau semuanya sedang menabung dari roda hadiah.',
+    ],
 ];

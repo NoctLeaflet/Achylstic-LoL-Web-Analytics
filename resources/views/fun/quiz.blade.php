@@ -6,24 +6,12 @@
 @section('content')
     @php $dragon = app(\App\Services\Riot\DataDragonService::class); @endphp
 
-    @include('fun._tabs')
+    <x-page-hero accent="#f472b6" eyebrow="🧠 Kuis grup" title="Kuis tentang grup" splash="Heimerdinger">
+        <x-slot:lead>Sepuluh pertanyaan baru tiap hari dari data game kalian. Tiap jawaban benar {{ $perAnswer }} poin, ikut ke papan skor tebakan.</x-slot:lead>
+    </x-page-hero>
+    <div class="mt-3.5">@include('fun._tabs')</div>
 
-    <h1 class="text-2xl font-semibold tracking-tight text-white">🧠 Kuis tentang grup</h1>
-    <p class="mt-1 text-sm text-slate-400">Sepuluh pertanyaan baru tiap hari dari data game kalian. Tiap jawaban benar {{ $perAnswer }} poin, ikut ke papan skor tebakan.</p>
-
-    <form method="POST" action="{{ route('fun.choose') }}" class="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-        @csrf
-        <input type="hidden" name="next" value="fun.quiz">
-        <label for="who">Bermain sebagai:</label>
-        <select id="who" name="player" onchange="this.form.submit()"
-                class="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500">
-            @unless ($player) <option value="">Pilih namamu...</option> @endunless
-            @foreach ($players as $item)
-                <option value="{{ $item->id }}" @selected($player && $player->id === $item->id)>{{ $item->name }}</option>
-            @endforeach
-        </select>
-        <noscript><button type="submit" class="rounded-md border border-slate-700 px-3 py-1.5 text-slate-200">Pilih</button></noscript>
-    </form>
+    @include('fun._who', ['next' => 'fun.quiz'])
 
     @if (! $ready)
         <p class="mt-5 rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm text-slate-300">Belum cukup data untuk kuis hari ini. Kuis butuh minimal dua teman dan beberapa game yang tersimpan. Coba lagi nanti.</p>

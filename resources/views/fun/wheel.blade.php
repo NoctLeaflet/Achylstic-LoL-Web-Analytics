@@ -1,130 +1,167 @@
 @extends('layouts.app')
 
-@section('title', 'Roda hukuman · '.config('app.name'))
-@section('description', 'Pilih korbannya, putar rodanya, dan hukuman lucunya wajib dijalankan.')
+@section('title', 'Roda hadiah · '.config('app.name'))
+@section('description', 'Putar roda sekali sehari, hadiah koin langsung masuk ke dompet Poro Coin.')
 
 @section('content')
     @php
         // The slices of the wheel: a pie slice each, starting at the top and going clockwise.
-        $colors = ['#9d174d', '#0c4a6e', '#065f46', '#7c2d12', '#4c1d95', '#134e4a', '#831843', '#1e3a8a'];
-        $size = 360 / max(count($config['punishments']), 1);
+        $size = 360 / max(count($config['prizes']), 1);
         $point = fn (float $deg) => number_format(100 * cos(deg2rad($deg - 90)), 2, '.', '').' '.number_format(100 * sin(deg2rad($deg - 90)), 2, '.', '');
         $slices = [];
 
-        foreach ($config['punishments'] as $i => $punishment) {
-            $slices[] = $punishment + [
-                'color' => $colors[$i % count($colors)],
+        foreach ($config['prizes'] as $i => $prize) {
+            $slices[] = $prize + [
                 'mid' => ($i + 0.5) * $size - 90,
                 'path' => 'M0 0 L'.$point($i * $size).' A100 100 0 '.($size > 180 ? 1 : 0).' 1 '.$point(($i + 1) * $size).' Z',
             ];
         }
+
+        $average = collect($config['prizes'])->sum(fn ($p) => $p['amount'] * $p['weight']) / max(collect($config['prizes'])->sum('weight'), 1);
+        $tz = \App\Services\Fun\DailyGuess::TIMEZONE;
     @endphp
 
-    @include('fun._tabs')
+    <x-page-hero accent="#fbbf24" eyebrow="🎡 Roda hadiah" title="Roda hadiah" splash="Gangplank">
+        <x-slot:lead>Putar sekali sehari. Hadiahnya langsung masuk dompet Poro Coin. Ganti hari pukul 00.00 WIB.</x-slot:lead>
+    </x-page-hero>
+    <div class="mt-3.5">@include('fun._tabs')</div>
 
-    <h1 class="text-2xl font-semibold tracking-tight text-white">🎡 Roda hukuman dan nasib</h1>
-    <p class="mt-1 text-sm text-slate-400">Pilih korbannya, putar rodanya, dan hukumannya wajib dijalankan. Kalah beruntun tidak lagi sekadar sedih.</p>
+    <div x-data="prizeWheel(@js($config + ['token' => csrf_token()]))" class="mt-4 grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
+        <section class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+            <h2 class="text-[10px] font-extrabold uppercase tracking-widest text-pink-400">Roda hari ini</h2>
 
-    @if ($config['players'] === [])
-        <p class="mt-5 rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm text-slate-300">Belum ada teman yang terdaftar.</p>
-    @else
-        <div x-data="wheel(@js($config))" class="mt-4 grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
-            <section class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-                <h2 class="text-[10px] font-extrabold uppercase tracking-widest text-pink-400">Roda hukuman</h2>
+            <div class="relative mx-auto my-4 aspect-square w-full max-w-sm">
+                <div class="absolute -top-3 left-1/2 z-10 -translate-x-1/2 text-3xl text-amber-400 drop-shadow" aria-hidden="true">▼</div>
+                <div class="size-full rounded-full border-[6px] border-slate-800 shadow-[0_0_50px_-12px_#f472b6]"
+                     :style="`transform: rotate(${angle}deg); transition: ${spinning ? 'transform 4.5s cubic-bezier(.12,.7,.1,1)' : 'none'}`">
+                    <svg viewBox="-100 -100 200 200" class="size-full rounded-full" role="img" aria-label="Roda hadiah">
+                        @foreach ($slices as $slice)
+                            <path d="{{ $slice['path'] }}" fill="{{ $slice['color'] }}" stroke="#020617" stroke-width="0.6"></path>
+                            {{-- A drawn coin instead of an emoji: not every system has the coin emoji. --}}
+                            <g transform="rotate({{ $slice['mid'] }}) translate(90 0)">
+                                <text text-anchor="end" dominant-baseline="middle" font-size="9" font-weight="800" fill="#fff">{{ $slice['amount'] }}</text>
+                                <circle cx="{{ -(strlen((string) $slice['amount']) * 5.6 + 6) }}" cy="0" r="3.6" fill="#fbbf24" stroke="#b45309" stroke-width="0.8"></circle>
+                            </g>
+                        @endforeach
+                    </svg>
+                </div>
+                <div class="absolute inset-[40%] grid place-items-center rounded-full border-4 border-amber-400 bg-slate-950 text-xl" aria-hidden="true">🎡</div>
+            </div>
 
-                <div class="relative mx-auto my-3 aspect-square w-full max-w-sm">
-                    <div class="absolute -top-3 left-1/2 z-10 -translate-x-1/2 text-3xl text-amber-400 drop-shadow" aria-hidden="true">▼</div>
-                    <div class="size-full rounded-full border-[6px] border-slate-800 shadow-[0_0_50px_-12px_#f472b6]"
-                         :style="`transform: rotate(${angle}deg); transition: ${spinning ? 'transform 4s cubic-bezier(.12,.7,.1,1)' : 'none'}`">
-                        <svg viewBox="-100 -100 200 200" class="size-full rounded-full" role="img" aria-label="Roda hukuman">
-                            @foreach ($slices as $slice)
-                                <path d="{{ $slice['path'] }}" fill="{{ $slice['color'] }}" stroke="#020617" stroke-width="0.6"></path>
-                                <text transform="rotate({{ $slice['mid'] }}) translate(88 0)" text-anchor="end" dominant-baseline="middle" font-size="7.5" font-weight="700" fill="#fff">{{ $slice['icon'] }} {{ $slice['title'] }}</text>
-                            @endforeach
-                        </svg>
+            <div class="text-center">
+                @if (! $member)
+                    <button type="button" disabled class="cursor-not-allowed rounded-xl border border-slate-700 bg-slate-950 px-6 py-2.5 text-base font-extrabold text-slate-500">🎡 Putar roda!</button>
+                    <div class="mt-3 rounded-2xl border border-dashed border-slate-600 p-4">
+                        <b class="block text-white">Masuk dulu untuk memutar</b>
+                        <span class="text-sm text-slate-400">Hadiah masuk ke dompet Poro Coin, jadi butuh akun member.</span>
+                        <div class="mt-3 flex justify-center gap-2">
+                            <a href="{{ route('member.login') }}" class="rounded-lg border border-sky-500 bg-sky-900 px-4 py-1.5 text-sm font-bold text-sky-100">Masuk</a>
+                            <a href="{{ route('member.register') }}" class="rounded-lg border border-pink-600 bg-pink-800 px-4 py-1.5 text-sm font-bold text-white">Daftar</a>
+                        </div>
                     </div>
-                    <div class="absolute inset-[40%] grid place-items-center rounded-full border-4 border-amber-400 bg-slate-950 text-xl" aria-hidden="true">🎡</div>
-                </div>
+                @else
+                    <button type="button" @click="spin()" :disabled="spinning || ! canSpin"
+                            class="rounded-xl border px-6 py-2.5 text-base font-extrabold transition enabled:border-pink-500 enabled:bg-pink-800 enabled:text-white enabled:hover:bg-pink-700 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-950 disabled:text-slate-500"
+                            x-text="canSpin || spinning ? '🎡 Putar roda!' : 'Sudah diputar hari ini'"></button>
+                    <p x-show="canSpin && ! spinning" class="mt-1.5 text-xs text-slate-400">1 putaran gratis hari ini</p>
+                    <p x-show="! canSpin && ! spinning" x-cloak class="mt-1.5 text-xs text-slate-400">Putaran berikutnya dalam <span x-text="remaining()"></span></p>
+                    <p x-show="error" x-cloak role="alert" class="mt-2 text-sm text-rose-300" x-text="error"></p>
 
-                <div class="text-center">
-                    <button type="button" @click="spin()" :disabled="spinning" class="rounded-xl border border-pink-500 bg-pink-800 px-6 py-2.5 text-base font-extrabold text-white disabled:opacity-60">🎡 Putar roda!</button>
-                </div>
+                    <div x-show="won && ! spinning" x-cloak aria-live="polite"
+                         :class="won?.jackpot ? 'border-amber-300' : 'border-amber-500/70'"
+                         class="mt-4 rounded-2xl border-2 bg-linear-to-br from-amber-950/60 to-slate-900 p-4">
+                        <div class="text-5xl" x-text="won?.jackpot ? '🏆' : '🎉'"></div>
+                        <b class="mt-1 block text-lg text-white" x-text="justWon ? (won?.jackpot ? 'JACKPOT! Kamu dapat ' : 'Kamu dapat ') + won.amount + ' koin!' : 'Hasil hari ini: ' + won?.amount + ' koin'"></b>
+                        <p class="mt-1 text-sm text-slate-300" x-show="justWon">Sudah masuk ke dompetmu. Putar lagi besok.</p>
+                        <a href="{{ route('member.wallet') }}" class="mt-3 inline-block rounded-lg border border-sky-500 bg-sky-900 px-4 py-1.5 text-sm font-bold text-sky-100">Lihat dompet</a>
+                    </div>
+                @endif
+            </div>
+        </section>
 
-                <div class="mt-4 rounded-2xl border-2 border-amber-400 bg-linear-to-br from-amber-950/60 to-slate-900 p-4 text-center" x-show="result" x-cloak aria-live="polite">
-                    <div class="text-5xl" x-text="result?.icon"></div>
-                    <b class="mt-1 block text-lg text-white" x-text="result ? victimName() + ' harus: ' + result.title.toLowerCase() : ''"></b>
-                    <p class="mt-1 text-sm text-slate-200" x-text="result?.text"></p>
-                    <button type="button" @click="copy()" class="mt-3 rounded-lg border border-sky-500 bg-sky-900 px-4 py-2 text-sm font-bold text-sky-100"><span x-text="copied ? '✅ Link tersalin' : '🔗 Salin link hukuman'"></span></button>
+        <div class="space-y-3">
+            <section class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+                <h2 class="text-[10px] font-extrabold uppercase tracking-widest text-pink-400">Hadiah dan peluangnya</h2>
+                <div class="mt-2">
+                    @foreach ($config['prizes'] as $prize)
+                        <div class="flex items-center gap-2.5 border-t border-slate-800 py-1.5 first:border-t-0">
+                            <i class="size-3.5 flex-none rounded" style="background:{{ $prize['color'] }}"></i>
+                            <b class="flex-1 text-sm text-white">{{ $prize['amount'] }} koin @if ($prize['jackpot']) <span class="ml-1 rounded-full bg-amber-950 px-2 py-px text-[11px] font-extrabold text-amber-300">Jackpot</span> @endif</b>
+                            <span class="text-xs text-slate-400">{{ rtrim(rtrim(number_format($prize['chance'], 1, ',', ''), '0'), ',') }}%</span>
+                        </div>
+                    @endforeach
                 </div>
-                <p x-show="! result" class="mt-3 text-center text-xs text-slate-500">Pilih korban di samping, lalu putar rodanya.</p>
+                <p class="mt-2 text-xs text-slate-500">Rata-rata hadiah sekitar {{ round($average) }} koin per putaran. Hasil ditentukan server, bukan di layar.</p>
             </section>
 
             <section class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-                <h2 class="text-[10px] font-extrabold uppercase tracking-widest text-pink-400">Siapa korbannya?</h2>
-                <p class="mt-1 text-sm text-slate-400">Saran dari data kalian. Pilih salah satu, atau pilih siapa saja.</p>
-
-                <template x-for="item in suggestions" :key="item.id">
-                    <button type="button" @click="victim = item.id; result = null" :aria-pressed="victim === item.id"
-                            :class="victim === item.id ? 'border-pink-400 bg-pink-950/50' : 'border-slate-800 bg-slate-950/60'"
-                            class="mt-2 flex w-full items-center gap-3 rounded-xl border p-2.5 text-left">
-                        <span class="grid size-9 flex-none place-items-center rounded-full border-2 border-amber-700 bg-slate-800 font-extrabold text-white" x-text="item.name.charAt(0).toUpperCase()"></span>
-                        <span>
-                            <b class="block text-sm text-white">
-                                <span x-text="item.name"></span> <span class="font-bold text-rose-400" x-text="'· ' + item.reason"></span>
-                            </b>
-                            <small class="text-xs text-slate-400" x-text="item.detail"></small>
-                        </span>
-                    </button>
-                </template>
-                <p x-show="suggestions.length === 0" class="mt-2 text-sm text-slate-500">Belum ada saran: belum ada yang kalah beruntun atau cukup bermain minggu ini.</p>
-
-                <div class="mt-3 flex flex-wrap gap-1.5">
-                    <template x-for="player in players" :key="player.id">
-                        <button type="button" @click="victim = player.id; result = null" :aria-pressed="victim === player.id"
-                                :class="victim === player.id ? 'border-pink-400 bg-pink-950 text-pink-200' : 'border-slate-800 bg-slate-950 text-slate-400'"
-                                class="rounded-full border px-3 py-1 text-xs font-bold" x-text="player.name"></button>
-                    </template>
-                    <button type="button" @click="victim = players[Math.floor(Math.random() * players.length)].id; result = null" class="rounded-full border border-slate-800 bg-slate-950 px-3 py-1 text-xs font-bold text-slate-400">🎲 Acak siapa saja</button>
-                </div>
-
-                <p class="mt-3 text-xs text-slate-500">Hanya saran. Hukumannya bercanda dan tidak dicatat di mana pun.</p>
+                <h2 class="text-[10px] font-extrabold uppercase tracking-widest text-pink-400">Hasil terakhir dari teman</h2>
+                @forelse ($recent as $row)
+                    <div class="flex items-center gap-2.5 border-t border-slate-800 py-2 first-of-type:border-t-0">
+                        <x-member-avatar :member="$row->member" size="size-8 rounded-full text-xs" />
+                        <div class="min-w-0 flex-1">
+                            <b class="block truncate text-sm text-white">{{ $row->member->display_name }}</b>
+                            <small class="text-xs text-slate-500">{{ $row->created_at->copy()->setTimezone($tz)->diffForHumans() }}</small>
+                        </div>
+                        <span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold {{ $row->amount >= config('prize_wheel.jackpot') ? 'bg-amber-900 text-amber-200' : 'bg-amber-950 text-amber-300' }}">+{{ $row->amount }}@if ($row->amount >= config('prize_wheel.jackpot')) · Jackpot @endif</span>
+                    </div>
+                @empty
+                    <p class="mt-2 text-sm text-slate-500">Belum ada yang memutar. Jadilah yang pertama.</p>
+                @endforelse
             </section>
         </div>
+    </div>
 
-        <script>
-            function wheel(config) {
-                const size = 360 / config.punishments.length;
+    <script>
+        function prizeWheel(config) {
+            const size = 360 / config.prizes.length;
+            const stopAt = (index) => 360 - (index + 0.5) * size;
 
-                return {
-                    ...config,
-                    victim: config.start ? config.start.victim : (config.suggestions[0]?.id ?? config.players[0].id),
-                    result: config.start ? config.punishments[config.start.punishment] : null,
-                    angle: 0, spinning: false, copied: false, chosen: config.start ? config.start.punishment : null,
-                    init() {
-                        // A shared result opens with the wheel already stopped on it.
-                        if (this.chosen !== null) this.angle = 360 - (this.chosen + 0.5) * size;
-                    },
-                    victimName() { return (this.players.find(p => p.id === this.victim) || {}).name; },
-                    spin() {
-                        if (this.spinning) return;
-                        this.result = null;
-                        this.chosen = Math.floor(Math.random() * this.punishments.length);
-                        const target = (360 - (this.chosen + 0.5) * size + 360) % 360;
-                        // A few full turns, then stop with the chosen slice under the pin.
-                        this.angle = this.angle - (this.angle % 360) + 360 * 5 + target;
-                        this.spinning = true;
-                        setTimeout(() => {
-                            this.spinning = false;
-                            this.result = this.punishments[this.chosen];
-                            history.replaceState(null, '', this.link());
-                        }, 4200);
-                    },
-                    link() { return `${this.url}?p=${this.chosen}&v=${this.victim}`; },
-                    async copy() {
-                        try { await navigator.clipboard.writeText(this.link()); this.copied = true; setTimeout(() => this.copied = false, 2000); } catch (e) { window.prompt('Salin link ini:', this.link()); }
-                    },
-                };
-            }
-        </script>
-    @endif
+            return {
+                ...config,
+                angle: config.won ? stopAt(config.won.index) : 0,
+                spinning: false, justWon: false, error: '', left: config.seconds,
+                init() {
+                    setInterval(() => { if (this.left > 0) this.left--; }, 1000);
+                },
+                remaining() {
+                    const hours = Math.floor(this.left / 3600), minutes = Math.floor((this.left % 3600) / 60);
+
+                    return hours > 0 ? `${hours} jam ${minutes} menit` : `${Math.max(minutes, 1)} menit`;
+                },
+                async spin() {
+                    if (this.spinning || !this.canSpin) return;
+                    this.error = '';
+                    let data;
+
+                    try {
+                        const response = await fetch(this.url, { method: 'POST', headers: { 'X-CSRF-TOKEN': this.token, Accept: 'application/json' }, credentials: 'same-origin' });
+                        data = await response.json();
+
+                        if (!response.ok) {
+                            this.error = data.message || 'Gagal memutar roda. Coba lagi.';
+                            if (response.status === 422) this.canSpin = false;
+                            return;
+                        }
+                    } catch (e) {
+                        this.error = 'Gagal menghubungi server. Coba lagi.';
+                        return;
+                    }
+
+                    // The server already chose the prize: a few full turns, then stop with that slice under the pin.
+                    const target = (stopAt(data.prize.index) % 360 + 360) % 360;
+                    this.angle = this.angle - (this.angle % 360) + 360 * 5 + target;
+                    this.spinning = true;
+                    this.canSpin = false;
+                    this.left = data.seconds;
+
+                    setTimeout(() => {
+                        this.spinning = false;
+                        this.won = data.prize;
+                        this.justWon = true;
+                    }, 4700);
+                },
+            };
+        }
+    </script>
 @endsection

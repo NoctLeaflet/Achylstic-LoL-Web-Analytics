@@ -51,10 +51,7 @@
                     ['leaderboard', 'Leaderboard', '🏆', '#38bdf8', ['leaderboard']],
                     ['live', 'Live', '🔴', '#fb7185', ['live']],
                     ['matches.index', 'Matches', '⚔️', '#a78bfa', ['matches.index']],
-                    ['draft', 'Tim Building', '🧩', '#2dd4bf', ['draft']],
-                    ['champions', 'Champion', '🐾', '#fbbf24', ['champions']],
-                    ['builds', 'Build', '🛠️', '#4ade80', ['builds', 'builds.show']],
-                    ['learn', 'Belajar', '📚', '#38bdf8', ['learn', 'learn.*']],
+                    ['learn', 'Belajar', '📚', '#38bdf8', ['learn', 'learn.*', 'champions']],
                     ['fun', 'Seru', '🎲', '#f472b6', ['fun', 'fun.*']],
                 ] as [$route, $label, $icon, $color, $active])
                     <a href="{{ route($route) }}" style="--fx:{{ $color }}"
@@ -70,8 +67,14 @@
                     </a>
                 @endforeach
 
-                {{-- The less used pages --}}
-                @php $inOthers = request()->routeIs('duos', 'compare'); @endphp
+                {{-- The less used pages, in two groups --}}
+                @php
+                    $inOthers = request()->routeIs('draft', 'builds', 'builds.show', 'compare', 'duos', 'regions', 'regions.*', 'ranking');
+                    $otherGroups = [
+                        'Alat' => [['draft', 'Tim Building', '🧩'], ['builds', 'Build', '🛠️'], ['compare', 'Compare', '📊'], ['duos', 'Synergy', '💞']],
+                        'Komunitas' => [['regions', 'Wilayah', '🗺️'], ['ranking', 'Peringkat', '🏆']],
+                    ];
+                @endphp
                 <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
                     <button type="button" @click="open = ! open" :aria-expanded="open" aria-haspopup="true" style="--fx:#94a3b8"
                             @class([
@@ -84,16 +87,19 @@
                         <span class="ml-1 text-[10px]" aria-hidden="true">▾</span>
                     </button>
                     <div x-show="open" x-cloak x-transition.opacity.duration.150ms
-                         class="absolute right-0 top-full z-20 mt-1 w-44 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-xl shadow-black/40">
-                        @foreach ([['duos', 'Synergy', '💞'], ['compare', 'Compare', '📊']] as [$route, $label, $icon])
-                            <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif
-                               @class([
-                                   'flex items-center gap-2 rounded-lg px-3 py-2 font-medium',
-                                   'bg-slate-800 text-white' => request()->routeIs($route),
-                                   'text-slate-300 hover:bg-slate-800 hover:text-white' => ! request()->routeIs($route),
-                               ])>
-                                <span aria-hidden="true">{{ $icon }}</span> {{ $label }}
-                            </a>
+                         class="absolute right-0 top-full z-20 mt-1 w-48 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-xl shadow-black/40">
+                        @foreach ($otherGroups as $title => $links)
+                            <p class="px-3 pb-0.5 pt-1.5 text-[10.5px] font-bold uppercase tracking-widest text-slate-500">{{ $title }}</p>
+                            @foreach ($links as [$route, $label, $icon])
+                                <a href="{{ route($route) }}" @if (request()->routeIs($route, $route.'.*')) aria-current="page" @endif
+                                   @class([
+                                       'flex items-center gap-2 rounded-lg px-3 py-2 font-medium',
+                                       'bg-slate-800 text-white' => request()->routeIs($route, $route.'.*'),
+                                       'text-slate-300 hover:bg-slate-800 hover:text-white' => ! request()->routeIs($route, $route.'.*'),
+                                   ])>
+                                    <span aria-hidden="true">{{ $icon }}</span> {{ $label }}
+                                </a>
+                            @endforeach
                         @endforeach
                     </div>
                 </div>
@@ -108,19 +114,37 @@
                        ])>
                         <x-poro-coin /> {{ number_format(auth('member')->user()->coins, 0, ',', '.') }}
                     </a>
-                    <a href="{{ route('member.profile') }}" @if (request()->routeIs('member.profile')) aria-current="page" @endif
-                       @class([
-                           'inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 py-1 pl-1 pr-3 font-medium text-white hover:border-slate-500',
-                           'border-pink-500!' => request()->routeIs('member.profile'),
-                       ])>
-                        <span class="grid size-6 place-items-center rounded-full border-2 border-amber-700 bg-slate-800 text-xs font-extrabold" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth('member')->user()->display_name, 0, 1)) }}</span>
-                        {{ auth('member')->user()->display_name }}
-                    </a>
+
+                    {{-- Account menu: profile, wallet, shop, ranking, log out --}}
+                    <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+                        <button type="button" @click="open = ! open" :aria-expanded="open" aria-haspopup="true"
+                                @class([
+                                    'inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 py-1 pl-1 pr-3 font-medium text-white hover:border-slate-500',
+                                    'border-pink-500!' => request()->routeIs('member.*'),
+                                ])>
+                            <x-member-avatar :member="auth('member')->user()" />
+                            {{ auth('member')->user()->display_name }}
+                            <span class="text-[10px] text-slate-400" aria-hidden="true">▾</span>
+                        </button>
+                        <div x-show="open" x-cloak x-transition.opacity.duration.150ms
+                             class="absolute right-0 top-full z-20 mt-1 w-52 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-xl shadow-black/40">
+                            @foreach ([['member.profile', 'Profil saya', '👤'], ['member.wallet', 'Dompet', '👛'], ['member.shop', 'Toko', '🛍️'], ['ranking', 'Peringkat', '🏆']] as [$route, $label, $icon])
+                                <a href="{{ route($route) }}" @class(['flex items-center gap-2 rounded-lg px-3 py-2 font-medium', 'bg-slate-800 text-white' => request()->routeIs($route), 'text-slate-300 hover:bg-slate-800 hover:text-white' => ! request()->routeIs($route)])>
+                                    <span aria-hidden="true">{{ $icon }}</span> {{ $label }}
+                                </a>
+                            @endforeach
+                            <form method="POST" action="{{ route('member.logout') }}" class="mt-1 border-t border-slate-800 pt-1">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-medium text-rose-300 hover:bg-slate-800">Keluar</button>
+                            </form>
+                        </div>
+                    </div>
                 @else
                     <a href="{{ route('member.login') }}" @class(['rounded-md px-2.5 py-1.5 font-medium text-slate-300 hover:text-white', 'text-white' => request()->routeIs('member.login')])>Masuk</a>
                     <a href="{{ route('member.register') }}" class="rounded-md border border-pink-600 bg-pink-800 px-2.5 py-1.5 font-semibold text-white hover:bg-pink-700">Daftar</a>
                 @endauth
 
+                {{-- Only a logged-in admin sees this; the way in is a link in the footer. --}}
                 @auth('admin')
                     <a href="{{ route('admin.dashboard') }}"
                        @class([
@@ -133,18 +157,6 @@
                         <button type="submit"
                                 class="rounded-md px-2 py-1.5 font-medium text-slate-400 transition hover:text-rose-300 sm:px-3">Keluar</button>
                     </form>
-                @else
-                    <a href="{{ route('admin.login') }}" aria-label="Login Admin"
-                       @class([
-                           'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-medium transition sm:px-3',
-                           'border-sky-400 bg-sky-500/20 text-sky-200' => request()->routeIs('admin.login'),
-                           'border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20' => ! request()->routeIs('admin.login'),
-                       ])>
-                        <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clip-rule="evenodd" />
-                        </svg>
-                        <span><span class="hidden sm:inline">Login </span>Admin</span>
-                    </a>
                 @endauth
             </nav>
         </div>
@@ -162,6 +174,9 @@
             {{ config('app.name') }} isn't endorsed by Riot Games and doesn't reflect the views or opinions of
             Riot Games or anyone officially involved in producing or managing Riot Games properties.
         </p>
+        @guest('admin')
+            <p class="mt-2"><a href="{{ route('admin.login') }}" class="underline decoration-slate-700 hover:text-slate-300">Login Admin</a></p>
+        @endguest
     </footer>
 </body>
 </html>

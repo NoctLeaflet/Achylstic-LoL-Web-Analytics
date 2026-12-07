@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Bank dan utang koin</title>
+<style>
+  :root{--bg:#020617;--panel:#0b1224;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--gold:#fbbf24;--green:#34d399;--red:#fb7185;--sky:#38bdf8;--pink:#f472b6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .top{border-bottom:1px solid var(--line);background:#0f172acc}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;gap:6px;align-items:center}
+  .brand{font-weight:700;font-size:18px;margin-right:auto}.nl{padding:6px 11px;border-radius:9px;color:var(--muted);font-weight:600;font-size:13.5px}.nl.on{color:#fff;background:#1e293b}
+  .coin{border:1px solid #b4530966;background:#422006;color:var(--gold);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px}.coin.neg{border-color:#9f123966;background:#4c0519;color:#fda4af}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+  h1{font-size:24px}h2{font-size:16px}.sub{color:var(--muted);font-size:13px}
+  .view{display:none}.view.on{display:block}
+  .tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800;background:#1e293b;color:var(--muted)}.tag.g{background:#052e1f;color:var(--green)}.tag.y{background:#422006;color:var(--gold)}.tag.r{background:#4c0519;color:#fda4af}.tag.p{background:#500724;color:#f9a8d4}.tag.s{background:#082f49;color:var(--sky)}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px 16px;margin-top:12px}
+  .cap{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pink)}
+  .hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border:1px solid #b4530966;background:linear-gradient(135deg,#2a1d0b,#0b1224);border-radius:16px;padding:16px 18px;margin-top:14px}
+  .hero.neg{border-color:#9f123988;background:linear-gradient(135deg,#4c0519,#0b1224)}
+  .hero b{font-size:34px;color:var(--gold);line-height:1}.hero.neg b{color:#fda4af}
+  .btn{display:inline-block;border:1px solid #334155;background:var(--panel);color:#e2e8f0;border-radius:11px;padding:9px 18px;font-weight:800;font-size:14px}
+  .btn.gold{background:#92400e;border-color:#d97706;color:#fff}.btn.off{color:var(--dim);background:#020617}.btn.red{background:#4c0519;border-color:#9f1239;color:#fda4af}.btn.green{background:#064e3b;border-color:#059669;color:#a7f3d0}.btn.sm{padding:5px 12px;font-size:12.5px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.chip{border:1px solid #334155;background:#0b1224;border-radius:10px;padding:5px 13px;font-weight:700;font-size:13px;color:var(--muted)}.chip.on{background:#92400e;border-color:#d97706;color:#fff}
+  .field{display:block;border:1px solid #334155;background:#020617;border-radius:12px;padding:9px 12px;color:#fff;font-size:15px;font-weight:700;margin-top:6px;max-width:240px}
+  label{font-size:12px;font-weight:700;color:#cbd5e1;display:block;margin-top:12px}
+  .sum{border:1px dashed #475569;border-radius:14px;padding:11px 14px;margin-top:14px}.sum div{display:flex;justify-content:space-between;padding:2px 0;font-size:13.5px}.sum .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:800;color:var(--gold)}
+  .rules{margin-top:12px;color:var(--muted);font-size:12.5px;padding-left:18px}
+  .bar{height:8px;border-radius:99px;background:#1e293b;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#fb7185)}
+  .warn{border:1px solid #9f123988;background:#4c051988;border-radius:14px;padding:11px 14px;margin-top:12px;color:#fecdd3;font-size:13.5px}
+  .info{border:1px solid #075985aa;background:#0c2a43;border-radius:14px;padding:11px 14px;margin-top:12px;color:#bae6fd;font-size:13.5px}
+  .lock{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}.lock span{border:1px solid #334155;border-radius:99px;padding:2px 11px;font-size:12px;color:var(--muted)}.lock span.x{border-color:#9f123988;color:#fda4af}
+  .row{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.row:first-of-type{border-top:0}.row .t{flex:1;min-width:0}.row small{display:block;color:var(--dim);font-size:12px}
+  /* admin */
+  .atabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 4px}.atabs span{padding:9px 18px;font-weight:800;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}.atabs .on{color:#fff;border-color:var(--sky)}.atabs small{margin-left:5px;border-radius:99px;background:#e11d48;color:#fff;padding:0 7px;font-size:11px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.st{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 13px}.st small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}.st b{font-size:20px}
+  .two{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start}
+  .av{width:34px;height:34px;border-radius:50%;background:#334155;flex:none}
+  .req{border:1px solid #b4530966;background:#1c1405;border-radius:14px;padding:11px 13px;margin-top:9px}
+  .req .head{display:flex;gap:10px;align-items:center}.req .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0;font-size:12.5px;color:var(--muted)}.req .meta b{display:block;color:#fff;font-size:14px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  @media(max-width:720px){.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.req .meta{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN. Nama, angka, dan tanggal hanya contoh. Tambahkan #ajukan, #menunggu, #aktif, #minus, #admin-bank, atau #admin-player di alamat.</div>
+
+<!-- MEMBER: WALLET + BANK -->
+<section class="view" id="v-member">
+  <div class="top"><div class="in"><span class="brand">Achylstic</span><span class="nl">Leaderboard</span><span class="nl">Seru</span><span class="coin" id="topcoin">🪙 1.240</span></div></div>
+  <div class="wrap">
+    <h1>Dompet</h1>
+    <div class="hero" id="hero"><div><b id="bal">🪙 1.240</b> <span class="sub">Poro Coin</span><div class="sub" style="margin-top:6px" id="herosub">Minggu ini: +85</div></div><span id="herotag"></span></div>
+    <div id="alert"></div>
+
+    <div class="card" id="bank">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="flex:1">🏦 Bank Poro</h2><span id="banktag"></span></div>
+      <div id="bankbody"></div>
+    </div>
+    <div class="card"><h2>🎁 Bonus harian</h2><p class="sub">Klaim sekali sehari. Satu-satunya cara cepat memulihkan koin saat saldo minus.</p></div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="v-admin">
+  <div class="top"><div class="in"><span class="brand">Achylstic</span><span class="nl">Leaderboard</span><span class="nl on">Admin</span><span class="nl">Keluar</span></div></div>
+  <div class="wrap">
+    <h1>Admin</h1>
+    <div class="atabs" id="atabs"></div>
+    <div id="adminbody"></div>
+  </div>
+</section>
+
+<script>
+  addEventListener('hashchange',()=>location.reload());
+  const v=(location.hash||'#ajukan').slice(1);
+  const $=id=>document.getElementById(id);
+
+  if(v.startsWith('admin')){
+    $('v-admin').classList.add('on');
+    const tab=v==='admin-player'?0:v==='admin-member'?1:2;
+    $('atabs').innerHTML=['👥 Player','🙋 Member <small>2</small>','🏦 Bank <small>1</small>'].map((t,i)=>`<span class="${i===tab?'on':''}">${t}</span>`).join('');
+    if(tab===0) $('adminbody').innerHTML=`<p class="sub" style="margin-top:12px">Isi tab ini sama dengan dashboard admin sekarang: sinkronisasi data, tambah teman, dan daftar pemain.</p>
+      <div class="card"><h2>🔄 Sinkronisasi data</h2><p class="sub">Tombol sync rank dan match, status terakhir.</p></div>
+      <div class="card"><h2>➕ Tambah teman</h2><p class="sub">Riot ID dan nama panggilan.</p></div>
+      <div class="card"><h2>Daftar pemain</h2><div class="row"><span class="av"></span><div class="t"><b>Ridho</b><small>HENDRA#0001 · aktif</small></div><span class="tag g">aktif</span></div></div>`;
+    if(tab===1) $('adminbody').innerHTML=`<p class="sub" style="margin-top:12px">Isi tab ini sama dengan halaman Anggota sekarang: persetujuan akun, tautan ke pemain, reset password.</p>
+      <div class="card"><h2>Menunggu persetujuan <span class="tag y">2</span></h2><div class="row"><span class="av"></span><div class="t"><b>Dewi</b><small>@dewi_adc · minta akun</small></div><span class="btn green sm">Setujui</span><span class="btn red sm">Tolak</span></div></div>`;
+    if(tab===2) $('adminbody').innerHTML=`
+      <div class="stats"><div class="st"><small>Koin beredar</small><b style="color:var(--gold)">385.200</b></div><div class="st"><small>Utang aktif</small><b>4.300</b></div><div class="st"><small>Menunggak (saldo minus)</small><b style="color:var(--red)">1</b></div><div class="st"><small>Menunggu persetujuan</small><b>1</b></div></div>
+      <div class="two" style="margin-top:4px">
+        <div>
+          <div class="card"><div class="cap">Permintaan pinjaman <span class="tag y">1</span></div>
+            <div class="req"><div class="head"><span class="av"></span><div style="flex:1"><b>Sari</b> <span class="tag">@sari</span><div class="sub" style="font-size:12px">Diajukan 20 menit lalu</div></div></div>
+              <div class="meta"><div>Pinjam<b>1.500</b></div><div>Kembali (bunga 5%)<b>1.575</b></div><div>Tenggat<b>5 hari · 12 Des</b></div><div>Saldo sekarang<b>230</b></div><div>Wilayah<b>1 (Zaun)</b></div><div>Pinjaman sebelumnya<b>2 lunas, 0 nunggak</b></div></div>
+              <div class="acts"><span class="btn green sm">Setujui dan cairkan</span><span class="btn red sm">Tolak</span></div></div>
+          </div>
+          <div class="card"><div class="cap">Pinjaman berjalan</div>
+            <div class="row"><span class="av"></span><div class="t"><b>Budi</b> <span class="tag p">Penghoetang</span><small>Pinjam 2.000 · kembali 2.100 · jatuh tempo 9 Des 14.00 (2 hari)</small></div><span class="tag y">aktif</span></div>
+            <div class="row"><span class="av"></span><div class="t"><b>Anna</b><small>Pinjam 1.000 · kembali 1.050 · jatuh tempo 8 Des 09.00 (besok)</small></div><span class="tag y">aktif</span></div>
+            <div class="row"><span class="av"></span><div class="t"><b>Raka</b><small>Jatuh tempo kemarin · dipotong 1.150 · saldo −320 · 1 wilayah disita</small></div><span class="tag r">menunggak</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-top:12px"><div class="cap">Beri koin ke member</div>
+            <label>Member</label><span class="field">Pilih member ▾</span>
+            <label>Jumlah</label><span class="field">250</span>
+            <label>Catatan (tampil di riwayat member)</label><span class="field" style="max-width:none">Hadiah turnamen kecil</span>
+            <div style="margin-top:12px"><span class="btn gold">Kirim koin</span></div>
+            <p class="sub" style="margin-top:8px;font-size:12px">Tercatat di buku besar dengan tipe terpisah, bukan pinjaman.</p>
+          </div>
+          <div class="card"><div class="cap">Aturan bank</div>
+            <ul class="rules" style="margin-top:6px"><li>Maksimal pinjaman 2.500 koin</li><li>Bunga 5% sekali (flat)</li><li>Tenggat 1 sampai 7 hari</li><li>Satu pinjaman aktif per member</li></ul>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    $('v-member').classList.add('on');
+    const bank=$('bankbody'), tag=$('banktag'), alert=$('alert');
+    const form=`
+      <p class="sub">Butuh koin? Ajukan pinjaman ke bank. Admin harus menyetujui dulu. Selama punya utang, kamu bergelar <span class="tag p">Penghoetang</span> kalau utangmu yang terbesar.</p>
+      <label>Berapa yang dipinjam? <span style="color:var(--dim);font-weight:400">(maksimal 2.500)</span></label>
+      <span class="field">1.000</span>
+      <div class="chips"><span class="chip">500</span><span class="chip on">1.000</span><span class="chip">1.500</span><span class="chip">2.500</span></div>
+      <label>Jatuh tempo dalam berapa hari?</label>
+      <div class="chips"><span class="chip">1</span><span class="chip">2</span><span class="chip on">3</span><span class="chip">4</span><span class="chip">5</span><span class="chip">6</span><span class="chip">7</span></div>
+      <div class="sum"><div><span>Kamu menerima</span><b>1.000</b></div><div><span>Bunga 5% (sekali)</span><b>50</b></div><div class="tot"><span>Dikembalikan pada 10 Des, 10.00 WIB</span><b>1.050</b></div></div>
+      <ul class="rules"><li>Dipotong <b>otomatis</b> dari saldo saat jatuh tempo. Tidak bisa dicicil.</li><li>Kalau saldo kurang, saldo menjadi <b>minus</b> dan wilayahmu disita secukupnya untuk menutup utang.</li><li>Selama pinjaman aktif: <b>Kirim koin dikunci</b>, dan kamu tidak bisa meminjam lagi.</li></ul>
+      <div style="margin-top:12px"><span class="btn gold">Ajukan pinjaman</span></div>`;
+    if(v==='ajukan'){ banktag(); tag.innerHTML='<span class="tag">tidak ada pinjaman</span>'; bank.innerHTML=form; }
+    function banktag(){}
+    if(v==='menunggu'){
+      tag.innerHTML='<span class="tag y">menunggu persetujuan admin</span>';
+      bank.innerHTML=`<div class="info">Permintaanmu sedang menunggu admin: pinjam <b>1.000</b>, kembali <b>1.050</b> pada tenggat 3 hari setelah disetujui.</div>
+        <p class="sub" style="margin-top:10px">Koin masuk ke dompet begitu disetujui. Tenggat dihitung dari saat disetujui.</p>
+        <div style="margin-top:10px"><span class="btn red sm">Batalkan permintaan</span></div>`;
+    }
+    if(v==='aktif'){
+      $('herotag').innerHTML='<span class="tag p" style="font-size:13px;padding:3px 12px">💸 Penghoetang</span>';
+      tag.innerHTML='<span class="tag y">pinjaman aktif</span>';
+      bank.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px"><div class="st"><small>Dipinjam</small><b>1.000</b></div><div class="st"><small>Dikembalikan</small><b style="color:var(--gold)">1.050</b></div><div class="st"><small>Jatuh tempo</small><b>2 hari 6 jam</b></div></div>
+        <div class="bar"><i style="width:28%"></i></div><p class="sub" style="font-size:12px;margin-top:4px">10 Des 10.00 WIB · dipotong otomatis</p>
+        <div class="${'info'}" style="margin-top:12px">Saldomu <b>1.240</b> cukup untuk melunasi 1.050. Jangan habiskan sebelum tenggat.</div>
+        <div class="lock"><span class="x">🔒 Kirim koin dikunci</span><span class="x">🔒 Pinjaman baru dikunci</span><span>✔ Taruhan dan belanja masih bisa</span></div>`;
+      alert.innerHTML='';
+    }
+    if(v==='minus'){
+      $('topcoin').className='coin neg'; $('topcoin').textContent='🪙 −320';
+      $('hero').className='hero neg'; $('bal').textContent='🪙 −320';
+      $('herosub').textContent='Utang terlunasi sebagian lewat penyitaan wilayah';
+      $('herotag').innerHTML='<span class="tag p" style="font-size:13px;padding:3px 12px">💸 Penghoetang</span>';
+      tag.innerHTML='<span class="tag r">saldo minus</span>';
+      alert.innerHTML=`<div class="warn"><b>Saldomu minus 320.</b> Jatuh tempo kemarin: dipotong 1.150 (utang + bunga) tapi koinmu tidak cukup.
+        <div class="lock"><span class="x">🔒 Toko</span><span class="x">🔒 Taruhan</span><span class="x">🔒 Kirim koin</span><span class="x">🔒 Beli/upgrade wilayah</span><span>✔ Bonus harian, bonus mingguan, roda, misi</span></div>
+        <p style="margin-top:8px"><b>Cara pulih:</b> klaim bonus harian, bonus mingguan, putar roda hadiah, dan selesaikan misi sampai saldo kembali nol atau lebih.</p></div>`;
+      bank.innerHTML=`<div class="card" style="margin-top:10px;border-color:#9f123966"><div class="cap">Wilayah yang disita</div>
+        <div class="row"><span style="font-size:24px">👻</span><div class="t"><b>Shadow Isles</b><small>Nilai sita 1.000 masuk ke saldo, wilayah kembali netral</small></div><span class="tag r">disita</span></div>
+        <p class="sub" style="font-size:12px;margin-top:6px">Hanya wilayah secukupnya yang disita (dari yang termurah). Kamu tidak punya wilayah lain, sisa kekurangan tetap sebagai saldo minus.</p></div>
+        <p class="sub" style="margin-top:10px">Pinjaman baru baru bisa diajukan setelah saldomu tidak minus lagi.</p>`;
+    }
+  }
+</script>
+</body>
+</html>

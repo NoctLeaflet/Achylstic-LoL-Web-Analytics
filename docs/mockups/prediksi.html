@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Prediksi mingguan (popup)</title>
+<style>
+  :root{--bg:#020617;--panel:#0b1224;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--gold:#fbbf24;--green:#34d399;--red:#fb7185;--sky:#38bdf8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .top{border-bottom:1px solid var(--line);background:#0f172acc}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+  .brand{font-weight:700;font-size:18px}.coin{border:1px solid #b4530966;background:#422006;color:var(--gold);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px}
+  .wrap{max-width:1000px;margin:0 auto;padding:22px 16px 50px}
+  h1{font-size:26px}h2{font-size:16px}.sub{color:var(--muted)}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px;margin-top:14px}
+  .climber{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid #0e749066;background:linear-gradient(135deg,#082f49,#0b1224 70%);border-radius:16px;padding:14px 16px;margin-top:14px}
+  .ic{width:38px;height:38px;border-radius:10px;background:#1e293b;display:grid;place-items:center;font-weight:800;flex:none}
+  .open{margin-left:auto;display:inline-flex;gap:8px;align-items:center;border:1px solid #7c3aed;background:#4c1d95;color:#fff;border-radius:12px;padding:8px 14px;font-weight:800}
+  .open small{background:#7c3aed;border-radius:99px;padding:0 8px;font-size:11px}
+  .tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800;background:#1e293b;color:var(--muted)}.tag.g{background:#052e1f;color:var(--green)}.tag.y{background:#422006;color:var(--gold)}.tag.s{background:#082f49;color:var(--sky)}
+  /* popup */
+  .veil{position:fixed;inset:0;background:#020617cc;display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+  .veil.on{display:flex}
+  .modal{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#0f172a;border:1px solid #334155;border-radius:22px;box-shadow:0 20px 60px #000a}
+  .mh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.mh h2{flex:1;font-size:18px}.x{width:30px;height:30px;border-radius:50%;border:1px solid #334155;display:grid;place-items:center;color:var(--muted)}
+  .tabs{display:flex;gap:6px;padding:10px 16px 0}.tabs span{padding:6px 12px;border-radius:9px;border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:13px}.tabs .on{background:#0c4a6e;border-color:#0369a1;color:#e0f2fe}
+  .mb{padding:12px 16px 18px}
+  .when{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:12.5px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .p{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 11px;display:flex;gap:9px;align-items:center}
+  .p.pick{border-color:#d97706;background:#1c1405}.p.win{border-color:#059669;background:#052e1f}
+  .p .ic{width:32px;height:32px;font-size:13px}.p small{display:block;color:var(--dim);font-size:11.5px;line-height:1.3}
+  .btn{display:block;text-align:center;border:1px solid #d97706;background:#92400e;color:#fff;border-radius:11px;padding:9px 14px;font-weight:800;margin-top:12px}
+  .hint{font-size:11.5px;color:var(--dim);margin-top:8px}
+  .bar{height:8px;border-radius:99px;background:#1e293b;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#38bdf8}
+  .row{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.row:first-of-type{border-top:0}.row .grow{flex:1}
+  .res{border:1px solid #05966977;background:linear-gradient(135deg,#052e1f,#0b1224 70%);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .view{display:none}.view.on{display:block}
+  @media(max-width:520px){.opts{grid-template-columns:1fr}.veil{align-items:flex-end;padding:0}.modal{border-radius:22px 22px 0 0}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN. Angka dan nama hanya contoh. Tambahkan #buka, #sebaran, #hasil, atau #tombol (tanpa popup) di alamat.</div>
+<div class="top"><div class="in"><span class="brand">Achylstic</span><span class="coin">🪙 1.240</span></div></div>
+<div class="wrap">
+  <h1>Leaderboard</h1>
+  <p class="sub">Halaman yang sudah ada. Tombol prediksi muncul di kartu climber of the week (dan di menu Seru).</p>
+  <div class="climber">
+    <i class="ic">R</i>
+    <div><b style="font-size:17px">🧗 Climber of the week: Raka</b><div class="sub" style="font-size:12.5px">+30 LP sejauh ini minggu ini · Gold II</div></div>
+    <span class="open" id="trigger">🔮 Prediksi mingguan <small>buka</small></span>
+  </div>
+  <div class="card"><b>Tabel leaderboard…</b><div class="sub" style="margin-top:6px">(isi halaman seperti biasa)</div></div>
+</div>
+
+<div class="veil" id="veil">
+  <div class="modal" role="dialog" aria-label="Prediksi mingguan">
+    <div class="mh"><h2>🔮 Prediksi mingguan</h2><span class="x">✕</span></div>
+    <div class="tabs"><span data-t="buka">Tebak</span><span data-t="sebaran">Sebaran</span><span data-t="hasil">Hasil &amp; papan</span></div>
+
+    <div class="mb view" id="buka">
+      <div class="when"><span><b style="color:#e2e8f0">Minggu 7 – 13 Des</b> · hadiah <b style="color:var(--gold)">300 koin</b></span><span>ditutup Selasa 23.59 · sisa 1 hari 4 jam</span></div>
+      <p class="sub" style="font-size:12.5px;margin-top:6px">Siapa climber of the week (LP naik terbanyak di Solo/Duo)? Gratis, boleh ganti pilihan sampai ditutup.</p>
+      <div class="opts">
+        <div class="p"><i class="ic">B</i><div><b>Budi</b><small>Gold II · +12 LP</small></div></div>
+        <div class="p pick"><i class="ic">R</i><div><b>Raka</b> <span class="tag y">pilihanmu</span><small>Gold II · +30 LP</small></div></div>
+        <div class="p"><i class="ic">J</i><div><b>Joko</b><small>Silver I · −8 LP</small></div></div>
+        <div class="p"><i class="ic">D</i><div><b>Dewi</b><small>Platinum IV · +4 LP</small></div></div>
+        <div class="p"><i class="ic">A</i><div><b>Andi</b><small>Silver III · 0 LP</small></div></div>
+        <div class="p"><i class="ic">S</i><div><b>Sari</b><small>Bronze I · +21 LP</small></div></div>
+      </div>
+      <span class="btn">Simpan tebakan: Raka</span>
+      <p class="hint">Boleh memilih dirimu sendiri. Seri: semua yang seri menang. Tebakan berani (pemenang dipilih kurang dari 25% penebak): hadiah +150.</p>
+    </div>
+
+    <div class="mb view" id="sebaran">
+      <div class="when"><span><b style="color:#e2e8f0">Minggu 7 – 13 Des</b></span><span class="tag s">ditutup · hasil Senin pagi</span></div>
+      <p class="sub" style="font-size:12.5px;margin:6px 0 8px">Sebaran 5 penebak. Baru terlihat setelah ditutup supaya tidak ikut-ikutan.</p>
+      <div class="row"><div class="grow">Raka <span class="tag y">pilihanmu</span><div class="bar"><i style="width:60%"></i></div></div><b>3</b></div>
+      <div class="row"><div class="grow">Sari<div class="bar"><i style="width:20%"></i></div></div><b>1</b></div>
+      <div class="row"><div class="grow">Budi<div class="bar"><i style="width:20%"></i></div></div><b>1</b></div>
+    </div>
+
+    <div class="mb view" id="hasil">
+      <div class="res"><b>Minggu 30 Nov – 6 Des: Raka naik +42 LP</b><div class="sub" style="font-size:12.5px">Tebakanmu benar <span class="tag g" style="margin-left:6px">+450 koin (300 + 150 berani)</span></div></div>
+      <h2 style="font-size:14px;margin:6px 0 2px">Papan penebak</h2>
+      <div class="row"><b>1</b><div class="grow">Dewi<small style="color:var(--muted);display:block;font-size:12px">benar 4 dari 6 minggu</small></div><span class="tag g">🔥 3 beruntun</span></div>
+      <div class="row"><b>2</b><div class="grow">Joko<small style="color:var(--muted);display:block;font-size:12px">benar 3 dari 6 minggu</small></div></div>
+      <div class="row"><b>3</b><div class="grow">Kamu (Dewi_adc)<small style="color:var(--muted);display:block;font-size:12px">benar 2 dari 5 minggu</small></div></div>
+    </div>
+  </div>
+</div>
+<script>
+  const v = (location.hash || '#buka').slice(1);
+  const tab = ['buka','sebaran','hasil'].includes(v) ? v : null;
+  if (tab) {
+    document.getElementById('veil').classList.add('on');
+    document.getElementById(tab).classList.add('on');
+    document.querySelector('[data-t="'+tab+'"]').classList.add('on');
+  }
+</script>
+</body>
+</html>

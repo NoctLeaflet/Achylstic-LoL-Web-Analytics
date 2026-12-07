@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contoh: kabar Bank Poro di Discord</title>
+<style>
+ body{margin:0;background:#313338;color:#dbdee1;font:15px/1.4 "gg sans","Segoe UI",system-ui,sans-serif;padding:20px}
+ .note{background:#2a1d0b;color:#fcd34d;font-size:12px;padding:6px 12px;border-radius:6px;margin-bottom:14px;max-width:520px}
+ .msg{display:flex;gap:14px;max-width:560px}.av{width:40px;height:40px;border-radius:50%;background:#5865f2;flex:none;display:grid;place-items:center;font-weight:800;color:#fff}
+ .name{font-weight:600;color:#fff}.bot{background:#5865f2;color:#fff;font-size:10px;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:middle}.time{color:#949ba4;font-size:12px;margin-left:6px}
+ .embed{margin-top:6px;border-left:4px solid #f59e0b;background:#2b2d31;border-radius:4px;padding:10px 14px 12px;max-width:480px}
+ .embed h3{margin:0 0 6px;font-size:16px;color:#fff}.embed p{margin:0 0 8px;color:#dbdee1;font-size:14px}
+ .f{margin-top:8px}.f b{display:block;color:#fff;font-size:14px}.f div{font-size:14px;white-space:pre-line}
+ .foot{margin-top:10px;font-size:12px;color:#949ba4}
+ .gap{height:22px}.f i,.embed>p i{display:block;margin-top:4px;color:#b5bac1;font-size:13px}.var{max-width:520px}.var h4{margin:14px 0 4px;color:#fff}.var li{margin:3px 0;font-size:14px;color:#dbdee1}
+</style></head><body>
+<div class="note">CONTOH. Nama dan angka hanya contoh. Tambahkan #sepi untuk minggu tanpa utang, atau tanpa hash untuk yang ramai.</div>
+<div class="msg"><div class="av">A</div><div>
+ <div><span class="name">Achylstic</span><span class="bot">APP</span><span class="time">Senin 09.00</span></div>
+ <div class="embed">
+  <h3>🏦 Kabar Bank Poro minggu ini</h3>
+  <p>Laporan keuangan resmi dari bank yang sama sekali tidak punya hati.</p>
+  <div class="f"><b>👑 Member terkaya</b><div>🥇 **Raka**: 195.420 koin
+🥈 Anna: 88.300 koin
+🥉 Budi: 41.950 koin</div><i>Raka kaya raya, tapi tetap saja mati di lane. Uang memang tidak bisa membeli skill.</i></div>
+  <div class="f" id="debt"><b>💸 Penghoetang</b><div>**Sari** berutang paling banyak: 2.625 koin (pinjaman aktif, jatuh tempo Rabu 09 Des).
+Dua pinjaman lain masih berjalan, total utang grup 4.300 koin.</div><i>Gelar ini diberikan dengan penuh kebanggaan. Bunga 5% juga menyampaikan salam.</i></div>
+  <div class="f" id="neg"><b>⚠️ Saldo minus</b><div>Raka (−320) harus klaim bonus harian untuk pulih.</div><i>Saldo minus tapi masih sempat main ranked. Prioritas yang menarik.</i></div>
+  <div class="foot">Achylstic · Poro Coin</div>
+ </div>
+ <div class="gap"></div>
+ <div class="embed" id="quiet" style="display:none"><h3>🏦 Kabar Bank Poro minggu ini</h3><p>Minggu ini tidak ada yang berutang. Aman semua. 🎉</p><p><i>Bank kehabisan korban minggu ini. Tenang, pasti ada yang khilaf lagi.</i></p>
+  <div class="f"><b>👑 Member terkaya</b><div>🥇 **Raka**: 195.420 koin</div></div><div class="foot">Achylstic · Poro Coin</div></div>
+</div></div>
+<div class="var" id="var" style="display:none"></div>
+<script>
+ if((location.hash+location.search).includes('variasi')){document.querySelector('.msg').style.display='none';const v=document.getElementById('var');v.style.display='block';v.innerHTML='<h4>👑 Si terkaya</h4><ul><li>Kaya raya, tapi tetap mati di lane. Uang tidak bisa membeli skill.</li><li>Dompet tebal, KDA tipis. Seimbang, kata semesta.</li><li>Pasti ini hasil roda hadiah. Mustahil dari skill.</li><li>Orang kaya baru. Tolong jangan pamer di voice chat.</li></ul><h4>💸 Penghoetang</h4><ul><li>Gelar ini diberikan dengan bangga. Bunga 5% ikut menyampaikan salam.</li><li>Kalau utang itu olahraga, dia sudah juara nasional.</li><li>Bank tidak lupa. Bank hanya menunggu dengan sabar, sambil melihat jam.</li><li>Dia berutang, kita yang deg-degan.</li></ul><h4>⚠️ Saldo minus</h4><ul><li>Saldo minus tapi masih sempat main ranked. Prioritas yang menarik.</li><li>Wilayah disita, harga diri menyusul. Klaim bonus harian dulu.</li><li>Bukan bangkrut, hanya sedang pre-kaya.</li></ul><h4>🎉 Minggu aman</h4><ul><li>Bank kehabisan korban minggu ini. Pasti ada yang khilaf lagi.</li><li>Tidak ada yang berutang. Mencurigakan, atau semuanya sedang menabung dari roda hadiah.</li></ul>';}
+if((location.hash+location.search).includes('sepi')){document.querySelectorAll('.embed')[0].style.display='none';document.getElementById('quiet').style.display='block'}
+</script>
+</body></html>

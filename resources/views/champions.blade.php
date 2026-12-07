@@ -19,6 +19,10 @@
         $tone = fn (int $winrate) => $winrate >= 50 ? 'text-emerald-400' : 'text-rose-400';
     @endphp
 
+    @include('learn._tabs')
+
+    <div class="mb-4">@include('learn._champion-switch', ['on' => 'group'])</div>
+
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight text-white">Champion grup</h1>

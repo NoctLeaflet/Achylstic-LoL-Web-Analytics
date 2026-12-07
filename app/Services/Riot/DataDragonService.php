@@ -212,6 +212,50 @@ class DataDragonService
     }
 
     /**
+     * Every profile icon id Data Dragon has, newest (highest id) first.
+     * Empty when Data Dragon cannot be reached.
+     *
+     * @return list<int>
+     */
+    public function profileIconIds(): array
+    {
+        return $this->staticData('profile-icon-ids', function (string $version) {
+            $ids = array_map('intval', array_keys(Http::timeout(10)->get($this->baseUrl()."/cdn/{$version}/data/en_US/profileicon.json")->json('data') ?? []));
+            rsort($ids);
+
+            return $ids;
+        });
+    }
+
+    /**
+     * The skins of one champion (file name such as "Ahri"), skin 0 first.
+     * Empty when the champion is unknown or Data Dragon cannot be reached.
+     *
+     * @return list<array{num: int, name: string}>
+     */
+    public function championSkins(string $file): array
+    {
+        if (! in_array($file, $this->championFiles(), true)) {
+            return [];
+        }
+
+        return $this->staticData("skins-{$file}", function (string $version) use ($file) {
+            $skins = Http::timeout(10)->get($this->baseUrl()."/cdn/{$version}/data/en_US/champion/{$file}.json")->json("data.{$file}.skins") ?? [];
+
+            return array_map(fn (array $skin) => [
+                'num' => (int) $skin['num'],
+                'name' => (int) $skin['num'] === 0 ? 'Klasik' : (string) $skin['name'],
+            ], $skins);
+        });
+    }
+
+    /** The square tile of a champion skin. Not versioned. */
+    public function championTile(string $file, int $skin = 0): string
+    {
+        return $this->baseUrl().'/cdn/img/champion/tiles/'.rawurlencode($file).'_'.$skin.'.jpg';
+    }
+
+    /**
      * Item names and whether an item is noise in a build (potions, wards,
      * trinkets), by item id. Empty when Data Dragon cannot be reached.
      *

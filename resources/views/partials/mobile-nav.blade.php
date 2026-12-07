@@ -1,45 +1,61 @@
-{{-- Menu at the bottom of a phone screen: the four most used pages, the rest behind "Lainnya". --}}
+{{-- Menu at the bottom of a phone screen: the four most used pages, the rest behind "Lainnya" in groups. --}}
 @php
     $main = [
         ['leaderboard', 'Rank', '🏆', ['leaderboard']],
         ['live', 'Live', '🔴', ['live']],
-        ['matches.index', 'Matches', '⚔️', ['matches.index']],
-        ['duos', 'Synergy', '👥', ['duos']],
+        ['learn', 'Belajar', '📚', ['learn', 'learn.*', 'champions']],
+        ['fun', 'Seru', '🎲', ['fun', 'fun.*']],
     ];
-    $more = [
-        ['draft', 'Tim Building', ['draft']],
-        ['champions', 'Champion', ['champions']],
-        ['builds', 'Build', ['builds', 'builds.show']],
-        ['compare', 'Compare', ['compare']],
-        ['learn', 'Belajar LoL', ['learn', 'learn.*']],
-        ['fun', 'Seru-seruan', ['fun', 'fun.*']],
-        ['summary', 'Kartu rangkuman', ['summary']],
-        ['duel', 'Duel 1 lawan 1', ['duel']],
-        ['formation', 'Formasi 5 terbaik', ['formation']],
-        ['challenges', 'Tantangan mingguan', ['challenges']],
-        ['monthly', 'Rekap bulanan', ['monthly']],
+    $groups = [
+        'Alat' => [
+            ['draft', 'Tim Building', '🧩', ['draft']],
+            ['builds', 'Build', '🛠️', ['builds', 'builds.show']],
+            ['compare', 'Compare', '📊', ['compare']],
+            ['duos', 'Synergy', '💞', ['duos']],
+            ['summary', 'Kartu rangkuman', '🎴', ['summary']],
+            ['duel', 'Duel 1 lawan 1', '⚔️', ['duel']],
+            ['formation', 'Formasi 5 terbaik', '⭐', ['formation']],
+        ],
+        'Komunitas' => [
+            ['matches.index', 'Matches', '📜', ['matches.index']],
+            ['regions', 'Wilayah', '🗺️', ['regions', 'regions.*']],
+            ['ranking', 'Peringkat', '🏆', ['ranking']],
+            ['challenges', 'Tantangan', '🎯', ['challenges']],
+            ['monthly', 'Rekap bulanan', '📅', ['monthly']],
+        ],
     ];
-    $inMore = request()->routeIs('champions', 'builds', 'builds.show', 'compare', 'summary', 'duel', 'draft', 'formation', 'challenges', 'monthly', 'learn', 'learn.*', 'fun', 'fun.*', 'admin.*', 'member.*');
+    $inMore = request()->routeIs('matches.index', 'builds', 'builds.show', 'compare', 'summary', 'duel', 'duos', 'draft', 'formation', 'challenges', 'monthly', 'regions', 'regions.*', 'ranking', 'admin.*', 'member.*');
 @endphp
 
 <div class="sm:hidden" x-data="{ more: false }" @keydown.escape.window="more = false">
     <div x-show="more" x-cloak class="fixed inset-0 z-20 bg-slate-950/70" @click="more = false"></div>
 
     <div x-show="more" x-cloak class="fixed inset-x-3 bottom-20 z-30 max-h-[70vh] overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-2 text-sm shadow-xl">
-        @foreach ($more as [$route, $label, $active])
-            <a href="{{ route($route) }}" @class(['block rounded-lg px-3 py-2.5 font-medium', 'bg-slate-800 text-white' => request()->routeIs(...$active), 'text-slate-300' => ! request()->routeIs(...$active)])>{{ $label }}</a>
+        @foreach ($groups as $title => $links)
+            <p class="px-3 pb-0.5 pt-2 text-[10.5px] font-bold uppercase tracking-widest text-slate-500">{{ $title }}</p>
+            <div class="grid grid-cols-2">
+                @foreach ($links as [$route, $label, $icon, $active])
+                    <a href="{{ route($route) }}" @class(['rounded-lg px-3 py-2 text-[13px] font-medium', 'bg-slate-800 text-white' => request()->routeIs(...$active), 'text-slate-300' => ! request()->routeIs(...$active)])><span aria-hidden="true">{{ $icon }}</span> {{ $label }}</a>
+                @endforeach
+            </div>
         @endforeach
+        <p class="px-3 pb-0.5 pt-2 text-[10.5px] font-bold uppercase tracking-widest text-slate-500">Akun</p>
         <button type="button" x-data x-show="! $store.install.installed" @click="more = false; $store.install.start()" class="block w-full rounded-lg bg-sky-950/60 px-3 py-2.5 text-left font-semibold text-sky-300">📲 Pasang di HP</button>
         @auth('member')
-            <a href="{{ route('member.wallet') }}" class="flex items-center gap-2 rounded-lg px-3 py-2.5 font-bold text-amber-300"><x-poro-coin /> Dompet · {{ number_format(auth('member')->user()->coins, 0, ',', '.') }}</a>
-            <a href="{{ route('member.profile') }}" class="block rounded-lg px-3 py-2.5 font-medium text-pink-300">👤 {{ auth('member')->user()->display_name }}</a>
-            <form method="POST" action="{{ route('member.logout') }}">
-                @csrf
-                <button type="submit" class="block w-full rounded-lg px-3 py-2.5 text-left font-medium text-slate-300">Keluar dari akun</button>
-            </form>
+            <div class="grid grid-cols-2">
+                <a href="{{ route('member.wallet') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-bold text-amber-300"><x-poro-coin /> Dompet · {{ number_format(auth('member')->user()->coins, 0, ',', '.') }}</a>
+                <a href="{{ route('member.shop') }}" class="rounded-lg px-3 py-2 text-[13px] font-medium text-pink-300">🛍️ Toko</a>
+                <a href="{{ route('member.profile') }}" class="rounded-lg px-3 py-2 text-[13px] font-medium text-pink-300">👤 {{ auth('member')->user()->display_name }}</a>
+                <form method="POST" action="{{ route('member.logout') }}">
+                    @csrf
+                    <button type="submit" class="block w-full rounded-lg px-3 py-2 text-left text-[13px] font-medium text-rose-300">Keluar</button>
+                </form>
+            </div>
         @else
-            <a href="{{ route('member.login') }}" class="block rounded-lg px-3 py-2.5 font-medium text-pink-300">Masuk member</a>
-            <a href="{{ route('member.register') }}" class="block rounded-lg px-3 py-2.5 font-medium text-pink-300">Daftar member</a>
+            <div class="grid grid-cols-2">
+                <a href="{{ route('member.login') }}" class="rounded-lg px-3 py-2 text-[13px] font-medium text-pink-300">Masuk</a>
+                <a href="{{ route('member.register') }}" class="rounded-lg px-3 py-2 text-[13px] font-medium text-pink-300">Daftar</a>
+            </div>
         @endauth
         @auth('admin')
             <a href="{{ route('admin.dashboard') }}" class="block rounded-lg px-3 py-2.5 font-medium text-slate-300">Admin</a>
@@ -47,8 +63,6 @@
                 @csrf
                 <button type="submit" class="block w-full rounded-lg px-3 py-2.5 text-left font-medium text-rose-300">Keluar</button>
             </form>
-        @else
-            <a href="{{ route('admin.login') }}" class="block rounded-lg px-3 py-2.5 font-medium text-sky-300">Login Admin</a>
         @endauth
     </div>
 

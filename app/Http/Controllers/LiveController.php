@@ -6,6 +6,7 @@ use App\Enums\MatchQueue;
 use App\Models\LiveGame;
 use App\Models\MatchParticipant;
 use App\Models\Player;
+use App\Services\Betting\Bets;
 use App\Services\Discord\QuipPicker;
 use App\Services\Riot\DataDragonService;
 use Illuminate\Support\Collection;
@@ -30,7 +31,7 @@ class LiveController extends Controller
     /** The page reloads itself after this many seconds. */
     public const REFRESH_SECONDS = 30;
 
-    public function __invoke(DataDragonService $ddragon, QuipPicker $quips): View
+    public function __invoke(DataDragonService $ddragon, QuipPicker $quips, Bets $bets): View
     {
         $players = Player::active()->orderBy('id')->get();
         $liveByPlayer = LiveGame::current()->get()->keyBy('player_id');
@@ -103,6 +104,7 @@ class LiveController extends Controller
             'recentMinutes' => self::RECENT_MINUTES,
             'refreshSeconds' => self::REFRESH_SECONDS,
             'championNames' => $names,
+            'betting' => $bets->panel(auth('member')->user()),
         ]);
     }
 

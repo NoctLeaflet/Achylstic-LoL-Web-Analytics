@@ -6,6 +6,9 @@ use App\Models\GameMatch;
 use App\Models\Member;
 use App\Models\Player;
 use App\Services\Admin\AdminOverview;
+use App\Services\Member\Badges;
+use App\Services\Member\Dashboard;
+use App\Services\Missions\Missions;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,14 +20,16 @@ use Illuminate\View\View;
 /** The page of a logged-in member: the linked player, and changing the profile name or password. */
 class MemberProfileController extends Controller
 {
-    public function show(Request $request, AdminOverview $overview): View
+    public function show(Request $request, AdminOverview $overview, Dashboard $dashboard, Missions $missions, Badges $badges): View
     {
         /** @var Member $member */
         $member = $request->user('member');
         $player = $member->player;
 
-        return view('member.profile', [
+        return view('member.profile', $dashboard->for($member) + [
             'member' => $member,
+            'missions' => $missions->panel($member),
+            'badges' => $badges->sync($member),
             'player' => $player,
             'rank' => $player ? $overview->profiles(new EloquentCollection([$player]))[$player->id]['rank'] : null,
             'stats' => $player ? $this->stats($player) : null,

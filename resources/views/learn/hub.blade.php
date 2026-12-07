@@ -13,8 +13,8 @@
         ];
     @endphp
 
-    <h1 class="text-2xl font-semibold tracking-tight text-white">📚 Belajar LoL</h1>
-    <p class="mt-1 text-sm text-slate-400">Pengetahuan umum League of Legends dalam bahasa Indonesia, langsung dari data resmi.</p>
+    <x-page-hero accent="#a78bfa" eyebrow="📚 Belajar LoL" title="Kenali game-nya, lawan lebih pintar" subtitle="Pengetahuan umum League of Legends dalam bahasa Indonesia, langsung dari data resmi." splash="Ryze" />
+    <div class="mt-3.5">@include('learn._tabs')</div>
 
     <div class="mt-5 grid gap-3 sm:grid-cols-3">
         @foreach ($cards as [$route, $color, $small, $big, $text, $file])

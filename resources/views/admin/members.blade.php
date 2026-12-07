@@ -15,9 +15,9 @@
         ];
     @endphp
 
-    <a href="{{ route('admin.dashboard') }}" class="text-sm text-slate-400 hover:text-slate-200">&larr; Kembali ke admin</a>
-    <h1 class="mt-2 text-2xl font-bold tracking-tight text-white">Admin · Anggota</h1>
-    <p class="mt-1 text-sm text-slate-400">Setujui permintaan akun dan tautkan akun member ke pemain.</p>
+    <h1 class="text-2xl font-bold tracking-tight text-white">Admin</h1>
+    @include('admin._tabs', ['active' => 'member'])
+    <p class="mt-3 text-sm text-slate-400">Setujui permintaan akun dan tautkan akun member ke pemain.</p>
 
     @if (session('status'))
         <div role="status" class="mt-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">

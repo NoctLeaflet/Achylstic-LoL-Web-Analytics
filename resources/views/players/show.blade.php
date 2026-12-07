@@ -7,7 +7,7 @@
 
 @section('content')
   {{-- One Alpine scope for the page: "panel" is the open pop-up (mastery, achievements, coach) or null. ?panel=mastery opens it right away. --}}
-  <div x-data="{ panel: ['mastery', 'achievements', 'coach'].includes(new URLSearchParams(location.search).get('panel')) ? new URLSearchParams(location.search).get('panel') : null }"
+  <div x-data="{ panel: ['mastery', 'achievements', 'coach', 'champlevel'].includes(new URLSearchParams(location.search).get('panel')) ? new URLSearchParams(location.search).get('panel') : null }"
        x-effect="document.body.classList.toggle('overflow-hidden', panel !== null)">
     <x-back-link :fallback="route('leaderboard', ['queue' => $headerQueue->slug()])" />
 
@@ -105,6 +105,10 @@
                             class="fx-lift inline-flex items-center gap-2 rounded-xl border border-violet-500/60 bg-violet-950/80 px-3.5 py-2 text-sm font-bold text-violet-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
                         <span aria-hidden="true">🏆</span> Achievement
                         <span class="rounded-full bg-violet-500/25 px-1.5 text-xs tabular-nums">{{ collect($achievements)->whereNotNull('earned_at')->count() }}/{{ count($achievements) }}</span>
+                    </button>
+                    <button type="button" @click="panel = 'champlevel'" style="--fx:#34d399"
+                            class="fx-lift inline-flex items-center gap-2 rounded-xl border border-emerald-500/60 bg-emerald-950/80 px-3.5 py-2 text-sm font-bold text-emerald-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+                        <span aria-hidden="true">🎯</span> Champion vs level
                     </button>
                     <button type="button" @click="panel = 'coach'" style="--fx:#818cf8"
                             class="fx-lift inline-flex items-center gap-2 rounded-xl border border-indigo-400/60 bg-indigo-950/80 px-3.5 py-2 text-sm font-bold text-indigo-200 outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
@@ -483,6 +487,11 @@
     <x-player-panel name="coach" :title="'📣 Saran Pelatih untuk '.$player->name" wide
                     :subtitle="$coach['games'].' game terakhir ('.$queueLabel.'), dibandingkan dengan lawan satu lane'">
         @include('partials.coach')
+    </x-player-panel>
+
+    <x-player-panel name="champlevel" title="🎯 Champion vs level sendiri" wide
+                    subtitle="Winrate di tiap champion dibanding winrate di champion lainnya milik pemain yang sama.">
+        @include('partials.champion-level')
     </x-player-panel>
 
     <x-player-panel name="mastery" title="Champion mastery" subtitle="Level dan poin mastery dari Riot, diperbarui tiap hari.">
