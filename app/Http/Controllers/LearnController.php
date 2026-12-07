@@ -7,6 +7,7 @@ use App\Services\Learn\ItemText;
 use App\Services\Learn\ItemUsage;
 use App\Services\Riot\DataDragonService;
 use App\Services\Stats\GuideCallouts;
+use App\Services\Stats\ItemClasses;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -18,15 +19,6 @@ class LearnController extends Controller
 {
     /** Champions drawn on the cards of the start page. */
     private const CARD_CHAMPIONS = ['champions' => 'Ahri', 'items' => 'Ornn', 'guide' => 'Garen'];
-
-    /** Filters of the item list: label => Data Dragon tags. */
-    private const ITEM_FILTERS = [
-        'damage' => ['Damage', ['Damage', 'CriticalStrike', 'AttackSpeed', 'ArmorPenetration', 'LifeSteal', 'OnHit']],
-        'sihir' => ['Sihir', ['SpellDamage', 'MagicPenetration']],
-        'pertahanan' => ['Pertahanan', ['Armor', 'SpellBlock', 'Health', 'Tenacity']],
-        'sepatu' => ['Sepatu', ['Boots']],
-        'support' => ['Support', ['GoldPer', 'Vision']],
-    ];
 
     public function __construct(private readonly DataDragonService $ddragon) {}
 
@@ -72,7 +64,7 @@ class LearnController extends Controller
         ]);
     }
 
-    public function items(ItemText $text, ItemUsage $usage, ?int $itemId = null): View
+    public function items(ItemText $text, ItemUsage $usage, ItemClasses $classes, ?int $itemId = null): View
     {
         $items = $this->ddragon->learnItems();
         $explained = config('belajar.items');
@@ -89,10 +81,7 @@ class LearnController extends Controller
             ->sortBy('id')
             ->unique('name')
             ->map(fn (array $item) => $item + [
-                'filters' => collect(self::ITEM_FILTERS)
-                    ->filter(fn (array $filter) => array_intersect($filter[1], $item['tags']) !== [])
-                    ->keys()
-                    ->all(),
+                'filters' => $classes->for($item),
                 'explained' => isset($explained[$item['id']]),
             ])
             ->sortBy('name')
@@ -101,7 +90,7 @@ class LearnController extends Controller
 
         return view('learn.items', [
             'list' => $list,
-            'filters' => array_map(fn (array $filter) => $filter[0], self::ITEM_FILTERS),
+            'filters' => array_combine(ItemClasses::CLASSES, array_map('ucfirst', ItemClasses::CLASSES)),
             'selected' => $selected,
             'parts' => $selected ? array_map(fn (int $id) => $items[$id] ?? null, array_values(array_unique($selected['from']))) : [],
             'upgrades' => $selected ? array_values(array_filter(array_map(fn (int $id) => $items[$id] ?? null, $selected['into']))) : [],

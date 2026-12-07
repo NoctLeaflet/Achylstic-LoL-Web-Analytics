@@ -157,7 +157,7 @@
                 <input id="item-search" type="search" x-model="q" placeholder="🔍 Cari item..." autocomplete="off"
                        class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 sm:w-64">
                 <div class="flex flex-wrap gap-1.5">
-                    <button type="button" @click="filter = ''" :class="filter === '' ? 'border-sky-500 bg-sky-900 text-sky-200' : 'border-slate-800 bg-slate-900 text-slate-400'" class="{{ $chip }}">Semua</button>
+                    <button type="button" @click="filter = ''" :class="filter === '' ? 'border-sky-500 bg-sky-900 text-sky-200' : 'border-slate-800 bg-slate-900 text-slate-400'" class="{{ $chip }}">All</button>
                     @foreach ($filters as $key => $label)
                         <button type="button" @click="filter = '{{ $key }}'" :class="filter === '{{ $key }}' ? 'border-sky-500 bg-sky-900 text-sky-200' : 'border-slate-800 bg-slate-900 text-slate-400'" class="{{ $chip }}">{{ $label }}</button>
                     @endforeach
