@@ -111,6 +111,12 @@ Schedule::command('bets:settle')
     ->withoutOverlapping(5)
     ->appendOutputTo(storage_path('logs/riot-sync.log'));
 
+// Members earn Poro Coin for the games of their linked accounts; only reads the database.
+Schedule::command('coins:match-rewards')
+    ->everyFiveMinutes()
+    ->withoutOverlapping(5)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
 // Bank loans are collected at their deadline (a minute late at most); only reads the database.
 Schedule::command('loans:settle')
     ->everyMinute()

@@ -13,6 +13,10 @@ return [
     // A member below `below` coins can claim `amount` once a week.
     'emergency' => ['below' => 50, 'amount' => 200],
 
+    // Paid for each game a linked account plays: `play` always, plus `win` or `loss` for the result.
+    // Only games started within `max_age_hours` count, so linking an account does not pay for old games.
+    'match' => ['play' => 50, 'win' => 250, 'loss' => 50, 'max_age_hours' => 24],
+
     // Coins per Tebak or Kuis point.
     'points_rate' => 1,
 ];
