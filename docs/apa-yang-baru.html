@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Achylstic - Apa yang baru</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  .cover { background: #0a1030; color: #fff; border-radius: 14px; padding: 26px 28px; margin-bottom: 18px; border-left: 8px solid #ec4899; }
+  .cover small { color: #f9a8d4; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; font-size: 8.5pt; }
+  .cover h1 { margin: 4px 0 6px; font-size: 25pt; }
+  .cover p { margin: 0; color: #cbd5e1; }
+  .stats { display: flex; gap: 10px; margin: 14px 0 6px; }
+  .stats div { flex: 1; background: #f1f5f9; border-radius: 10px; padding: 8px 12px; font-size: 8.5pt; color: #475569; }
+  .stats b { display: block; font-size: 15pt; color: #0f172a; }
+  h2 { font-size: 14pt; margin: 20px 0 6px; color: #0f172a; border-bottom: 2px solid #ec4899; padding-bottom: 3px; }
+  h3 { font-size: 11pt; margin: 12px 0 3px; color: #be185d; }
+  p { margin: 3px 0; }
+  ul { margin: 3px 0 6px 18px; padding: 0; }
+  li { margin: 2px 0; }
+  .card { break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 9pt; }
+  .note { background: #fef3c7; border-left: 5px solid #f59e0b; padding: 7px 12px; border-radius: 6px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <small>Achylstic · LoL Guild Tracker</small>
+  <h1>Apa yang baru di versi ini</h1>
+  <p>Ringkasan tahap 17 sampai 33: dari taruhan dan wilayah sampai Bank Poro dan tampilan seragam.</p>
+</div>
+
+<div class="stats">
+  <div><b>17</b>tahap baru (17-33)</div>
+  <div><b>865</b>tes otomatis lulus</div>
+  <div><b>3</b>jenis akun: pemain, member, admin</div>
+  <div><b>1</b>mata uang: Poro Coin</div>
+</div>
+
+<h2>1. Ekonomi Poro Coin</h2>
+
+<div class="card">
+<h3>Taruhan di game teman (tahap 17)</h3>
+<ul>
+  <li>Member bisa bertaruh koin virtual pada game yang sedang dimainkan teman satu grup.</li>
+  <li>Hasil dihitung otomatis setelah match selesai dan tersimpan di database.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Wilayah (tahap 18)</h3>
+<ul>
+  <li>Beli, upgrade, dan klaim penghasilan mingguan dari wilayah bertema Runeterra.</li>
+  <li>Wilayah bisa direbut lewat Duel Performa; pemilik bisa memasang perisai.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Toko gelar dan bingkai (tahap 20)</h3>
+<ul>
+  <li>Gelar dan bingkai profil dibeli dengan Poro Coin.</li>
+  <li>8 gelar mingguan khusus untuk juara tantangan mingguan.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Prediksi mingguan (tahap 21)</h3>
+<ul>
+  <li>Tebak siapa yang jadi climber of the week. Hadiah 300 koin, plus bonus untuk tebakan berani.</li>
+  <li>Ada papan penebak.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Misi harian dan mingguan (tahap 22)</h3>
+<ul>
+  <li>3 misi per periode, hadiah diklaim dengan tombol, peti bonus jika semua selesai.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Kirim koin antar member (tahap 23)</h3>
+<ul>
+  <li>Minimal 10 koin, batas 500 koin per hari, tanpa potongan, bisa disertai catatan.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Event mingguan (tahap 26)</h3>
+<ul>
+  <li>Banner dan tab Event di popup Misi: hadiah misi dikali 2 dan ada 2 misi khusus (Minggu ARAM Mayhem, Penaruh, Tebak).</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Roda hadiah (tahap 30)</h3>
+<ul>
+  <li>Menggantikan Roda hukuman. Satu putaran gratis per hari, hadiah koin ditentukan server sehingga tidak bisa dicurangi.</li>
+</ul>
+</div>
+
+<h2>2. Akun member dan peringkat</h2>
+
+<div class="card">
+<h3>Integrasi akun (tahap 19)</h3>
+<ul>
+  <li>Skor Tebak dan Kuis ikut akun, plus dashboard pribadi.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Lencana (tahap 24) dan Peringkat (tahap 25)</h3>
+<ul>
+  <li>8 lencana pencapaian permanen, banner lencana baru, jumlah lencana tampil di papan penebak.</li>
+  <li>Halaman <code>/peringkat</code> dengan tab Kekayaan, Naik minggu ini, dan Lencana, lengkap dengan podium dan baris milik sendiri.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Profil member dirapikan (tahap 28)</h3>
+<ul>
+  <li>Ikon gear untuk pengaturan akun.</li>
+  <li>Member memilih ikon profil sendiri: ikon Data Dragon, atau champion beserta skin-nya.</li>
+</ul>
+</div>
+
+<h2>3. Bank Poro (tahap 31)</h2>
+<table>
+  <tr><th>Aturan</th><th>Isi</th></tr>
+  <tr><td>Jumlah dan tenor</td><td>100 sampai 2.500 koin, 1 sampai 7 hari</td></tr>
+  <tr><td>Bunga</td><td>Flat 5% (dibulatkan ke atas), tanpa cicilan</td></tr>
+  <tr><td>Persetujuan</td><td>Admin menyetujui; tenggat dihitung sejak disetujui</td></tr>
+  <tr><td>Batas</td><td>Satu pinjaman pending atau aktif; pinjaman baru butuh saldo 0 atau lebih</td></tr>
+  <tr><td>Penagihan</td><td>Otomatis lewat <code>php artisan loans:settle</code> (tiap menit)</td></tr>
+  <tr><td>Saldo minus</td><td>Boleh minus; pengeluaran diblokir selama minus. Wilayah disita secukupnya (yang paling pas menutup utang, kalau tidak ada, yang termahal dulu)</td></tr>
+  <tr><td>Kirim koin</td><td>Diblokir selama ada pinjaman aktif</td></tr>
+  <tr><td>Gelar Penghoetang</td><td>Disandang member dengan utang terbesar (pinjaman aktif + saldo minus)</td></tr>
+</table>
+<ul>
+  <li>Area admin dibagi tiga tab: <b>Player</b>, <b>Member</b>, <b>Bank</b>; admin juga bisa memberi koin manual.</li>
+</ul>
+
+<h2>4. Discord</h2>
+<ul>
+  <li><b>Kabar Bank Poro mingguan (tahap 32):</b> member terkaya, Penghoetang, dan saldo minus, ditutup celetukan satir yang dipilih acak tanpa pengulangan cepat.</li>
+  <li>Dikirim tiap Senin 09:05 WIB, atau manual dengan <code>php artisan discord:bank</code>.</li>
+</ul>
+
+<h2>5. Tampilan dan navigasi</h2>
+<ul>
+  <li><b>Tampilan seragam (tahap 33):</b> hero bergambar champion, tab bergaris bawah, dan kartu beraksen di Peringkat, Seru, Belajar, Rune, dan Dompet. Halaman Masuk dan Daftar kini dua kolom (di HP, gambar jadi pita di atas).</li>
+  <li><b>Navbar (tahap 29):</b> menu Lainnya berkelompok, menu akun, Login Admin pindah ke footer. Champion grup pindah ke Belajar &gt; Champion, panduan role memakai popup.</li>
+  <li><b>Champion vs level sendiri (tahap 27):</b> popup di halaman pemain berupa grafik gelembung bergambar champion, dengan mode Semua game, Ranked + Normal, atau ARAM.</li>
+</ul>
+
+<h2>6. Cara memasang di hosting</h2>
+<div class="note">
+Jalankan setelah mengunggah paket pembaruan. Migrasi diperlukan karena ada tabel dan kolom baru (loans, saldo bertanda, ikon profil, dan lainnya).
+</div>
+<ul>
+  <li>Jalankan migrasi: <code>php artisan migrate --force</code> dan bersihkan cache tampilan: <code>php artisan view:clear</code>.</li>
+  <li>Cron di cPanel harus berjalan <b>tiap menit</b> (<code>schedule:run</code>) agar <code>loans:settle</code> dan pengiriman Discord berfungsi.</li>
+  <li>Ekstensi PHP <b>gd</b> harus aktif di hosting.</li>
+  <li>Bangun ulang aset lokal dengan <code>npm run build</code> sebelum membuat paket (<code>.\deploy\make-update.ps1</code>).</li>
+</ul>
+
+<h2>7. Catatan</h2>
+<ul>
+  <li>Saldo koin di navbar baru berubah setelah halaman dimuat ulang.</li>
+  <li>Ada item "Abyssal Mask" ganda dari data lama (sudah ada sebelumnya, tidak berbahaya).</li>
+  <li>Kabar Bank Poro belum pernah dikirim ke webhook Discord yang asli.</li>
+</ul>
+
+</body>
+</html>
