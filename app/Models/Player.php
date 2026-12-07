@@ -62,6 +62,12 @@ class Player extends Model
         return $this->hasMany(ChampionMastery::class);
     }
 
+    /** The member account an admin linked to this player, if any. */
+    public function member(): HasOne
+    {
+        return $this->hasOne(Member::class);
+    }
+
     public function liveGame(): HasOne
     {
         return $this->hasOne(LiveGame::class);

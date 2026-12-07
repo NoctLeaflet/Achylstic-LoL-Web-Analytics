@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LoginController;
+use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\PlayerController as AdminPlayerController;
 use App\Http\Controllers\Admin\SyncController;
 use App\Http\Controllers\BuildController;
@@ -19,10 +20,13 @@ use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LiveController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MatchListController;
+use App\Http\Controllers\MemberAuthController;
+use App\Http\Controllers\MemberProfileController;
 use App\Http\Controllers\MonthlyController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\RecapController;
 use App\Http\Controllers\SummaryController;
+use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages only read from the database; every Riot API call happens in the background commands.
@@ -64,6 +68,26 @@ Route::post('/seru/tebak/{mode}', [FunController::class, 'submit'])->name('fun.s
 // Matches are addressed by their Riot match id, e.g. /matches/SG2_123456789
 Route::get('/matches/{gameMatch:match_id}', MatchController::class)->name('matches.show');
 
+// Member accounts: sign-up needs the approval of an admin. Separate guard, no access to the admin area.
+Route::middleware('guest:member')->group(function () {
+    Route::get('/daftar', [MemberAuthController::class, 'register'])->name('member.register');
+    Route::post('/daftar', [MemberAuthController::class, 'storeRegistration'])->name('member.register.store');
+    Route::get('/masuk', [MemberAuthController::class, 'login'])->name('member.login');
+    Route::post('/masuk', [MemberAuthController::class, 'storeLogin'])->name('member.login.store');
+});
+Route::get('/daftar/terkirim', [MemberAuthController::class, 'waiting'])->name('member.waiting');
+Route::middleware('auth:member')->group(function () {
+    Route::post('/keluar', [MemberAuthController::class, 'logout'])->name('member.logout');
+    Route::get('/akun', [MemberProfileController::class, 'show'])->name('member.profile');
+    Route::patch('/akun/profil', [MemberProfileController::class, 'updateProfile'])->name('member.profile.update');
+    Route::get('/dompet', [WalletController::class, 'show'])->name('member.wallet');
+    Route::post('/dompet/harian', [WalletController::class, 'daily'])->name('member.wallet.daily');
+    Route::post('/dompet/mingguan', [WalletController::class, 'weekly'])->name('member.wallet.weekly');
+    Route::post('/dompet/poin', [WalletController::class, 'points'])->name('member.wallet.points');
+    Route::post('/dompet/darurat', [WalletController::class, 'emergency'])->name('member.wallet.emergency');
+    Route::patch('/akun/password', [MemberProfileController::class, 'updatePassword'])->name('member.password.update');
+});
+
 // Admin area. The one place where a web request calls the Riot API (adding a friend resolves their Riot ID).
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest:admin')->group(function () {
@@ -76,6 +100,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::post('sync', [SyncController::class, 'store'])->name('sync');
+        Route::get('anggota', [AdminMemberController::class, 'index'])->name('members');
+        Route::post('anggota/{member}/setujui', [AdminMemberController::class, 'approve'])->name('members.approve');
+        Route::post('anggota/{member}/tolak', [AdminMemberController::class, 'reject'])->name('members.reject');
+        Route::post('anggota/{member}/nonaktifkan', [AdminMemberController::class, 'deactivate'])->name('members.deactivate');
+        Route::post('anggota/{member}/aktifkan', [AdminMemberController::class, 'reactivate'])->name('members.reactivate');
+        Route::patch('anggota/{member}/tautan', [AdminMemberController::class, 'link'])->name('members.link');
+        Route::post('anggota/{member}/reset-password', [AdminMemberController::class, 'resetPassword'])->name('members.reset');
         Route::post('players', [AdminPlayerController::class, 'store'])->name('players.store');
         Route::patch('players/{player}', [AdminPlayerController::class, 'update'])->name('players.update');
         Route::patch('players/{player}/platform', [AdminPlayerController::class, 'updatePlatform'])->name('players.platform');

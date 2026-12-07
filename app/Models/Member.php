@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+
+/**
+ * A member account of the "member" guard. Anyone can ask for one, but only an admin can
+ * approve it and link it to a Player. Members have no access to the admin area.
+ */
+#[Fillable(['username', 'display_name', 'password'])]
+#[Hidden(['password', 'remember_token'])]
+class Member extends Authenticatable
+{
+    public const WAITING = 'waiting';
+
+    public const APPROVED = 'approved';
+
+    public const REJECTED = 'rejected';
+
+    public const INACTIVE = 'inactive';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            // Assigning a plain password stores its bcrypt hash.
+            'password' => 'hashed',
+            'approved_at' => 'datetime',
+        ];
+    }
+
+    public function player(): BelongsTo
+    {
+        return $this->belongsTo(Player::class);
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->status === self::APPROVED;
+    }
+}

@@ -19,7 +19,7 @@
         ['challenges', 'Tantangan mingguan', ['challenges']],
         ['monthly', 'Rekap bulanan', ['monthly']],
     ];
-    $inMore = request()->routeIs('champions', 'builds', 'builds.show', 'compare', 'summary', 'duel', 'draft', 'formation', 'challenges', 'monthly', 'learn', 'learn.*', 'fun', 'fun.*', 'admin.*');
+    $inMore = request()->routeIs('champions', 'builds', 'builds.show', 'compare', 'summary', 'duel', 'draft', 'formation', 'challenges', 'monthly', 'learn', 'learn.*', 'fun', 'fun.*', 'admin.*', 'member.*');
 @endphp
 
 <div class="sm:hidden" x-data="{ more: false }" @keydown.escape.window="more = false">
@@ -30,6 +30,17 @@
             <a href="{{ route($route) }}" @class(['block rounded-lg px-3 py-2.5 font-medium', 'bg-slate-800 text-white' => request()->routeIs(...$active), 'text-slate-300' => ! request()->routeIs(...$active)])>{{ $label }}</a>
         @endforeach
         <button type="button" x-data x-show="! $store.install.installed" @click="more = false; $store.install.start()" class="block w-full rounded-lg bg-sky-950/60 px-3 py-2.5 text-left font-semibold text-sky-300">📲 Pasang di HP</button>
+        @auth('member')
+            <a href="{{ route('member.wallet') }}" class="flex items-center gap-2 rounded-lg px-3 py-2.5 font-bold text-amber-300"><x-poro-coin /> Dompet · {{ number_format(auth('member')->user()->coins, 0, ',', '.') }}</a>
+            <a href="{{ route('member.profile') }}" class="block rounded-lg px-3 py-2.5 font-medium text-pink-300">👤 {{ auth('member')->user()->display_name }}</a>
+            <form method="POST" action="{{ route('member.logout') }}">
+                @csrf
+                <button type="submit" class="block w-full rounded-lg px-3 py-2.5 text-left font-medium text-slate-300">Keluar dari akun</button>
+            </form>
+        @else
+            <a href="{{ route('member.login') }}" class="block rounded-lg px-3 py-2.5 font-medium text-pink-300">Masuk member</a>
+            <a href="{{ route('member.register') }}" class="block rounded-lg px-3 py-2.5 font-medium text-pink-300">Daftar member</a>
+        @endauth
         @auth('admin')
             <a href="{{ route('admin.dashboard') }}" class="block rounded-lg px-3 py-2.5 font-medium text-slate-300">Admin</a>
             <form method="POST" action="{{ route('admin.logout') }}">

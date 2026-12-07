@@ -37,6 +37,16 @@
         </div>
     </section>
 
+    @php $waitingMembers = \App\Models\Member::where('status', \App\Models\Member::WAITING)->count(); @endphp
+    <a href="{{ route('admin.members') }}" class="mt-3.5 flex items-center justify-between gap-3 rounded-2xl border border-pink-800 bg-pink-950/40 px-4 py-3 text-sm text-pink-100 transition hover:border-pink-600">
+        <span><span aria-hidden="true">👤</span> <b>Anggota</b>: setujui akun baru dan tautkan ke pemain</span>
+        @if ($waitingMembers > 0)
+            <span class="rounded-full bg-amber-500 px-2.5 py-0.5 text-xs font-extrabold text-slate-950">{{ $waitingMembers }} menunggu</span>
+        @else
+            <span aria-hidden="true">&rarr;</span>
+        @endif
+    </a>
+
     @if (session('status'))
         <p role="status" class="mt-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
             {{ session('status') }}

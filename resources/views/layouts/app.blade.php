@@ -100,6 +100,27 @@
 
                 <span class="mx-1 h-5 w-px bg-slate-800" aria-hidden="true"></span>
 
+                @auth('member')
+                    <a href="{{ route('member.wallet') }}" aria-label="Dompet Poro Coin"
+                       @class([
+                           'inline-flex items-center gap-1.5 rounded-full border border-amber-700/50 bg-amber-950/60 px-3 py-1.5 font-bold text-amber-300 hover:bg-amber-900/60',
+                           'border-amber-400!' => request()->routeIs('member.wallet'),
+                       ])>
+                        <x-poro-coin /> {{ number_format(auth('member')->user()->coins, 0, ',', '.') }}
+                    </a>
+                    <a href="{{ route('member.profile') }}" @if (request()->routeIs('member.profile')) aria-current="page" @endif
+                       @class([
+                           'inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 py-1 pl-1 pr-3 font-medium text-white hover:border-slate-500',
+                           'border-pink-500!' => request()->routeIs('member.profile'),
+                       ])>
+                        <span class="grid size-6 place-items-center rounded-full border-2 border-amber-700 bg-slate-800 text-xs font-extrabold" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth('member')->user()->display_name, 0, 1)) }}</span>
+                        {{ auth('member')->user()->display_name }}
+                    </a>
+                @else
+                    <a href="{{ route('member.login') }}" @class(['rounded-md px-2.5 py-1.5 font-medium text-slate-300 hover:text-white', 'text-white' => request()->routeIs('member.login')])>Masuk</a>
+                    <a href="{{ route('member.register') }}" class="rounded-md border border-pink-600 bg-pink-800 px-2.5 py-1.5 font-semibold text-white hover:bg-pink-700">Daftar</a>
+                @endauth
+
                 @auth('admin')
                     <a href="{{ route('admin.dashboard') }}"
                        @class([

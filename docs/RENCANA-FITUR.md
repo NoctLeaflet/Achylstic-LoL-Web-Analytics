@@ -40,8 +40,8 @@ Disusun 5 Desember 2026. Upload ke hosting dilakukan sekali di akhir, setelah se
 | 12 | Roulette tantangan (SELESAI dibuat dan dites, belum di-commit) | Ringan | Belum |
 | 13 | Roda hukuman (SELESAI dibuat dan dites, belum di-commit) dan nasib | Ringan | Belum |
 | 14 | (SELESAI dibuat dan dites, belum di-commit) Kuis tentang grup | Sedang | Belum |
-| 15 | Akun member: daftar, persetujuan admin, login, tautan ke pemain | Besar | Direncanakan |
-| 16 | Dompet koin: bonus harian dan mingguan, konversi poin tebakan, dana darurat | Sedang | Direncanakan |
+| 15 | (SELESAI dibuat dan dites, belum di-commit) Akun member: daftar, persetujuan admin, login, tautan ke pemain | Besar | Ya (jalankan `php artisan migrate`) |
+| 16 | (SELESAI dibuat dan dites, belum di-commit) Dompet koin: bonus harian dan mingguan, konversi poin tebakan, dana darurat | Sedang | Direncanakan |
 | 17 | Betting koin virtual di game teman | Besar | Direncanakan |
 | 18 | Aset region: beli, upgrade, klaim mingguan, perebutan lewat Duel Performa dan perisai | Besar | Direncanakan |
 | 19 | Integrasi akun: skor Tebak dan Kuis ikut akun, prediksi mingguan, dashboard pribadi | Sedang | Direncanakan |

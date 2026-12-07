@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Admin;
+use App\Models\Member;
 use App\Models\User;
 
 return [
@@ -49,6 +50,12 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
+
+        // Friends of the group. Separate from the admin login and without access to the admin area.
+        'member' => [
+            'driver' => 'session',
+            'provider' => 'members',
+        ],
     ],
 
     /*
@@ -77,6 +84,11 @@ return [
         'admins' => [
             'driver' => 'eloquent',
             'model' => Admin::class,
+        ],
+
+        'members' => [
+            'driver' => 'eloquent',
+            'model' => Member::class,
         ],
 
         // 'users' => [

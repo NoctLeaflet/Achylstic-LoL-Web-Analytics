@@ -21,8 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The only login on the site is the admin one: send visitors there, and send an
         // already logged-in admin who opens the login page on to the dashboard.
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
-        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        // Member pages (/akun) send visitors to the member login instead.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('akun*', 'dompet*') ? route('member.login') : route('admin.login'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->is('masuk', 'daftar') ? route('member.profile') : route('admin.dashboard'));
 
         // Behind a tunnel or reverse proxy (VS Code port forwarding, ngrok, Nginx...) the browser talks
         // https to the proxy while PHP only sees plain http. Without this, every generated URL (CSS, JS,
