@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Achylstic - Panduan update server tahap 34 sampai 39</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  .cover { background: #0a1030; color: #fff; border-radius: 14px; padding: 24px 28px; margin-bottom: 14px; border-left: 8px solid #34d399; }
+  .cover small { color: #6ee7b7; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; font-size: 8.5pt; }
+  .cover h1 { margin: 4px 0 6px; font-size: 23pt; }
+  .cover p { margin: 0; color: #cbd5e1; }
+  h2 { font-size: 13.5pt; margin: 18px 0 6px; color: #0f172a; border-bottom: 2px solid #34d399; padding-bottom: 3px; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 10px 0 3px; color: #047857; break-after: avoid; }
+  p { margin: 3px 0; }
+  ol, ul { margin: 3px 0 6px 20px; padding: 0; }
+  li { margin: 3px 0; }
+  .step { break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 9pt; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 9px 12px; border-radius: 8px; font-family: Consolas, monospace; font-size: 8.6pt; white-space: pre-wrap; word-break: break-all; margin: 5px 0; break-inside: avoid; }
+  .note { background: #fef3c7; border-left: 5px solid #f59e0b; padding: 7px 12px; border-radius: 6px; margin: 8px 0; break-inside: avoid; }
+  .warn { background: #fee2e2; border-left: 5px solid #dc2626; padding: 7px 12px; border-radius: 6px; margin: 8px 0; break-inside: avoid; }
+  .ok { background: #d1fae5; border-left: 5px solid #059669; padding: 7px 12px; border-radius: 6px; margin: 8px 0; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <small>Achylstic · achylstic.online</small>
+  <h1>Panduan update server</h1>
+  <p>Menaikkan tahap 34 sampai 39 ke hosting cPanel tanpa Terminal. Perkiraan waktu 15 sampai 20 menit.</p>
+</div>
+
+<h2>Yang perlu disiapkan</h2>
+<table>
+  <tr><th style="width:30%">Apa</th><th>Keterangan</th></tr>
+  <tr><td><code>achylstic-update-app.zip</code></td><td>Kode aplikasi (folder <code>app</code>, <code>config</code>, <code>resources</code>, <code>routes</code>, <code>database</code>, <code>vendor</code>, dan lainnya). Ada di folder <b>Downloads</b>. Diextract ke folder <code>achylstic</code>.</td></tr>
+  <tr><td><code>achylstic-update-public.zip</code></td><td>File publik (CSS dan JavaScript hasil build di folder <code>build</code>). Diextract ke <code>public_html</code>.</td></tr>
+  <tr><td>Akses</td><td>Login cPanel hostinggratis.id: <b>File Manager</b> dan <b>Cron Jobs</b>.</td></tr>
+  <tr><td>Lokasi di server</td><td>Aplikasi: <code>/home/achylstia8p4/achylstic</code>. Publik: <code>/home/achylstia8p4/public_html</code>.</td></tr>
+</table>
+
+<div class="warn"><b>Penting.</b> Kedua zip ini <b>tidak</b> berisi <code>.env</code>, folder <code>storage</code>, dan <code>public_html/.htaccess</code>, jadi password database, API key, backup, versi PHP, dan pengalihan HTTPS di server tidak tertimpa. Jangan pernah mengupload <code>achylstic-app.zip</code> lama (pemasangan pertama): isinya <code>.env</code> contoh.</div>
+
+<h2>Langkah-langkah</h2>
+
+<div class="step">
+<h3>1. Backup database dulu</h3>
+<p>Update ini menambah tabel dan kolom baru, jadi buat backup sekarang. Di cPanel buka <b>Cron Jobs</b>, tambah cron baru dengan jadwal <b>Once Per Minute</b> dan perintah:</p>
+<pre>cd /home/achylstia8p4/achylstic &amp;&amp; /opt/cpanel/ea-php83/root/usr/bin/php artisan db:backup &gt;&gt; storage/logs/sekali.log 2&gt;&amp;1</pre>
+<p>Tunggu 2 menit, lalu <b>hapus cron itu</b> (kalau tidak, backup terus berulang tiap menit). Cek file baru di <code>achylstic/storage/app/backups/</code> dan unduh ke komputermu sebagai cadangan.</p>
+</div>
+
+<div class="step">
+<h3>2. Upload dan extract kode aplikasi</h3>
+<ol>
+  <li>cPanel &rarr; <b>File Manager</b> &rarr; buka folder <code>achylstic</code> &rarr; <b>Upload</b> &rarr; pilih <code>achylstic-update-app.zip</code>.</li>
+  <li>Klik kanan file zip &rarr; <b>Extract</b> ke <code>/achylstic</code>. Kalau ditanya menimpa file, izinkan.</li>
+  <li>Setelah selesai, hapus file zip-nya.</li>
+</ol>
+</div>
+
+<div class="step">
+<h3>3. Upload dan extract file publik</h3>
+<ol>
+  <li>File Manager &rarr; buka folder <code>public_html</code> &rarr; <b>Upload</b> <code>achylstic-update-public.zip</code>.</li>
+  <li>Klik kanan &rarr; <b>Extract</b> ke <code>/public_html</code>, izinkan menimpa. Hapus zip-nya.</li>
+  <li>Pastikan <code>public_html/build/manifest.json</code> ada. Folder <code>build/assets</code> akan berisi file lama dan baru; itu normal.</li>
+</ol>
+</div>
+
+<div class="step">
+<h3>4. Terapkan database dan bersihkan cache tampilan</h3>
+<p>Tambah cron baru, jadwal <b>Once Per Minute</b>, perintah (satu baris):</p>
+<pre>cd /home/achylstia8p4/achylstic &amp;&amp; /opt/cpanel/ea-php83/root/usr/bin/php artisan migrate --force &gt;&gt; storage/logs/update.log 2&gt;&amp;1 &amp;&amp; /opt/cpanel/ea-php83/root/usr/bin/php artisan view:clear &gt;&gt; storage/logs/update.log 2&gt;&amp;1</pre>
+<p>Tunggu 2 menit, lalu <b>hapus cron-nya</b>. Buka <code>achylstic/storage/logs/update.log</code>: harus ada tiga baris migrasi berstatus DONE dan tidak ada tulisan error.</p>
+<table>
+  <tr><th style="width:42%">Migrasi yang dijalankan</th><th>Isi</th></tr>
+  <tr><td><code>2026_12_18_100000_create_gacha_tables</code></td><td>Tabel koleksi, riwayat tarikan gacha, kolom pity dan banner member</td></tr>
+  <tr><td><code>2026_12_19_100000_add_match_details</code></td><td>Kolom detail match dan data timeline</td></tr>
+  <tr><td><code>2026_12_19_110000_add_owner_to_players</code></td><td>Kolom pemilik untuk akun tambahan member</td></tr>
+</table>
+<div class="note">Perintah ini aman diulang. Kalau log menunjukkan error, <b>jangan lanjut</b>: lihat bagian &quot;Kalau ada masalah&quot; di bawah.</div>
+</div>
+
+<div class="step">
+<h3>5. Cek hasilnya</h3>
+<p>Buka <code>https://achylstic.online</code> dengan <b>Ctrl+F5</b>, lalu cek:</p>
+<ul>
+  <li>Profil pemain: tombol <b>Cari Champion</b> ada, tombol Tantang tidak ada; menu <b>Mastery</b> berbentuk kartu.</li>
+  <li><b>Seru &gt; Gacha</b> terbuka dan menampilkan saldo Poro Coin.</li>
+  <li>Halaman match: ada tombol <b>Timeline</b>; klik seorang pemain untuk melihat panel detailnya.</li>
+  <li>Rekap (profil &gt; Rekap season, <code>/bulanan</code>, <code>/rangkuman</code>): ada tombol simpan PNG/JPG. Rekap bulanan punya tombol Kembali.</li>
+  <li>Login admin: banner <b>Ruang kendali</b> muncul di Player, Member, dan Bank; halaman Member terbuka di tab Aktif.</li>
+  <li>Dompet: form pinjaman baru muncul setelah menekan <b>Pinjam koin</b>.</li>
+</ul>
+<div class="ok">Cron utama (<code>schedule:run</code> tiap menit) tidak perlu diubah. Perintah baru <code>riot:backfill-details</code> ikut berjalan otomatis tiap jam.</div>
+</div>
+
+<h2>Setelah update</h2>
+<ul>
+  <li><b>Match lama</b> belum punya detail laning, wards, dan timeline. Jadwal tiap jam melengkapinya 15 match per jalan. Untuk mempercepat, jalankan sekali lewat cron sekali-jalan (lalu hapus) beberapa kali:
+    <pre>cd /home/achylstia8p4/achylstic &amp;&amp; /opt/cpanel/ea-php83/root/usr/bin/php artisan riot:backfill-details --limit=30 &gt;&gt; storage/logs/sekali.log 2&gt;&amp;1</pre>
+    Perintah ini memakai kuota Riot API, jadi jangan dijalankan terlalu sering.</li>
+  <li><b>Harga naik:</b> wilayah 2,5 kali dan item toko 3 kali. Saldo member tidak berubah, jadi beri tahu anggota grup.</li>
+  <li><b>Akun tambahan (smurf):</b> tambahkan lewat Admin &gt; Member bila ada teman yang punya dua akun.</li>
+  <li>Unduh backup terbaru ke komputermu secara berkala, karena file backup berada di server yang sama.</li>
+</ul>
+
+<h2>Kalau ada masalah</h2>
+<table>
+  <tr><th style="width:34%">Gejala</th><th>Yang dilakukan</th></tr>
+  <tr><td>Halaman error 500</td><td>Buka <code>achylstic/storage/logs/laravel.log</code> (bagian paling bawah). Pastikan langkah 4 sudah dijalankan; izin file 644 dan folder 755.</td></tr>
+  <tr><td>Tampilan tanpa CSS atau tombol tidak berfungsi</td><td>Pastikan <code>public_html/build/manifest.json</code> ada dan zip publik sudah di-extract; tekan Ctrl+F5.</td></tr>
+  <tr><td>Perubahan tidak terlihat</td><td>Ulangi langkah 4 (<code>view:clear</code>), lalu Ctrl+F5.</td></tr>
+  <tr><td>Muncul error tabel atau kolom tidak ada</td><td>Migrasi belum jalan: ulangi langkah 4 dan baca <code>update.log</code>.</td></tr>
+  <tr><td>Login admin gagal setelah update</td><td>Folder <code>storage</code> dan <code>.env</code> tidak tersentuh update ini. Cek apakah file <code>.env</code> masih ada di folder <code>achylstic</code>.</td></tr>
+  <tr><td>Ingin membatalkan</td><td>Restore backup dari langkah 1 lewat phpMyAdmin (Import) dan upload ulang zip versi sebelumnya. Hubungi saya kalau perlu bantuan.</td></tr>
+</table>
+
+<div class="note">Hapus semua cron sekali-jalan setelah selesai. Yang harus tersisa hanya satu: <code>schedule:run</code> tiap menit.</div>
+
+</body>
+</html>

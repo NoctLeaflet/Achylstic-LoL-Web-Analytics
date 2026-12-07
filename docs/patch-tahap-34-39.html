@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Achylstic - Patch tahap 34 sampai 39</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; font-size: 10.3pt; line-height: 1.5; margin: 0; }
+  .cover { background: #0a1030; color: #fff; border-radius: 14px; padding: 26px 28px; margin-bottom: 16px; border-left: 8px solid #38bdf8; }
+  .cover small { color: #7dd3fc; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; font-size: 8.5pt; }
+  .cover h1 { margin: 4px 0 6px; font-size: 25pt; }
+  .cover p { margin: 0; color: #cbd5e1; }
+  .stats { display: flex; gap: 10px; margin: 12px 0 4px; }
+  .stats div { flex: 1; background: #f1f5f9; border-radius: 10px; padding: 8px 12px; font-size: 8.5pt; color: #475569; }
+  .stats b { display: block; font-size: 15pt; color: #0f172a; }
+  h2 { font-size: 14pt; margin: 18px 0 6px; color: #0f172a; border-bottom: 2px solid #38bdf8; padding-bottom: 3px; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 12px 0 3px; color: #0369a1; break-after: avoid; }
+  p { margin: 3px 0; }
+  ul { margin: 3px 0 6px 18px; padding: 0; }
+  li { margin: 2px 0; }
+  .card { break-inside: avoid; }
+  figure { margin: 8px 0 10px; break-inside: avoid; }
+  figure img { width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; display: block; }
+  figcaption { font-size: 8.5pt; color: #64748b; margin-top: 3px; text-align: center; }
+  .duo { display: flex; gap: 10px; }
+  .duo figure { flex: 1; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 9pt; }
+  .tag { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 8pt; font-weight: 700; color: #fff; vertical-align: middle; }
+  .new { background: #059669; } .chg { background: #d97706; } .del { background: #dc2626; }
+  .note { background: #fef3c7; border-left: 5px solid #f59e0b; padding: 7px 12px; border-radius: 6px; margin: 8px 0; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <small>Achylstic · LoL Guild Tracker</small>
+  <h1>Patch tahap 34 sampai 39</h1>
+  <p>Yang baru, yang diubah, dan yang dihilangkan sejak tahap 33. Semua perubahan sudah di-commit dan lulus 900 tes otomatis.</p>
+</div>
+
+<div class="stats">
+  <div><b>6</b>tahap (34-39)</div>
+  <div><b>900</b>tes otomatis lulus</div>
+  <div><b>3</b>migrasi database baru</div>
+  <div><b>1</b>package NPM baru</div>
+</div>
+
+<h2>Ringkasan</h2>
+<table>
+  <tr><th style="width:16%">Jenis</th><th>Isi</th></tr>
+  <tr><td><span class="tag new">BARU</span></td><td>Gacha Poro dan banner profil, detail match (laning, wards, per menit, spell, ping), Timeline match, Cari Champion, simpan Rekap sebagai PNG/JPG/WebM, akun tambahan per member, banner Ruang kendali di semua halaman admin.</td></tr>
+  <tr><td><span class="tag chg">DIUBAH</span></td><td>Menu Mastery jadi kartu dengan bar level, harga wilayah dan toko naik, toko hanya untuk membeli, form pinjam Bank disembunyikan dulu, tab Member mulai dari Aktif, Panduan dan profil member dirapikan, bar tab tanpa scrollbar.</td></tr>
+  <tr><td><span class="tag del">DIHILANGKAN</span></td><td>Tombol Tantang di profil pemain, tombol Compare per baris di scoreboard match, memasang gelar dan bingkai dari halaman Toko, avatar champion (dikembalikan ke huruf).</td></tr>
+</table>
+
+<h2>1. Yang baru</h2>
+
+<div class="card">
+<h3>Cari Champion di profil pemain (tahap 39) <span class="tag new">BARU</span></h3>
+<ul>
+  <li>Tombol baru <b>Cari Champion</b> membaca gaya main (damage, farming, vision, porsi assist) dan lane dari game yang tersimpan.</li>
+  <li>Ada tab untuk setiap lane: lane utama lebih dulu, lalu lane lain yang cocok dengan gayamu.</li>
+  <li>Kartu berisi ikon, chip lane dan tag, &quot;Top pick #N&quot; (urutan kecocokan di situs ini), dan label gaya main seperti &quot;Inisiator&quot; atau &quot;Peel to ADC&quot;. Kartu bisa diklik ke halaman champion.</li>
+  <li>Win rate, pick rate, dan ban rate sengaja tidak ditampilkan karena datanya milik pemain lain.</li>
+</ul>
+<figure><img src="patch-gambar/cari-champion.jpg" alt=""><figcaption>Cari Champion: tab lane, label gaya main, kartu bisa diklik</figcaption></figure>
+</div>
+
+<div class="card">
+<h3>Gacha Poro dan banner profil (tahap 36) <span class="tag new">BARU</span></h3>
+<ul>
+  <li>Menu <b>Seru &gt; Gacha</b>: 1 tarikan 300 Poro Coin, 10 tarikan 2.700 koin dengan minimal 1 hasil Langka.</li>
+  <li>Peluang: Biasa 70%, Langka 22%, Epik 7%, Legendaris 1%. Pity: tarikan ke-60 pasti Legendaris. Duplikat mengembalikan koin.</li>
+  <li>Hasil berupa ikon profil dan banner skin champion. Banner tampil di bagian atas profil. Pembukaan hasil dibuat dengan animasi berdebar.</li>
+</ul>
+<figure><img src="patch-gambar/gacha.jpg" alt=""><figcaption>Halaman Gacha Poro</figcaption></figure>
+</div>
+
+<div class="card">
+<h3>Simpan Rekap sebagai gambar atau video <span class="tag new">BARU</span></h3>
+<ul>
+  <li>Rekap season, Rekap bulanan, dan Rangkuman minggu ini bisa disimpan sebagai <b>PNG</b>, <b>JPG</b>, atau <b>WebM</b> (video 4 detik).</li>
+  <li>Rekap bulanan: tombol <b>&quot;Semua kartu jadi 1 file&quot;</b> membuat satu lembar berisi semua kartu, dan tiap kartu punya tombol simpan sendiri. Halaman ini juga sekarang punya tombol <b>Kembali</b>.</li>
+  <li>Dibuat di browser pengunjung dengan package <code>html-to-image</code>; server tidak dipakai. WebM tidak tersedia di Safari.</li>
+</ul>
+<div class="duo">
+  <figure><img src="patch-gambar/rekap-simpan.jpg" alt=""><figcaption>Tombol Simpan kartu di bawah Rekap</figcaption></figure>
+  <figure><img src="patch-gambar/rekap-bulanan.jpg" alt=""><figcaption>Rekap bulanan dengan Kembali dan tombol simpan per kartu</figcaption></figure>
+</div>
+</div>
+
+<div class="card">
+<h3>Match lebih lengkap dan Timeline (tahap 37) <span class="tag new">BARU</span></h3>
+<ul>
+  <li>Panel pemain di halaman match kini punya Laning phase (selisih CS, gold, XP, level di menit 15), Wards, statistik per menit, Spell casted, dan Pings.</li>
+  <li>Tombol <b>Timeline</b> membuka selisih gold per menit, objektif (naga, Baron, Herald, grub, turret, inhibitor), daftar kill, dan peta kill.</li>
+  <li>Match lama dilengkapi otomatis: perintah <code>riot:backfill-details</code> dijadwalkan tiap jam (15 match per jalan).</li>
+  <li>Grafik Per jam dan heatmap di leaderboard punya tooltip menang, kalah, dan winrate.</li>
+</ul>
+<figure><img src="patch-gambar/match-timeline.jpg" alt=""><figcaption>Halaman match dengan tombol Timeline (data demo ini belum punya timeline)</figcaption></figure>
+</div>
+
+<div class="card">
+<h3>Akun tambahan per member (tahap 37) <span class="tag new">BARU</span></h3>
+<ul>
+  <li>Satu member bisa punya akun tambahan (smurf). Admin menambahkannya di Admin &gt; Member; akun utama tetap dipakai untuk taruhan dan wilayah.</li>
+  <li>Akun tambahan tampil di profil member dan bisa disembunyikan dari leaderboard.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Banner Ruang kendali di semua halaman admin <span class="tag new">BARU</span></h3>
+<ul>
+  <li>Kartu kesehatan (Penjadwal, API Key Riot, Sinkron manual, Backup database) kini selalu tampil di Player, Member, dan Bank.</li>
+</ul>
+<figure><img src="patch-gambar/admin-member.jpg" alt=""><figcaption>Halaman Member dengan banner Ruang kendali dan tab Aktif, Menunggu, Nonaktif</figcaption></figure>
+</div>
+
+<h2 class="pb">2. Yang diubah</h2>
+
+<div class="card">
+<h3>Menu Mastery <span class="tag chg">DIUBAH</span></h3>
+<ul>
+  <li>Dari daftar menjadi kartu: champion teratas besar (&quot;Champion utama&quot;), lencana level berwarna di ikon, bar poin dibanding champion teratas, total poin di judul.</li>
+</ul>
+<figure><img src="patch-gambar/mastery.jpg" alt=""><figcaption>Champion mastery versi kartu</figcaption></figure>
+</div>
+
+<div class="card">
+<h3>Ekonomi: harga naik <span class="tag chg">DIUBAH</span></h3>
+<ul>
+  <li>Harga wilayah naik 2,5 kali (kenaikan per wilayah 0,40; pemasukan tetap). Harga item toko naik 3 kali.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Bank Poro: form pinjam disembunyikan <span class="tag chg">DIUBAH</span></h3>
+<ul>
+  <li>Di Dompet, form pinjaman tidak langsung tampil. Member menekan tombol <b>Pinjam koin</b> dulu.</li>
+</ul>
+<figure><img src="patch-gambar/dompet-bank.jpg" alt=""><figcaption>Dompet dengan tombol Pinjam koin</figcaption></figure>
+</div>
+
+<div class="card">
+<h3>Perubahan kecil lainnya <span class="tag chg">DIUBAH</span></h3>
+<ul>
+  <li><b>Admin &gt; Member:</b> halaman langsung terbuka di tab Aktif; urutan tab Aktif, Menunggu, Nonaktif.</li>
+  <li><b>Toko hanya untuk membeli:</b> memasang gelar dan bingkai pindah ke Pengaturan profil (ikon roda gigi &gt; tab Gelar dan bingkai).</li>
+  <li><b>Ikon profil:</b> hanya ikon yang dimiliki (ikon starter 1-6 gratis); banner dipilih dari koleksi.</li>
+  <li><b>Belajar &gt; Panduan (tahap 34):</b> istilah dikelompokkan, 8 kartu &quot;Kesalahan yang sering dilakukan&quot;, kartu role dengan pop-up.</li>
+  <li><b>Profil member (tahap 35):</b> kotak Wilayahku jadi kartu bergambar; Taruhan dan Riwayat koin ditumpuk.</li>
+  <li>Bar tab di menu Seru, Belajar, Admin, dan Peringkat tidak lagi menampilkan scrollbar.</li>
+</ul>
+<figure><img src="patch-gambar/profil.jpg" alt=""><figcaption>Profil pemain: tombol Tantang diganti Cari Champion</figcaption></figure>
+</div>
+
+<h2>3. Yang dihilangkan</h2>
+<table>
+  <tr><th style="width:36%">Yang hilang</th><th>Keterangan</th></tr>
+  <tr><td>Tombol <b>Tantang</b> di profil pemain</td><td>Halaman Duel tetap ada dan bisa dibuka dari menu.</td></tr>
+  <tr><td>Tombol <b>Compare</b> per baris di scoreboard match</td><td>Dianggap membingungkan. <b>Compare lane</b> di bagian atas halaman tetap ada.</td></tr>
+  <tr><td>Memasang gelar dan bingkai dari <b>Toko</b></td><td>Pindah ke Pengaturan profil. Toko hanya untuk membeli.</td></tr>
+  <tr><td>Avatar berupa gambar champion</td><td>Diganti ikon profil yang dimiliki; avatar champion lama dikembalikan ke huruf.</td></tr>
+  <tr><td>Tulisan &quot;ambil screenshot&quot; di Rekap</td><td>Diganti tombol simpan gambar.</td></tr>
+</table>
+
+<h2>4. Catatan teknis</h2>
+<ul>
+  <li><b>Database:</b> 3 migrasi baru (tabel gacha dan koleksi, kolom detail match dan timeline, kolom pemilik akun tambahan). Wajib <code>migrate --force</code> di server.</li>
+  <li><b>Package baru:</b> <code>html-to-image</code> (NPM, hanya di sisi browser, sudah ikut di folder <code>build</code>).</li>
+  <li><b>Tidak ada pengaturan <code>.env</code> baru.</b></li>
+  <li><b>Penjadwal:</b> perintah baru <code>riot:backfill-details</code> tiap jam berjalan lewat cron utama yang sudah ada.</li>
+</ul>
+
+</body>
+</html>
