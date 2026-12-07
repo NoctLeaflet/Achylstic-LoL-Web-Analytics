@@ -57,6 +57,12 @@ class LearnTest extends TestCase
                     'gold' => ['base' => 800, 'total' => 3000, 'sell' => 2100, 'purchasable' => true],
                     'from' => [1038, 1038], 'into' => [], 'tags' => ['Damage', 'OnHit'], 'maps' => ['11' => true],
                 ],
+                // Data Dragon repeats some items under a higher id with another price; the list must show it once.
+                '323302' => [
+                    'name' => 'Terminus', 'plaintext' => '', 'depth' => 3, 'description' => '',
+                    'gold' => ['base' => 800, 'total' => 3200, 'sell' => 2240, 'purchasable' => true],
+                    'from' => [1038, 1038], 'into' => [], 'tags' => ['Damage', 'OnHit'], 'maps' => ['11' => true],
+                ],
                 '1038' => [
                     'name' => 'B. F. Sword', 'depth' => 1, 'description' => '', 'gold' => ['base' => 1300, 'total' => 1300, 'sell' => 910, 'purchasable' => true],
                     'from' => [], 'into' => [3302], 'tags' => ['Damage'], 'maps' => ['11' => true],
@@ -170,7 +176,9 @@ class LearnTest extends TestCase
         $response = $this->get('/belajar/item')->assertOk()->assertSee('Belum ada item yang dipilih')->assertDontSee('Cara kerjanya');
 
         $this->assertNull($response->viewData('selected'));
+        // The repeated Terminus (id 323302) is dropped; the base one stays.
         $this->assertSame(['Terminus'], array_column($response->viewData('list'), 'name'));
+        $this->assertSame([3302], array_column($response->viewData('list'), 'id'));
     }
 
     public function test_unknown_item_is_not_found(): void

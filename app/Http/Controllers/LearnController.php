@@ -85,6 +85,9 @@ class LearnController extends Controller
 
         $list = collect($items)
             ->filter(fn (array $item) => $item['finished'] || $item['boots'])
+            // Data Dragon lists some items again under a higher id (another mode's variant, other price): show the base one only.
+            ->sortBy('id')
+            ->unique('name')
             ->map(fn (array $item) => $item + [
                 'filters' => collect(self::ITEM_FILTERS)
                     ->filter(fn (array $filter) => array_intersect($filter[1], $item['tags']) !== [])
