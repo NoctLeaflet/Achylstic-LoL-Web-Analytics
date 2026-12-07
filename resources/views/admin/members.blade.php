@@ -106,6 +106,10 @@
                             <button class="{{ $btn }} border-slate-700 bg-slate-900 text-slate-200">Reset password</button></form>
                         <form method="POST" action="{{ route('admin.members.deactivate', $member) }}">@csrf
                             <button class="{{ $btn }} border-rose-800 bg-rose-950 text-rose-200">Nonaktifkan</button></form>
+                    @elseif ($member->status === \App\Models\Member::REJECTED)
+                        {{-- A rejected sign-up has no data worth keeping, so the only action is to delete it. --}}
+                        <form method="POST" action="{{ route('admin.members.destroy', $member) }}" onsubmit="return confirm('Hapus akun {{ e($member->display_name) }} secara permanen?')">@csrf @method('DELETE')
+                            <button class="{{ $btn }} border-rose-700 bg-rose-900 text-rose-100">Hapus</button></form>
                     @else
                         <form method="POST" action="{{ route('admin.members.reactivate', $member) }}">@csrf
                             <button class="{{ $btn }} border-emerald-600 bg-emerald-900 text-emerald-100">Aktifkan lagi</button></form>

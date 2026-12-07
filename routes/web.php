@@ -139,6 +139,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('anggota/{member}/tolak', [AdminMemberController::class, 'reject'])->name('members.reject');
         Route::post('anggota/{member}/nonaktifkan', [AdminMemberController::class, 'deactivate'])->name('members.deactivate');
         Route::post('anggota/{member}/aktifkan', [AdminMemberController::class, 'reactivate'])->name('members.reactivate');
+        Route::delete('anggota/{member}', [AdminMemberController::class, 'destroy'])->name('members.destroy');
         Route::patch('anggota/{member}/tautan', [AdminMemberController::class, 'link'])->name('members.link');
         Route::post('anggota/{member}/akun-tambahan', [AdminMemberController::class, 'addPlayer'])->name('members.alts.add');
         Route::delete('anggota/{member}/akun-tambahan/{player}', [AdminMemberController::class, 'removePlayer'])->name('members.alts.remove');

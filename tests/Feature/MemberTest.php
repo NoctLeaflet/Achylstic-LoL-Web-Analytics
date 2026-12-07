@@ -206,6 +206,21 @@ class MemberTest extends TestCase
         $this->assertSame(Member::REJECTED, $waiting->fresh()->status);
     }
 
+    public function test_a_rejected_account_can_be_deleted_but_no_other_status(): void
+    {
+        $this->actingAs($this->admin(), 'admin');
+        $rejected = $this->member(Member::REJECTED, 'nope');
+        $inactive = $this->member(Member::INACTIVE, 'sleepy');
+
+        $this->get('/admin/anggota?tab=nonaktif')->assertOk()->assertSee('Hapus')->assertSee('Aktifkan lagi');
+
+        $this->delete("/admin/anggota/{$inactive->id}")->assertRedirect();
+        $this->assertNotNull(Member::find($inactive->id));
+
+        $this->delete("/admin/anggota/{$rejected->id}")->assertRedirect();
+        $this->assertNull(Member::find($rejected->id));
+    }
+
     public function test_a_player_belongs_to_one_account_only(): void
     {
         $this->actingAs($this->admin(), 'admin');

@@ -75,6 +75,19 @@ class MemberController extends Controller
         return $this->back($member->display_name.' diaktifkan lagi.', 'nonaktif');
     }
 
+    /** Removes a rejected sign-up for good. Only rejected accounts qualify; active or inactive ones are never deleted. */
+    public function destroy(Member $member): RedirectResponse
+    {
+        if ($member->status !== Member::REJECTED) {
+            return $this->back('Hanya akun yang ditolak yang bisa dihapus.', 'nonaktif');
+        }
+
+        $name = $member->display_name;
+        $member->delete();
+
+        return $this->back('Akun '.$name.' dihapus.', 'nonaktif');
+    }
+
     public function link(Request $request, Member $member): RedirectResponse
     {
         $data = $request->validate([

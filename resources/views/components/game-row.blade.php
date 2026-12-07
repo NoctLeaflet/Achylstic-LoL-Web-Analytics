@@ -61,7 +61,8 @@
         @endif
     </div>
 
-    <div class="min-w-0 flex-1">
+    {{-- On a phone the row wraps; the minimum width keeps this block from being squeezed into a thin column. --}}
+    <div class="min-w-[9rem] flex-1 sm:min-w-0">
         <p class="text-xl font-extrabold tabular-nums text-white">
             {{ $g['kills'] }} <span class="text-slate-500">/</span>
             <span class="text-rose-300">{{ $g['deaths'] }}</span> <span class="text-slate-500">/</span>
@@ -71,7 +72,7 @@
             {{ \App\Support\Format::number($g['kda'], 1) }} KDA · {{ \App\Support\Format::number($g['cs_per_min'], 1) }} CS/m · {{ $g['kp'] }}% KP
         </p>
         @if ($detailed)
-            <div class="mt-1.5 flex gap-0.5">
+            <div class="mt-1.5 flex flex-wrap gap-0.5">
                 @foreach ($g['items'] as $item)
                     <x-item-icon :id="$item" size="size-6" />
                 @endforeach

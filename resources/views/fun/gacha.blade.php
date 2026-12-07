@@ -30,7 +30,9 @@
         @endforeach
     </nav>
 
-    @error('gacha') <p role="alert" class="mb-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{{ $message }}</p> @enderror
+    @if ($errors->any())
+        <p role="alert" class="mb-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{{ $errors->first('gacha') ?: 'Tarikan gagal. Coba lagi.' }}</p>
+    @endif
 
     {{-- Tarik --}}
     @if ($tab === 'tarik')
@@ -42,7 +44,7 @@
                 </div>
 
                 @if ($member)
-                    <form method="POST" action="{{ route('fun.gacha.pull') }}" class="mt-3 grid grid-cols-2 gap-2.5" x-data="{ busy: false }" @submit="busy = true">
+                    <form method="POST" action="{{ route('fun.gacha.pull') }}" class="mt-3 grid grid-cols-2 gap-2.5" x-data="{ busy: false }" @submit="if (busy) { $event.preventDefault() } else { setTimeout(() => busy = true) }">
                         @csrf
                         <button type="submit" name="count" value="1" x-bind:disabled="busy" @disabled($member->coins < $cost)
                                 class="rounded-2xl border border-violet-500 bg-violet-800 px-3 py-3 font-extrabold text-white transition enabled:hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50">
