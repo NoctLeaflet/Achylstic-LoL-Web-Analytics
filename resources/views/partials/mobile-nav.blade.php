@@ -11,13 +11,15 @@
         ['champions', 'Champion', ['champions']],
         ['builds', 'Build', ['builds', 'builds.show']],
         ['compare', 'Compare', ['compare']],
+        ['learn', 'Belajar LoL', ['learn', 'learn.*']],
+        ['fun', 'Seru-seruan', ['fun', 'fun.*']],
         ['summary', 'Kartu rangkuman', ['summary']],
         ['duel', 'Duel 1 lawan 1', ['duel']],
         ['formation', 'Formasi 5 terbaik', ['formation']],
         ['challenges', 'Tantangan mingguan', ['challenges']],
         ['monthly', 'Rekap bulanan', ['monthly']],
     ];
-    $inMore = request()->routeIs('champions', 'builds', 'builds.show', 'compare', 'summary', 'duel', 'draft', 'formation', 'challenges', 'monthly', 'admin.*');
+    $inMore = request()->routeIs('champions', 'builds', 'builds.show', 'compare', 'summary', 'duel', 'draft', 'formation', 'challenges', 'monthly', 'learn', 'learn.*', 'fun', 'fun.*', 'admin.*');
 @endphp
 
 <div class="sm:hidden" x-data="{ more: false }" @keydown.escape.window="more = false">

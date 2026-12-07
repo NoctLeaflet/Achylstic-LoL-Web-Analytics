@@ -12,8 +12,10 @@ use App\Http\Controllers\DraftController;
 use App\Http\Controllers\DuelController;
 use App\Http\Controllers\DuoController;
 use App\Http\Controllers\FormationController;
+use App\Http\Controllers\FunController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeaderboardController;
+use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LiveController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MatchListController;
@@ -41,6 +43,24 @@ Route::get('/bulanan', MonthlyController::class)->name('monthly');
 Route::get('/champions', ChampionController::class)->name('champions');
 Route::get('/builds', [BuildController::class, 'index'])->name('builds');
 Route::get('/builds/{championId}', [BuildController::class, 'show'])->whereNumber('championId')->name('builds.show');
+// General knowledge: champions, items and runes come from Data Dragon (cached), not from the database.
+Route::get('/belajar', [LearnController::class, 'hub'])->name('learn');
+Route::get('/belajar/champion', [LearnController::class, 'champions'])->name('learn.champions');
+Route::get('/belajar/champion/{championId}', [LearnController::class, 'champion'])->whereNumber('championId')->name('learn.champion');
+Route::get('/belajar/item/{itemId?}', [LearnController::class, 'items'])->whereNumber('itemId')->name('learn.items');
+Route::get('/belajar/rune', [LearnController::class, 'runes'])->name('learn.runes');
+Route::get('/belajar/panduan', [LearnController::class, 'guide'])->name('learn.guide');
+// Games for the group. No login: a friend picks their name once (cookie) and the scores are on the honor system.
+Route::get('/seru', [FunController::class, 'hub'])->name('fun');
+Route::get('/seru/roulette', [FunController::class, 'roulette'])->name('fun.roulette');
+Route::get('/seru/roda', [FunController::class, 'wheel'])->name('fun.wheel');
+Route::get('/seru/kuis', [FunController::class, 'quiz'])->name('fun.quiz');
+Route::post('/seru/kuis', [FunController::class, 'answer'])->name('fun.quiz.answer');
+Route::get('/seru/tebak', [FunController::class, 'guessing'])->name('fun.guess');
+Route::get('/seru/tebak/papan', [FunController::class, 'board'])->name('fun.board');
+Route::post('/seru/tebak/pemain', [FunController::class, 'choose'])->name('fun.choose');
+Route::get('/seru/tebak/{mode}/gambar', [FunController::class, 'image'])->name('fun.image');
+Route::post('/seru/tebak/{mode}', [FunController::class, 'submit'])->name('fun.submit');
 // Matches are addressed by their Riot match id, e.g. /matches/SG2_123456789
 Route::get('/matches/{gameMatch:match_id}', MatchController::class)->name('matches.show');
 

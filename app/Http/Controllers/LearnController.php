@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\Learn\ChampionGroup;
+use App\Services\Learn\ItemText;
+use App\Services\Learn\ItemUsage;
+use App\Services\Riot\DataDragonService;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * "Belajar": general League of Legends knowledge. Champions, items and runes
+ * come from Data Dragon (cached); terms and role guides are in config/belajar.php.
+ */
+class LearnController extends Controller
+{
+    /** Champions drawn on the cards of the start page. */
+    private const CARD_CHAMPIONS = ['champions' => 'Ahri', 'items' => 'Ornn', 'guide' => 'Garen'];
+
+    /** Filters of the item list: label => Data Dragon tags. */
+    private const ITEM_FILTERS = [
+        'damage' => ['Damage', ['Damage', 'CriticalStrike', 'AttackSpeed', 'ArmorPenetration', 'LifeSteal', 'OnHit']],
+        'sihir' => ['Sihir', ['SpellDamage', 'MagicPenetration']],
+        'pertahanan' => ['Pertahanan', ['Armor', 'SpellBlock', 'Health', 'Tenacity']],
+        'sepatu' => ['Sepatu', ['Boots']],
+        'support' => ['Support', ['GoldPer', 'Vision']],
+    ];
+
+    public function __construct(private readonly DataDragonService $ddragon) {}
+
+    public function hub(): View
+    {
+        $champions = array_values($this->ddragon->learnChampions());
+        $terms = config('belajar.terms');
+        $day = (int) now()->format('z');
+
+        return view('learn.hub', [
+            'championCount' => count($champions),
+            'cards' => self::CARD_CHAMPIONS,
+            'term' => $terms[$day % max(count($terms), 1)] ?? null,
+            // The same champion all day, a different one tomorrow.
+            'champion' => $champions === [] ? null : $champions[($day * 7) % count($champions)],
+        ]);
+    }
+
+    public function champions(): View
+    {
+        $champions = array_values($this->ddragon->learnChampions());
+
+        return view('learn.champions', [
+            'champions' => $champions,
+            'roles' => collect($champions)->pluck('tags')->flatten()->unique()->sort()->values()->all(),
+        ]);
+    }
+
+    public function champion(int $championId, ChampionGroup $group): View
+    {
+        $champion = $this->ddragon->learnChampion($championId);
+
+        abort_if($champion === null, 404);
+
+        return view('learn.champion', [
+            'champion' => $champion,
+            'players' => $group->players($championId),
+        ]);
+    }
+
+    public function items(ItemText $text, ItemUsage $usage, ?int $itemId = null): View
+    {
+        $items = $this->ddragon->learnItems();
+        $explained = config('belajar.items');
+
+        $selected = $items[$itemId ?? 0] ?? null;
+
+        abort_if($itemId !== null && $selected === null && $items !== [], 404);
+
+        // The first item with an explanation opens when none is asked for.
+        $selected ??= $items[array_key_first(array_filter($explained, fn ($e, $id) => isset($items[$id]), ARRAY_FILTER_USE_BOTH)) ?? array_key_first($items)] ?? null;
+
+        $list = collect($items)
+            ->filter(fn (array $item) => $item['finished'] || $item['boots'])
+            ->map(fn (array $item) => $item + [
+                'filters' => collect(self::ITEM_FILTERS)
+                    ->filter(fn (array $filter) => array_intersect($filter[1], $item['tags']) !== [])
+                    ->keys()
+                    ->all(),
+                'explained' => isset($explained[$item['id']]),
+            ])
+            ->sortBy('name')
+            ->values()
+            ->all();
+
+        return view('learn.items', [
+            'list' => $list,
+            'filters' => array_map(fn (array $filter) => $filter[0], self::ITEM_FILTERS),
+            'selected' => $selected,
+            'parts' => $selected ? array_map(fn (int $id) => $items[$id] ?? null, array_values(array_unique($selected['from']))) : [],
+            'upgrades' => $selected ? array_values(array_filter(array_map(fn (int $id) => $items[$id] ?? null, $selected['into']))) : [],
+            'partCounts' => $selected ? array_count_values($selected['from']) : [],
+            'text' => $selected ? $text->parse($selected['description']) : null,
+            'how' => $selected ? ($explained[$selected['id']] ?? null) : null,
+            'usage' => $selected ? $usage->forItem($selected['id']) : null,
+            'usageGames' => $usage->games(),
+            'minUses' => ItemUsage::MIN_USES,
+            'hard' => collect($explained)->keys()->filter(fn ($id) => isset($items[$id]))->map(fn ($id) => $items[$id])->values()->all(),
+        ]);
+    }
+
+    public function runes(Request $request): View
+    {
+        $trees = $this->ddragon->learnRunes();
+        $tree = collect($trees)->firstWhere('id', (int) $request->query('tree')) ?? ($trees[0] ?? null);
+
+        return view('learn.runes', ['trees' => $trees, 'tree' => $tree]);
+    }
+
+    public function guide(): View
+    {
+        return view('learn.guide', [
+            'terms' => config('belajar.terms'),
+            'roles' => config('belajar.roles'),
+        ]);
+    }
+}

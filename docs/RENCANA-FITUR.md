@@ -35,6 +35,16 @@ Disusun 5 Desember 2026. Upload ke hosting dilakukan sekali di akhir, setelah se
 | 7k | Revisi: tampilan baru Admin dan Login | Sedang | Diterapkan dan di-commit |
 | 8 | Upload ke achylstic.online dan cek akhir | Ringan | Diunggah 2026-12-05, halaman publik sudah dicek |
 | 9 | Kata Pelatih: saran dan celetukan di halaman Pemain | Sedang | Diunggah 2026-12-05, halaman pemain sudah dicek |
+| 10 | Belajar: ensiklopedia champion, kamus item dan rune, glosarium dan panduan pemula | Sedang | Selesai dibuat dan dites (675 test hijau), belum di-commit dan diunggah |
+| 11 | Tebak Champion harian (SELESAI dibuat dan dites, belum di-commit) dengan papan skor teman | Sedang | Belum |
+| 12 | Roulette tantangan (SELESAI dibuat dan dites, belum di-commit) | Ringan | Belum |
+| 13 | Roda hukuman (SELESAI dibuat dan dites, belum di-commit) dan nasib | Ringan | Belum |
+| 14 | (SELESAI dibuat dan dites, belum di-commit) Kuis tentang grup | Sedang | Belum |
+| 15 | Akun member: daftar, persetujuan admin, login, tautan ke pemain | Besar | Direncanakan |
+| 16 | Dompet koin: bonus harian dan mingguan, konversi poin tebakan, dana darurat | Sedang | Direncanakan |
+| 17 | Betting koin virtual di game teman | Besar | Direncanakan |
+| 18 | Aset region: beli, upgrade, klaim mingguan, perebutan lewat Duel Performa dan perisai | Besar | Direncanakan |
+| 19 | Integrasi akun: skor Tebak dan Kuis ikut akun, prediksi mingguan, dashboard pribadi | Sedang | Direncanakan |
 
 Urutannya dari yang ringan dan cepat terasa. Tahap boleh dilewati atau ditukar.
 
@@ -104,3 +114,51 @@ Contoh tampilan: [admin.html](mockups/admin.html) (tambahkan `?login` untuk hala
 ### 9. Kata Pelatih
 Contoh tampilan: [saran.html](mockups/saran.html). Usulan: 20 game terakhir dibandingkan dengan lawan satu lane; paling banyak tiga kelemahan (war bersama, CS, jumlah mati, vision, damage) dengan celetukan dan langkah latihan, plus satu pujian; minimal 10 game; ARAM dan remake tidak dihitung; support tidak dinilai CS dan damage. Ditambah kartu tips untuk role utama (role terbanyak di 20 game itu), empat tips per role. Letak: tombol "Saran Pelatih" di halaman Pemain yang membuka pop-up seperti Mastery dan Achievement. Disetujui dan diterapkan (`PlayerCoach`, `config/coach.php`, `partials/coach.blade.php`). Sebuah angka disebut kelemahan kalau tertinggal minimal 10% dari lawan lane. Tanpa migrasi.
 Revisi: kalau tidak ada kelemahan, tampil satu kartu "Bisa diasah" (angka yang paling tipis keunggulannya atau tertinggal sedikit) dengan celetukan halus dan saran.
+
+### 10. Belajar
+Contoh tampilan: [belajar.html](mockups/belajar.html). Usulan: satu menu "Belajar" dengan halaman awal `/belajar` dan tiga bagian.
+- **Ensiklopedia champion** (`/belajar/champion` dan `/belajar/champion/{id}`): daftar dengan cari dan filter peran, lalu halaman tiap champion berisi passive dan empat skill, statistik dasar, cerita singkat, tips bermain dan tips melawan dari Data Dragon, serta kartu "Di grup kita" (siapa yang memainkannya, dari data sendiri). Menyambung ke halaman Build.
+- **Kamus item dan rune** (`/belajar/item`): item dengan harga, resep, dan efek; rune per pohon. Ada pencarian. Revisi: item yang efeknya sulit dipahami (Terminus, Sterak's Gage, Zhonya's Hourglass, Guardian Angel, Liandry's Torment, Heartsteel) punya kotak "💡 Cara kerjanya" berisi penjelasan bahasa mudah, contoh kejadian, dan item cocok untuk siapa. Teksnya ditulis sendiri di `config/belajar.php` (kunci: id item) dan sengaja tanpa angka yang berubah tiap patch. Alasannya: deskripsi Data Dragon sering tidak membawa angka (misalnya Terminus menulis "0 magic damage"), jadi angka yang kosong ditandai "ada di dalam game". Item tanpa penjelasan hanya menampilkan teks Riot. Bagian "Champion yang sering memakainya" dihitung dari semua peserta di match yang tersimpan (bukan hanya teman): champion, jumlah game, dan winrate, tampil kalau item dipakai minimal 5 kali, ditambah teman yang pernah membelinya.
+- **Glosarium dan panduan pemula** (`/belajar/panduan`): arti istilah (gank, CS, wave, tempo, dst.) dan panduan singkat per role. Isi ditulis sendiri di `config/belajar.php`.
+Data dari Data Dragon berbahasa Indonesia (`id_ID`, sudah dicek tersedia, dengan cadangan `en_US`), di-cache seperti data lain, tanpa API key dan tanpa tabel baru. Daftar tier champion dan build global tetap tidak dibuat (di luar cakupan CLAUDE.md).
+
+### 11. Tebak Champion harian
+Satu tebakan baru tiap hari (waktu WIB), dengan beberapa mode (ikon skill, splash yang di-zoom, petunjuk bertahap). Jawaban dicek di server, tidak dikirim ke browser. Papan skor teman: pemain memilih namanya dari daftar grup tanpa login (jujur-jujuran), skor disimpan di tabel baru sehingga perlu `migrate` saat upload. Perlu diputuskan: mode apa saja, cara hitung skor, dan pembatasan percobaan.
+
+### 12. Roulette tantangan
+Putar untuk mendapat champion, role, dan aturan aneh untuk game berikutnya (misalnya "tanpa Flash"), bisa dibagikan lewat link. Daftar aturan ada di `config/fun.php` supaya mudah ditambah. Tanpa database.
+
+### 13. Roda hukuman dan nasib
+Roda putar dengan hukuman lucu yang bisa ditambah di `config/fun.php`. Saran "korban" diambil dari data (kalah beruntun terbanyak atau paling sering mati minggu ini). Tanpa database.
+
+### 14. Kuis tentang grup
+Sepuluh pertanyaan dari data kalian (misalnya siapa yang paling sering mati minggu ini), empat pilihan, jawaban dihitung dari match asli. Skor ikut papan skor milik tahap 11, jadi dikerjakan sesudahnya.
+
+## Rencana akun member dan ekonomi koin (tahap 15 sampai 19)
+Ide dari pemilik, disepakati arahnya pada 2026-12-07. Aturan dasar: **koin virtual saja, tanpa uang asli** (taruhan uang asli melanggar hukum dan kebijakan Riot). Tiap tahap tetap dimulai dari contoh tampilan.
+
+### 15. Akun member
+Member mendaftar (username, nama profil, password), admin menyetujui (status menunggu, disetujui, ditolak, nonaktif), lalu akun aktif. Login terpisah dari admin (guard sendiri) dan tidak punya akses ke area admin. Password di-hash, percobaan login dibatasi, lupa password direset admin (tanpa email). Hanya admin yang bisa menautkan akun ke pemain; satu pemain untuk satu akun. Perlu `migrate`.
+
+### 16. Dompet koin
+Koin awal, bonus harian (klaim sekali sehari, ada streak), bonus mingguan, poin Tebak dan Kuis dikonversi jadi koin, dana darurat kecil sekali seminggu kalau hampir bangkrut. Semua koin masuk dan keluar dicatat di satu riwayat transaksi. Pemasukan pasif dibuat lebih kecil dari pemasukan aktif.
+
+### 17. Betting
+Taruhan menang atau kalah di game teman yang sedang berjalan (memakai halaman Live), dengan batas waktu beberapa menit pertama. Pembayaran lewat kolam taruhan (pemenang membagi total koin). Diselesaikan otomatis saat match masuk lewat sync. Pemain yang ditautkan tidak boleh bertaruh melawan dirinya sendiri. Yang masih perlu dicek: cara mencocokkan game Live dengan match yang nanti tersimpan.
+
+### 18. Aset region
+Region Runeterra (Demacia, Noxus, Ionia, Piltover, Zaun, Shurima, Freljord, dan seterusnya) dibeli dengan koin dan menghasilkan koin mingguan yang harus diklaim (klaim yang terlewat tertampung maksimal sekitar dua minggu). Aset bisa di-upgrade. **Satu pemilik per region.** Harga naik tiap pembelian berikutnya.
+
+Perebutan lewat **Duel Performa**: penantang membayar biaya serang, lalu selama 7 hari (usulan awal) dibandingkan rata-rata skor performa kedua pihak dari game yang dimainkan (memakai perhitungan skor match yang sudah ada). Masing-masing minimal 5 game. Seri dimenangkan pemilik. Pemilik tidak bisa menolak. Hanya member yang ditautkan ke pemain yang bisa memiliki atau menyerang.
+- **Perisai:** setelah berhasil bertahan, wilayah tidak bisa diserang selama 3 hari.
+- Satu serangan per penantang per minggu.
+- Pemilik yang menang mendapat sebagian biaya serang; kalau kalah, pemilik lama mendapat kompensasi kecil.
+- Level benteng (dibeli pemilik) menambah poin bertahan.
+- Bisa ditambah nanti: Duel Kuis (untuk yang belum tertaut), lelang, perang mingguan.
+Belum diputuskan: durasi duel (7 hari atau 3 hari) dan apakah ada perang mingguan serentak.
+
+### 19. Integrasi akun
+Skor Tebak dan Kuis ikut akun (menggantikan pilihan nama lewat cookie), prediksi mingguan (misalnya siapa climber of the week), dashboard pribadi (koin, riwayat, streak, rank pemain yang ditautkan), mengikuti pemain dengan notifikasi Discord, toko kosmetik (gelar dan bingkai).
+
+### Letak di menu
+Dua menu baru: "Belajar" (tahap 10) dan "Seru" (tahap 11 sampai 14, satu halaman awal `/seru`). Header sudah berisi delapan menu, jadi usulannya Compare dan Synergy dipindah ke satu menu "Lainnya" di header; di HP keduanya masuk menu "Lainnya" yang sudah ada. Menunggu persetujuan.

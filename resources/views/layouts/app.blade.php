@@ -51,11 +51,11 @@
                     ['leaderboard', 'Leaderboard', '🏆', '#38bdf8', ['leaderboard']],
                     ['live', 'Live', '🔴', '#fb7185', ['live']],
                     ['matches.index', 'Matches', '⚔️', '#a78bfa', ['matches.index']],
-                    ['duos', 'Synergy', '💞', '#f472b6', ['duos']],
                     ['draft', 'Tim Building', '🧩', '#2dd4bf', ['draft']],
                     ['champions', 'Champion', '🐾', '#fbbf24', ['champions']],
                     ['builds', 'Build', '🛠️', '#4ade80', ['builds', 'builds.show']],
-                    ['compare', 'Compare', '📊', '#818cf8', ['compare']],
+                    ['learn', 'Belajar', '📚', '#38bdf8', ['learn', 'learn.*']],
+                    ['fun', 'Seru', '🎲', '#f472b6', ['fun', 'fun.*']],
                 ] as [$route, $label, $icon, $color, $active])
                     <a href="{{ route($route) }}" style="--fx:{{ $color }}"
                        @if (request()->routeIs(...$active)) aria-current="page" @endif
@@ -69,6 +69,34 @@
                         {{ $label }}
                     </a>
                 @endforeach
+
+                {{-- The less used pages --}}
+                @php $inOthers = request()->routeIs('duos', 'compare'); @endphp
+                <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+                    <button type="button" @click="open = ! open" :aria-expanded="open" aria-haspopup="true" style="--fx:#94a3b8"
+                            @class([
+                                'nav-fx inline-flex items-center rounded-lg px-2 py-1.5 font-medium sm:px-3',
+                                'text-white' => $inOthers,
+                                'text-slate-400 hover:text-white' => ! $inOthers,
+                            ])>
+                        <span class="nav-fx-icon" aria-hidden="true">☰</span>
+                        Lainnya
+                        <span class="ml-1 text-[10px]" aria-hidden="true">▾</span>
+                    </button>
+                    <div x-show="open" x-cloak x-transition.opacity.duration.150ms
+                         class="absolute right-0 top-full z-20 mt-1 w-44 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-xl shadow-black/40">
+                        @foreach ([['duos', 'Synergy', '💞'], ['compare', 'Compare', '📊']] as [$route, $label, $icon])
+                            <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif
+                               @class([
+                                   'flex items-center gap-2 rounded-lg px-3 py-2 font-medium',
+                                   'bg-slate-800 text-white' => request()->routeIs($route),
+                                   'text-slate-300 hover:bg-slate-800 hover:text-white' => ! request()->routeIs($route),
+                               ])>
+                                <span aria-hidden="true">{{ $icon }}</span> {{ $label }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
 
                 <span class="mx-1 h-5 w-px bg-slate-800" aria-hidden="true"></span>
 

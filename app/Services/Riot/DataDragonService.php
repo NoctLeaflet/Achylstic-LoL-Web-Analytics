@@ -303,6 +303,193 @@ class DataDragonService
         return $this->baseUrl().'/cdn/img/'.implode('/', array_map('rawurlencode', explode('/', $path)));
     }
 
+    /** Languages of the "Belajar" pages, best first: Indonesian when Riot has it, else English. */
+    private const LEARN_LOCALES = ['id_ID', 'en_US'];
+
+    /**
+     * Every champion for the encyclopedia, by numeric id and sorted by name.
+     * Empty when Data Dragon cannot be reached.
+     *
+     * @return array<int, array{id: int, file: string, name: string, title: string, tags: list<string>, blurb: string, difficulty: int, resource: string}>
+     */
+    public function learnChampions(): array
+    {
+        return $this->staticData('learn-champions-v2', function () {
+            $list = [];
+
+            foreach ($this->localized('champion')['data'] ?? [] as $champion) {
+                $list[(int) $champion['key']] = [
+                    'id' => (int) $champion['key'],
+                    'file' => (string) $champion['id'],
+                    'name' => (string) $champion['name'],
+                    'title' => (string) ($champion['title'] ?? ''),
+                    'tags' => array_values($champion['tags'] ?? []),
+                    'blurb' => (string) ($champion['blurb'] ?? ''),
+                    'difficulty' => (int) ($champion['info']['difficulty'] ?? 0),
+                    'resource' => (string) ($champion['partype'] ?? ''),
+                ];
+            }
+
+            uasort($list, fn (array $a, array $b) => strcmp($a['name'], $b['name']));
+
+            return $list;
+        });
+    }
+
+    /**
+     * One champion with passive, the four abilities, base stats and tips. Null when
+     * the champion is unknown or Data Dragon cannot be reached.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function learnChampion(int $championId): ?array
+    {
+        $champion = $this->learnChampions()[$championId] ?? null;
+
+        if ($champion === null) {
+            return null;
+        }
+
+        $file = $champion['file'];
+        $detail = $this->staticData("learn-champion-{$file}", function () use ($file) {
+            $data = $this->localized("champion/{$file}")['data'][$file] ?? null;
+
+            if ($data === null) {
+                return [];
+            }
+
+            $plain = fn (?string $text) => trim(preg_replace('/\s+/', ' ', strip_tags(str_replace(['<br>', '<br/>', '<br />'], ' ', (string) $text))));
+            $stats = $data['stats'] ?? [];
+
+            return [
+                'stats' => [
+                    'hp' => $stats['hp'] ?? null, 'mp' => $stats['mp'] ?? null, 'armor' => $stats['armor'] ?? null,
+                    'spellblock' => $stats['spellblock'] ?? null, 'attackdamage' => $stats['attackdamage'] ?? null,
+                    'attackrange' => $stats['attackrange'] ?? null, 'movespeed' => $stats['movespeed'] ?? null,
+                    'hpregen' => $stats['hpregen'] ?? null,
+                ],
+                'passive' => [
+                    'name' => (string) ($data['passive']['name'] ?? ''),
+                    'description' => $plain($data['passive']['description'] ?? ''),
+                    'icon' => ! empty($data['passive']['image']['full']) ? $this->asset('passive', $data['passive']['image']['full']) : null,
+                ],
+                'spells' => array_map(fn (array $spell, int $index) => [
+                    'key' => ['Q', 'W', 'E', 'R'][$index] ?? '?',
+                    'name' => (string) ($spell['name'] ?? ''),
+                    'description' => $plain($spell['description'] ?? ''),
+                    'cooldown' => (string) ($spell['cooldownBurn'] ?? ''),
+                    'range' => (string) ($spell['rangeBurn'] ?? ''),
+                    'icon' => ! empty($spell['image']['full']) ? $this->asset('spell', $spell['image']['full']) : null,
+                ], array_slice($data['spells'] ?? [], 0, 4), array_keys(array_slice($data['spells'] ?? [], 0, 4))),
+                'ally_tips' => array_map($plain, $data['allytips'] ?? []),
+                'enemy_tips' => array_map($plain, $data['enemytips'] ?? []),
+            ];
+        });
+
+        return $detail === [] ? null : $champion + $detail;
+    }
+
+    /**
+     * Items bought on Summoner's Rift, by id. "description" is Riot's own markup
+     * (see ItemText); "finished" is a big item with nothing left to buy from it.
+     * Empty when Data Dragon cannot be reached.
+     *
+     * @return array<int, array{id: int, name: string, plaintext: string, description: string, gold: int, base: int, sell: int, from: list<int>, into: list<int>, tags: list<string>, boots: bool, finished: bool}>
+     */
+    public function learnItems(): array
+    {
+        return $this->staticData('learn-items', function () {
+            $items = $this->localized('item')['data'] ?? [];
+            $result = [];
+
+            foreach ($items as $id => $item) {
+                if (! ($item['gold']['purchasable'] ?? false) || ! ($item['maps']['11'] ?? false) || ($item['name'] ?? '') === '') {
+                    continue;
+                }
+
+                $gold = (int) ($item['gold']['total'] ?? 0);
+                $tags = array_values($item['tags'] ?? []);
+                $boots = in_array('Boots', $tags, true);
+                $upgraded = (int) ($item['depth'] ?? 1) >= 2;
+                $buyable = array_filter($item['into'] ?? [], fn ($next) => $items[$next]['gold']['purchasable'] ?? false);
+
+                $result[(int) $id] = [
+                    'id' => (int) $id,
+                    'name' => (string) $item['name'],
+                    'plaintext' => (string) ($item['plaintext'] ?? ''),
+                    'description' => (string) ($item['description'] ?? ''),
+                    'gold' => $gold,
+                    'base' => (int) ($item['gold']['base'] ?? 0),
+                    'sell' => (int) ($item['gold']['sell'] ?? 0),
+                    'from' => array_map('intval', $item['from'] ?? []),
+                    'into' => array_map('intval', $item['into'] ?? []),
+                    'tags' => $tags,
+                    'boots' => $boots && $upgraded,
+                    'finished' => ! $boots && $upgraded && $gold >= 2000 && $buyable === [] && ! in_array('Consumable', $tags, true),
+                ];
+            }
+
+            return $result;
+        });
+    }
+
+    /**
+     * The rune trees with every rune and its short description.
+     * Empty when Data Dragon cannot be reached.
+     *
+     * @return list<array{id: int, name: string, icon: string, slots: list<list<array{id: int, name: string, icon: string, text: string}>>}>
+     */
+    public function learnRunes(): array
+    {
+        return $this->staticData('learn-runes', function () {
+            $trees = [];
+
+            foreach ($this->localized('runesReforged') as $tree) {
+                $trees[] = [
+                    'id' => (int) $tree['id'],
+                    'name' => (string) $tree['name'],
+                    'icon' => (string) $tree['icon'],
+                    'slots' => array_map(
+                        fn (array $slot) => array_map(fn (array $rune) => [
+                            'id' => (int) $rune['id'],
+                            'name' => (string) $rune['name'],
+                            'icon' => (string) $rune['icon'],
+                            'text' => trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('<br>', ' ', (string) ($rune['shortDesc'] ?? ''))))),
+                        ], $slot['runes'] ?? []),
+                        $tree['slots'] ?? [],
+                    ),
+                ];
+            }
+
+            return $trees;
+        });
+    }
+
+    /**
+     * A Data Dragon file of the current version in the first language that has it.
+     *
+     * @return array<mixed>
+     */
+    private function localized(string $path): array
+    {
+        $version = $this->version();
+
+        if ($version === null) {
+            return [];
+        }
+
+        foreach (self::LEARN_LOCALES as $locale) {
+            $response = Http::timeout(10)->get($this->baseUrl()."/cdn/{$version}/data/{$locale}/{$path}.json");
+            $json = $response->successful() ? $response->json() : null;
+
+            if (is_array($json) && $json !== []) {
+                return $json;
+            }
+        }
+
+        return [];
+    }
+
     /**
      * Static data of the current game version, cached per version. A failed
      * download is remembered for a few minutes only, so it is retried soon.

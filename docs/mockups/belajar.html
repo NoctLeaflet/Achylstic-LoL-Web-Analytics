@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh: Belajar</title>
+<style>
+  :root{--bg:#020617;--panel:#0b1224;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--green:#34d399;--red:#fb7185;--gold:#fbbf24;--sky:#38bdf8;--violet:#a78bfa;--teal:#2dd4bf}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+  .note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+  .top{border-bottom:1px solid var(--line);background:#0f172acc;position:sticky;top:0;z-index:5}
+  .top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+  .brand{font-weight:700;font-size:18px}
+  nav{display:flex;flex-wrap:wrap;gap:2px;font-size:13px;font-weight:600;color:var(--muted)}
+  nav span{padding:6px 10px;border-radius:8px}nav .on{color:#fff;background:#1e293b}
+  nav .new{outline:2px dashed #facc15;outline-offset:2px;color:#fff}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 50px}
+  h1{font-size:26px}h2{font-size:18px;margin-bottom:10px}h3{font-size:15px}
+  .sub{color:var(--muted)}
+  .view{display:none}.view.on{display:block}
+  .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .big{position:relative;height:220px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#111a33;cursor:pointer;transition:.2s}
+  .big:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 18px 40px -22px var(--c)}
+  .big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:.7}
+  .big:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#02061700 20%,#020617f5 85%)}
+  .big div{position:absolute;left:16px;right:16px;bottom:14px;z-index:1}
+  .big small{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+  .big b{display:block;font-size:20px}.big span{font-size:12.5px;color:#cbd5e1}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .box{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px 16px}
+  .box small{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .box h3{margin:4px 0}.box p{color:#cbd5e1;font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  .chips span{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--muted)}
+  .chips .on{background:#0c4a6e;border-color:#0ea5e9;color:#bae6fd}
+  .search{border:1px solid #334155;border-radius:10px;padding:8px 14px;background:#020617;color:var(--muted);font-size:13px;width:260px;max-width:100%}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:6px}
+  .ch{text-align:center;font-size:12px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 4px;transition:.2s}
+  .ch:hover{transform:translateY(-3px);border-color:var(--sky)}
+  .ch img{width:56px;height:56px;border-radius:12px;display:block;margin:0 auto 4px}
+  .hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid #334155;min-height:230px;display:flex;align-items:flex-end;background:#111a33}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;opacity:.75}
+  .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#020617ee 18%,#02061755 70%,#02061799)}
+  .hero .t{position:relative;z-index:1;padding:20px}
+  .hero .t span{display:inline-block;margin:6px 6px 0 0;border:1px solid #ffffff44;background:#020617aa;border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:700}
+  .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px;align-items:start}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .stat{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 10px}.stat small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}.stat b{font-size:17px}
+  .skills{display:flex;gap:8px;margin-bottom:10px}
+  .skills span{display:grid;place-items:center;width:50px;height:50px;border-radius:12px;border:2px solid var(--line);position:relative;cursor:pointer;background:#0b1224}
+  .skills span.on{border-color:var(--gold)}.skills img{width:100%;height:100%;border-radius:9px}
+  .skills em{position:absolute;bottom:-7px;background:#020617;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-style:normal;font-size:10px;font-weight:800}
+  .skill{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px}
+  .skill h3{color:var(--gold)}.skill p{color:#cbd5e1;font-size:13px;margin-top:4px}.skill small{color:var(--dim)}
+  ul.tips{margin:6px 0 0 18px;color:#cbd5e1;font-size:13px}ul.tips li{margin:4px 0}
+  .good h3{color:var(--green)}.bad h3{color:var(--red)}
+  .group{display:flex;gap:10px;align-items:center;margin-top:8px}
+  .group .face{width:36px;height:36px;border-radius:50%;background:#1e293b;border:2px solid #b45309;display:grid;place-items:center;font-weight:800}
+  .group b{display:block;font-size:13px}.group small{color:var(--muted)}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .it{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:7px}
+  .it.sel{border-color:var(--gold)}.it img{width:40px;height:40px;border-radius:8px}.it b{display:block;font-size:12px;line-height:1.2}.it small{color:var(--gold);font-size:11px}
+  .recipe{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.recipe img{width:34px;height:34px;border-radius:7px;border:1px solid var(--line)}
+  .idetail{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;margin-top:14px;align-items:start}
+  .how{border:1px solid #92400e;background:linear-gradient(160deg,#2a1d0b,#0b1224 70%);border-radius:16px;padding:14px 16px}
+  .how h3{color:var(--gold);font-size:16px}.how p{color:#e2e8f0;font-size:13.5px;margin-top:6px}
+  .seq{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+  .seq i{font-style:normal;font-size:11px;font-weight:800;border-radius:9px;padding:6px 10px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 14%,#020617)}
+  .seqnote{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .seqnote b{color:var(--text)}
+  .eff{margin:8px 0 0;list-style:none}.eff li{font-size:13px;color:#cbd5e1;padding:3px 0}.eff b{color:var(--sky)}
+  .miss{font-size:11.5px;color:var(--dim);margin-top:8px}
+  .users{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+  .user{display:flex;gap:9px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:7px}.user img{width:40px;height:40px;border-radius:9px}.user b{display:block;font-size:12.5px}.user small,.group small{font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400}
+  .it .bulb{margin-left:auto;font-size:12px}
+  .trees{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .tree{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px;text-align:center;font-size:12px;font-weight:700}
+  .tree img{width:34px;height:34px;display:block;margin:0 auto 4px}
+  .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+  .key{display:flex;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px}.key img{width:42px;height:42px;flex:none}.key b{font-size:13px}.key p{font-size:11.5px;color:var(--muted)}
+  .terms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .term{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 13px}.term b{color:var(--sky)}.term p{font-size:13px;color:#cbd5e1}
+  .roles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px}
+  .role{border:1px solid #164e63;background:linear-gradient(180deg,#083344aa,#0b1224);border-radius:14px;padding:12px}
+  .role .ic{font-size:24px}.role b{display:block;color:#a5f3fc}.role p{font-size:12.5px;color:#cbd5e1;margin-top:4px}
+  .foot{color:var(--dim);font-size:12px;margin-top:18px}
+  @media(max-width:860px){.cards3,.duo,.cols,.idetail,.terms{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.trees{grid-template-columns:repeat(3,1fr)}.roles{grid-template-columns:1fr 1fr}.big{height:170px}nav{display:none}}
+</style>
+</head>
+<body>
+<div class="note">CONTOH TAMPILAN. Data champion, item, dan rune diambil langsung dari Data Dragon (bahasa Indonesia); bagian "Di grup kita", glosarium, dan panduan hanya contoh. Tambahkan ?v=hub, ?v=champion, ?v=detail, ?v=item, ?v=rune, atau ?v=panduan di alamat.</div>
+<div class="top"><div class="in">
+  <span class="brand">Achylstic</span>
+  <nav>
+    <span>🏆 Leaderboard</span><span>🔴 Live</span><span>⚔️ Matches</span><span>🧩 Tim Building</span><span>🐾 Champion</span><span>🛠️ Build</span>
+    <span class="new" id="nb">📚 Belajar</span><span class="new">🎲 Seru</span><span class="new">☰ Lainnya ▾</span>
+  </nav>
+</div></div>
+
+<div class="wrap">
+
+<section class="view" id="hub">
+  <h1>📚 Belajar LoL</h1>
+  <p class="sub">Pengetahuan umum League of Legends dalam bahasa Indonesia, langsung dari data resmi.</p>
+  <div class="cards3" id="hubcards"></div>
+  <div class="duo">
+    <div class="box"><small>Istilah hari ini</small><h3>Wave</h3><p>Rombongan minion yang berjalan di satu lane. Mengatur wave (menahan, mendorong, atau membekukan) adalah dasar bermain lane yang baik.</p></div>
+    <div class="box" id="randomch"></div>
+  </div>
+  <p class="foot">Yang pernah dibuka: Ahri, Lee Sin, Zed (disimpan di browser).</p>
+</section>
+
+<section class="view" id="champion">
+  <h1>🐾 Ensiklopedia champion</h1>
+  <p class="sub" id="chcount"></p>
+  <div class="bar" style="margin-top:14px">
+    <span class="search">🔍 Cari champion...</span>
+    <div class="chips" style="margin:0"><span class="on">Semua</span><span>Fighter</span><span>Mage</span><span>Assassin</span><span>Marksman</span><span>Support</span><span>Tank</span></div>
+  </div>
+  <div class="grid" id="chgrid" style="margin-top:14px"></div>
+</section>
+
+<section class="view" id="detail">
+  <div class="hero"><img id="dsplash" alt=""><div class="t"><h1 id="dname"></h1><p class="sub" id="dtitle" style="color:#e2e8f0"></p><div id="dtags"></div></div></div>
+  <div class="cols">
+    <div>
+      <h2>Kemampuan</h2>
+      <div class="skills" id="dskills"></div>
+      <div class="skill" id="dskill"></div>
+      <h2 style="margin-top:18px">Statistik dasar</h2>
+      <div class="stats" id="dstats"></div>
+      <h2 style="margin-top:18px">Cerita singkat</h2>
+      <div class="box"><p id="dblurb"></p></div>
+    </div>
+    <div>
+      <div class="box good"><h3>💡 Tips memainkan</h3><ul class="tips" id="dally"></ul></div>
+      <div class="box bad" style="margin-top:12px"><h3>🛡️ Tips melawan</h3><ul class="tips" id="denemy"></ul></div>
+      <div class="box" style="margin-top:12px"><small>Di grup kita</small>
+        <div class="group"><span class="face">R</span><div><b>Raka</b><small>14 game · 64% menang · KDA 3.4</small></div></div>
+        <div class="group"><span class="face">J</span><div><b>Joko</b><small>6 game · 50% menang · KDA 2.6</small></div></div>
+        <p style="margin-top:10px;color:var(--sky);font-weight:700;font-size:13px">Lihat build grup →</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="item">
+  <h1>🛡️ Kamus item</h1>
+  <p class="sub">Harga, efek, dan resep. Tekan item untuk melihat detailnya.</p>
+  <div class="bar" style="margin-top:12px"><span class="search">🔍 Cari item...</span>
+    <div class="chips" style="margin:0"><span class="on">Semua</span><span>Damage</span><span>Sihir</span><span>Pertahanan</span><span>Sepatu</span><span>Support</span></div></div>
+  <div class="chips" style="margin:12px 0 0"><span style="color:var(--gold);border-color:#92400e">💡 Sering bikin bingung:</span><span>Terminus</span><span>Sterak's Gage</span><span>Zhonya's Hourglass</span><span>Guardian Angel</span><span>Liandry's Torment</span><span>Heartsteel</span></div>
+  <div class="idetail" id="idetail"></div>
+  <h2 style="margin-top:20px">Semua item</h2>
+  <div class="items" id="igrid"></div>
+</section>
+
+<section class="view" id="rune">
+  <h1>🔮 Rune</h1>
+  <p class="sub">Lima pohon rune dan rune utama (keystone) di tiap pohonnya.</p>
+  <div class="trees" id="rtrees" style="margin-top:14px"></div>
+  <div class="keys" id="rkeys"></div>
+</section>
+
+<section class="view" id="panduan">
+  <h1>🧭 Panduan pemula</h1>
+  <p class="sub">Istilah yang sering dipakai teman-teman, dalam bahasa santai.</p>
+  <div class="terms" id="terms" style="margin-top:14px"></div>
+  <h2 style="margin-top:22px">Mengenal tiap role</h2>
+  <div class="roles" id="roles"></div>
+</section>
+
+<p class="foot">Data dari Data Dragon versi <span id="ver"></span>. Daftar tier champion dan build global sengaja tidak ada.</p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const strip = (s) => (s || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const view = new URLSearchParams(location.search).get('v') || (location.hash || '#hub').slice(1);
+document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === view));
+
+const terms = [
+  ['CS', 'Creep score: jumlah minion dan monster yang kamu habisi. Makin tinggi, makin banyak gold.'],
+  ['Gank', 'Jungler datang ke lane untuk menyerang bersama laner. Paling berhasil kalau lawan sudah maju terlalu jauh.'],
+  ['Wave', 'Rombongan minion di satu lane. Mengatur wave itu seni tersendiri.'],
+  ['Tempo', 'Siapa yang bergerak lebih dulu dan memaksa lawan bereaksi.'],
+  ['Roam', 'Meninggalkan lane untuk membantu lane lain, biasanya setelah wave didorong.'],
+  ['Objective', 'Target besar seperti dragon, grub, Baron, dan tower yang memberi keuntungan ke seluruh tim.'],
+  ['Ward', 'Penanda penglihatan di peta. Tanpa ward, kamu bermain dalam gelap.'],
+  ['Kiting', 'Menyerang sambil bergerak mundur supaya lawan sulit mengenaimu.'],
+];
+const roles = [['🛡️', 'Top', 'Pulau terpencil. Mengatur wave dan Teleport.'], ['🌿', 'Jungle', 'Mengatur rute, gank, dan objective.'], ['⚡', 'Mid', 'Pusat peta. Farming dan roaming.'], ['🏹', 'ADC', 'Damage utama di akhir game. Posisi adalah segalanya.'], ['💚', 'Support', 'Vision dan melindungi tim.']];
+
+(async () => {
+  const ver = (await (await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json())[0];
+  $('ver').textContent = ver;
+  const base = `https://ddragon.leagueoflegends.com/cdn/${ver}`;
+  const get = (p) => fetch(`${base}/data/id_ID/${p}.json`).then(r => r.json());
+  const splash = (f) => `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${f}_0.jpg`;
+
+  $('hubcards').innerHTML = [
+    ['#fbbf24', 'Ensiklopedia', 'Champion', 'Skill, statistik, cerita, dan tips tiap champion.', 'Ahri'],
+    ['#4ade80', 'Kamus', 'Item dan rune', 'Harga, efek, dan resep. Rune per pohon.', 'Ornn'],
+    ['#38bdf8', 'Panduan', 'Untuk pemula', 'Arti istilah dan kenalan dengan lima role.', 'Garen'],
+  ].map(([c, s, b, d, f]) => `<div class="big" style="--c:${c}"><img src="${splash(f)}" alt=""><div><small>${s}</small><b>${b}</b><span>${d}</span></div></div>`).join('');
+
+  $('terms').innerHTML = terms.map(([t, d]) => `<div class="term"><b>${t}</b><p>${d}</p></div>`).join('');
+  $('roles').innerHTML = roles.map(([i, n, d]) => `<div class="role"><span class="ic">${i}</span><b>${n}</b><p>${d}</p></div>`).join('');
+
+  let allChamps = {};
+  if (view === 'hub' || view === 'champion' || view === 'detail' || view === 'item') {
+    allChamps = (await get('champion')).data;
+    const list = Object.values(allChamps);
+    if (view === 'item') { /* only the champion list is needed here */ } else {
+    $('chcount').textContent = `${list.length} champion. Tekan salah satu untuk melihat detailnya.`;
+    $('chgrid').innerHTML = list.slice(0, 42).map(c => `<div class="ch"><img src="${base}/img/champion/${c.image.full}" alt="">${c.name}</div>`).join('');
+    const pick = list.find(c => c.id === 'Jinx') || list[0];
+    $('randomch').innerHTML = `<small>Champion acak hari ini</small><div class="group"><img src="${base}/img/champion/${pick.image.full}" style="width:52px;height:52px;border-radius:12px" alt=""><div><h3>${pick.name}</h3><p>${pick.title}</p></div></div><p style="margin-top:8px">${strip(pick.blurb).slice(0, 110)}...</p>`;
+    }
+  }
+
+  if (view === 'detail') {
+    const c = (await get('champion/Ahri')).data.Ahri;
+    $('dsplash').src = splash(c.id);
+    $('dname').textContent = c.name;
+    $('dtitle').textContent = c.title;
+    $('dtags').innerHTML = c.tags.map(t => `<span>${t}</span>`).join('') + `<span>Kesulitan ${c.info.difficulty}/10</span>`;
+    const slots = [['P', c.passive, `${base}/img/passive/${c.passive.image.full}`], ...c.spells.map((s, i) => ['QWER'[i], s, `${base}/img/spell/${s.image.full}`])];
+    $('dskills').innerHTML = slots.map(([k, , img], i) => `<span class="${i === 1 ? 'on' : ''}"><img src="${img}" alt=""><em>${k}</em></span>`).join('');
+    const [k, s] = slots[1];
+    $('dskill').innerHTML = `<h3>${k} · ${s.name}</h3><p>${strip(s.description)}</p><small>Cooldown ${s.cooldownBurn} detik · Jarak ${s.rangeBurn}</small>`;
+    const st = c.stats;
+    $('dstats').innerHTML = [['HP', st.hp], ['Mana', st.mp], ['Armor', st.armor], ['Resist sihir', st.spellblock], ['Damage', st.attackdamage], ['Jarak serang', st.attackrange], ['Kecepatan', st.movespeed], ['Regen HP', st.hpregen]].map(([l, v]) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`).join('');
+    $('dblurb').textContent = strip(c.blurb);
+    $('dally').innerHTML = c.allytips.map(t => `<li>${strip(t)}</li>`).join('');
+    $('denemy').innerHTML = c.enemytips.map(t => `<li>${strip(t)}</li>`).join('');
+  }
+
+  if (view === 'item') {
+    const items = (await get('item')).data;
+    const explained = ['3302', '3053', '3157', '3026', '6653', '3084'];
+    const ids = [...explained, '3031', '3089', '3153', '3111', '3006', '3115', '6655', '3078', '3071', '3068', '3075'].filter(i => items[i]);
+    $('igrid').innerHTML = ids.map(i => `<div class="it ${i === ids[0] ? 'sel' : ''}"><img src="${base}/img/item/${i}.png" alt=""><div><b>${items[i].name}</b><small>${items[i].gold.total} gold</small></div>${explained.includes(i) ? '<span class="bulb" title="Ada penjelasan cara kerja">💡</span>' : ''}</div>`).join('');
+    const it = items[ids[0]];
+    const part = (i) => `<img src="${base}/img/item/${i}.png" title="${items[i]?.name}" alt="">`;
+    // Stats and passives as Riot writes them; a value Data Dragon does not carry is shown as missing.
+    const raw = it.description;
+    const stats = (raw.match(/<stats>([\s\S]*?)<\/stats>/) || [, ''])[1].split(/<br\s*\/?>/).map(strip).filter(Boolean);
+    const passives = [...raw.matchAll(/<passive>([^<]+)<\/passive>(?:\s*<br>)?([\s\S]*?)(?=<br><br>|<\/mainText>|$)/g)].map(m => [m[1], strip(m[2]).replace(/\b0 magic damage bonus\b/, '(angka ada di dalam game)')]);
+    const champs = ['KaiSa', 'Vayne', 'Twitch', 'Jax', 'KogMaw', 'Jinx'].map((f, n) => {
+      const c = Object.values(allChamps).find(x => x.id === f);
+      return c ? `<div class="user"><img src="${base}/img/champion/${c.image.full}" alt=""><div><b>${c.name}</b><small>${[41, 33, 27, 19, 14, 11][n]} game · ${[58, 52, 55, 47, 61, 50][n]}% menang</small></div></div>` : '';
+    }).join('');
+    $('idetail').innerHTML = `
+      <div class="box"><div class="group"><img src="${base}/img/item/${ids[0]}.png" style="width:60px;height:60px;border-radius:10px" alt=""><div><h3>${it.name}</h3><small style="color:var(--gold)">${it.gold.total} gold · jual ${it.gold.sell}</small></div></div>
+        <div class="recipe">${(it.from || []).map(part).join(' + ')} ${it.from ? '+ ' + it.gold.base + ' gold' : ''}</div>
+        <ul class="eff" style="margin-top:12px">${stats.map(s => `<li>${s}</li>`).join('')}</ul>
+        ${passives.map(([n, d]) => `<ul class="eff"><li><b>${n}</b>: ${d}</li></ul>`).join('')}
+        <p class="miss">Teks di atas dari Riot. Angka yang tidak dibawa datanya diberi tanda; angka resmi terbaru ada di dalam game.</p></div>
+      <div>
+        <div class="how"><h3>💡 Cara kerjanya (versi mudah)</h3>
+          <p>Terminus punya dua efek yang bergantian setiap kali kamu memukul <b>champion</b> musuh (minion tidak ikut dihitung giliran):</p>
+          <div class="seq">${['Light', 'Dark', 'Light', 'Dark', 'Light', 'Dark'].map(x => `<i style="--c:${x === 'Light' ? '#fbbf24' : '#a78bfa'}">${x}</i>`).join('')}</div>
+          <div class="seqnote"><span><b style="color:#fbbf24">Light</b> = kamu jadi lebih tahan (Armor dan Magic Resist naik 5 detik)</span><span><b style="color:#a78bfa">Dark</b> = seranganmu lebih menembus (penetrasi Armor dan Magic naik 5 detik)</span></div>
+          <p><b>Contohnya:</b> kamu memukul musuh empat kali dalam tiga detik. Pukulan pertama memberi Light, kedua Dark, dan seterusnya. Karena efeknya bertahan 5 detik dan terus diperbarui, selama bertarung kamu mendapat <b>dua-duanya sekaligus</b>: lebih tahan dan lebih menembus.</p>
+          <p><b>Ditambah:</b> setiap serangan biasa juga memberi damage sihir tambahan (efek on-hit), jadi item ini paling berguna untuk champion yang banyak memukul.</p>
+          <p style="color:var(--gold)"><b>Cocok untuk:</b> marksman dan fighter yang bertarung dengan serangan biasa. <b>Kurang cocok:</b> champion yang mengandalkan skill.</p>
+        </div>
+        <div class="box" style="margin-top:12px"><small>Champion yang sering memakainya</small>
+          <div class="users">${champs}</div>
+          <p class="miss">Dari 1.248 game yang tersimpan (semua peserta, bukan hanya teman). Angka di atas hanya contoh. Muncul kalau item ini sudah dipakai minimal 5 kali.</p>
+          <div class="group" style="margin-top:10px"><span class="face">R</span><div><b>Teman kita yang pernah membelinya</b><small>Raka 6x, Joko 2x</small></div></div>
+        </div>
+      </div>`;
+  }
+
+  if (view === 'rune') {
+    const trees = await get('runesReforged');
+    const pic = (p) => `https://ddragon.leagueoflegends.com/cdn/img/${p}`;
+    $('rtrees').innerHTML = trees.map((t, i) => `<div class="tree" style="${i === 1 ? 'border-color:#fbbf24' : ''}"><img src="${pic(t.icon)}" alt="">${t.name}</div>`).join('');
+    $('rkeys').innerHTML = trees[1].slots[0].runes.map(r => `<div class="key"><img src="${pic(r.icon)}" alt=""><div><b>${r.name}</b><p>${strip(r.shortDesc)}</p></div></div>`).join('');
+  }
+})();
+</script>
+</body>
+</html>
