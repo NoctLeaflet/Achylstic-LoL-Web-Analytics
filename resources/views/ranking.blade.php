@@ -28,7 +28,7 @@
         </div>
     </x-page-hero>
 
-    <nav class="mt-3.5 flex gap-0.5 overflow-x-auto border-b border-slate-800" role="tablist" aria-label="Urutan peringkat">
+    <nav class="mt-3.5 flex gap-0.5 overflow-x-auto border-b border-slate-800 no-scrollbar" role="tablist" aria-label="Urutan peringkat">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('ranking', ['urut' => $key]) }}" role="tab" aria-selected="{{ $mode === $key ? 'true' : 'false' }}"
                @class(['-mb-px whitespace-nowrap border-b-[3px] px-3.5 py-2.5 text-sm font-extrabold transition sm:px-4', 'border-amber-400 text-white' => $mode === $key, 'border-transparent text-slate-400 hover:text-white' => $mode !== $key])>{{ $label }}</a>

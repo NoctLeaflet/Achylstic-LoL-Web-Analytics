@@ -3,7 +3,7 @@
 // Runeterra regions that members buy with Poro Coin. Virtual coins only.
 return [
     // Price of the next region of a member: base price + this share per region they already own.
-    'price_step' => 0.25,
+    'price_step' => 0.40,
 
     // Weekly income grows by this share of the base income per level above 1 (max_level).
     'level_income_step' => 0.20,
@@ -35,17 +35,17 @@ return [
     // Art: the splash art of a champion from Data Dragon. A file public/images/regions/{key}.(webp|jpg|png)
     // replaces it, so own artwork can be dropped in later without touching code.
     'regions' => [
-        'demacia' => ['name' => 'Demacia', 'icon' => '🛡️', 'color' => '#f59e0b', 'art' => 'Garen', 'price' => 1800, 'income' => 220],
-        'noxus' => ['name' => 'Noxus', 'icon' => '⚔️', 'color' => '#dc2626', 'art' => 'Darius', 'price' => 1800, 'income' => 220],
-        'ionia' => ['name' => 'Ionia', 'icon' => '🌸', 'color' => '#ec4899', 'art' => 'Irelia', 'price' => 2000, 'income' => 240],
-        'piltover' => ['name' => 'Piltover', 'icon' => '⚙️', 'color' => '#64748b', 'art' => 'Caitlyn', 'price' => 2200, 'income' => 260],
-        'zaun' => ['name' => 'Zaun', 'icon' => '🧪', 'color' => '#84cc16', 'art' => 'Jinx', 'price' => 1600, 'income' => 200],
-        'shurima' => ['name' => 'Shurima', 'icon' => '☀️', 'color' => '#f97316', 'art' => 'Azir', 'price' => 1400, 'income' => 170],
-        'freljord' => ['name' => 'Freljord', 'icon' => '❄️', 'color' => '#38bdf8', 'art' => 'Ashe', 'price' => 1200, 'income' => 150],
-        'bilgewater' => ['name' => 'Bilgewater', 'icon' => '⚓', 'color' => '#0ea5e9', 'art' => 'MissFortune', 'price' => 1200, 'income' => 150],
-        'targon' => ['name' => 'Targon', 'icon' => '⛰️', 'color' => '#a78bfa', 'art' => 'Leona', 'price' => 1500, 'income' => 180],
-        'shadow-isles' => ['name' => 'Shadow Isles', 'icon' => '👻', 'color' => '#2dd4bf', 'art' => 'Thresh', 'price' => 1000, 'income' => 130],
-        'bandle-city' => ['name' => 'Bandle City', 'icon' => '🍄', 'color' => '#c084fc', 'art' => 'Teemo', 'price' => 900, 'income' => 110],
-        'ixtal' => ['name' => 'Ixtal', 'icon' => '🌿', 'color' => '#22c55e', 'art' => 'Qiyana', 'price' => 1300, 'income' => 160],
+        'demacia' => ['name' => 'Demacia', 'icon' => '🛡️', 'color' => '#f59e0b', 'art' => 'Garen', 'price' => 4500, 'income' => 220],
+        'noxus' => ['name' => 'Noxus', 'icon' => '⚔️', 'color' => '#dc2626', 'art' => 'Darius', 'price' => 4500, 'income' => 220],
+        'ionia' => ['name' => 'Ionia', 'icon' => '🌸', 'color' => '#ec4899', 'art' => 'Irelia', 'price' => 5000, 'income' => 240],
+        'piltover' => ['name' => 'Piltover', 'icon' => '⚙️', 'color' => '#64748b', 'art' => 'Caitlyn', 'price' => 5500, 'income' => 260],
+        'zaun' => ['name' => 'Zaun', 'icon' => '🧪', 'color' => '#84cc16', 'art' => 'Jinx', 'price' => 4000, 'income' => 200],
+        'shurima' => ['name' => 'Shurima', 'icon' => '☀️', 'color' => '#f97316', 'art' => 'Azir', 'price' => 3500, 'income' => 170],
+        'freljord' => ['name' => 'Freljord', 'icon' => '❄️', 'color' => '#38bdf8', 'art' => 'Ashe', 'price' => 3000, 'income' => 150],
+        'bilgewater' => ['name' => 'Bilgewater', 'icon' => '⚓', 'color' => '#0ea5e9', 'art' => 'MissFortune', 'price' => 3000, 'income' => 150],
+        'targon' => ['name' => 'Targon', 'icon' => '⛰️', 'color' => '#a78bfa', 'art' => 'Leona', 'price' => 3750, 'income' => 180],
+        'shadow-isles' => ['name' => 'Shadow Isles', 'icon' => '👻', 'color' => '#2dd4bf', 'art' => 'Thresh', 'price' => 2500, 'income' => 130],
+        'bandle-city' => ['name' => 'Bandle City', 'icon' => '🍄', 'color' => '#c084fc', 'art' => 'Teemo', 'price' => 2250, 'income' => 110],
+        'ixtal' => ['name' => 'Ixtal', 'icon' => '🌿', 'color' => '#22c55e', 'art' => 'Qiyana', 'price' => 3250, 'income' => 160],
     ],
 ];

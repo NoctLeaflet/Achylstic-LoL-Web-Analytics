@@ -147,7 +147,7 @@ class NewLayoutTest extends TestCase
         $this->assertSame(['Alpha & Beta', '100%', 'duo Alpha & Beta 3/3'], [$byKey['duo']['name'], $byKey['duo']['number'], $byKey['duo']['joke']]);
         $this->assertEquals($summary['highlights'], app(WeeklySummary::class)->build()['highlights']);   // same jokes on reload
 
-        $this->get('/rangkuman')->assertOk()->assertSee('Rangkuman minggu ini')->assertSee('Duo terbaik');
+        $this->get('/rangkuman')->assertOk()->assertSee('Rangkuman minggu ini')->assertSee('Simpan kartu:')->assertSee('data-save-card', false)->assertSee('Duo terbaik');
         $this->get('/leaderboard')->assertSee('href="'.route('summary').'"', false);
     }
 

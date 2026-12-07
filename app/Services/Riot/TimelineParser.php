@@ -90,6 +90,59 @@ final class TimelineParser
     }
 
     /**
+     * The kills and objectives of the match, for the timeline pop-up. Players are kept as the position
+     * in "players" (participant id - 1, so 0-4 is the blue team and 5-9 the red team).
+     *
+     * @param  array<string, mixed>  $timeline  raw timeline response
+     * @return array{players: list<string>, kills: list<array<int, mixed>>, objectives: list<array<int, mixed>>}
+     */
+    public function events(array $timeline): array
+    {
+        $players = [];
+
+        foreach ($timeline['info']['participants'] ?? [] as $participant) {
+            if (isset($participant['participantId'], $participant['puuid'])) {
+                $players[(int) $participant['participantId'] - 1] = (string) $participant['puuid'];
+            }
+        }
+
+        ksort($players);
+
+        $kills = [];
+        $objectives = [];
+
+        foreach ($timeline['info']['frames'] ?? [] as $frame) {
+            foreach ($frame['events'] ?? [] as $event) {
+                $seconds = (int) round(((int) ($event['timestamp'] ?? 0)) / 1000);
+
+                switch ($event['type'] ?? '') {
+                    case 'CHAMPION_KILL':
+                        // [seconds, killer (0 = executed), victim, [assisters], x, y]
+                        $kills[] = [
+                            $seconds, (int) ($event['killerId'] ?? 0), (int) ($event['victimId'] ?? 0),
+                            array_map('intval', $event['assistingParticipantIds'] ?? []),
+                            (int) ($event['position']['x'] ?? 0), (int) ($event['position']['y'] ?? 0),
+                        ];
+                        break;
+
+                    case 'ELITE_MONSTER_KILL':
+                        // [seconds, team that took it, kind, detail]
+                        $objectives[] = [$seconds, (int) ($event['killerTeamId'] ?? 0), (string) ($event['monsterType'] ?? ''), (string) ($event['monsterSubType'] ?? '')];
+                        break;
+
+                    case 'BUILDING_KILL':
+                        // teamId is the team that LOST the building.
+                        $lost = (int) ($event['teamId'] ?? 0);
+                        $objectives[] = [$seconds, $lost === 100 ? 200 : 100, (string) ($event['buildingType'] ?? ''), (string) ($event['towerType'] ?? $event['laneType'] ?? '')];
+                        break;
+                }
+            }
+        }
+
+        return ['players' => array_values($players), 'kills' => $kills, 'objectives' => $objectives];
+    }
+
+    /**
      * @param  array<int, array{0: int, 1: int}>  $purchases
      */
     private function forgetLastPurchase(array &$purchases, int $itemId): void

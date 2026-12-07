@@ -7,7 +7,7 @@
 
 @section('content')
   {{-- One Alpine scope for the page: "panel" is the open pop-up (mastery, achievements, coach) or null. ?panel=mastery opens it right away. --}}
-  <div x-data="{ panel: ['mastery', 'achievements', 'coach', 'champlevel'].includes(new URLSearchParams(location.search).get('panel')) ? new URLSearchParams(location.search).get('panel') : null }"
+  <div x-data="{ panel: ['mastery', 'achievements', 'coach', 'champlevel', 'finder'].includes(new URLSearchParams(location.search).get('panel')) ? new URLSearchParams(location.search).get('panel') : null }"
        x-effect="document.body.classList.toggle('overflow-hidden', panel !== null)">
     <x-back-link :fallback="route('leaderboard', ['queue' => $headerQueue->slug()])" />
 
@@ -89,10 +89,6 @@
             <div class="flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
                 {{-- Menu: opens the pop-ups at the end of this page --}}
                 <div class="flex flex-wrap gap-2">
-                    <a href="{{ route('duel', ['a' => $player->id]) }}" style="--fx:#fb923c"
-                       class="fx-lift inline-flex items-center gap-2 rounded-xl border border-orange-500/60 bg-orange-950/80 px-3.5 py-2 text-sm font-bold text-orange-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
-                        <span aria-hidden="true">⚔️</span> Tantang
-                    </a>
                     <a href="{{ route('players.recap', $player) }}" style="--fx:#34d399"
                        class="fx-lift inline-flex items-center gap-2 rounded-xl border border-emerald-500/60 bg-emerald-950/80 px-3.5 py-2 text-sm font-bold text-emerald-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
                         <span aria-hidden="true">📊</span> Rekap season
@@ -109,6 +105,10 @@
                     <button type="button" @click="panel = 'champlevel'" style="--fx:#34d399"
                             class="fx-lift inline-flex items-center gap-2 rounded-xl border border-emerald-500/60 bg-emerald-950/80 px-3.5 py-2 text-sm font-bold text-emerald-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
                         <span aria-hidden="true">🎯</span> Champion vs level
+                    </button>
+                    <button type="button" @click="panel = 'finder'" style="--fx:#38bdf8"
+                            class="fx-lift inline-flex items-center gap-2 rounded-xl border border-sky-500/60 bg-sky-950/80 px-3.5 py-2 text-sm font-bold text-sky-200 outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
+                        <span aria-hidden="true">🔎</span> Cari Champion
                     </button>
                     <button type="button" @click="panel = 'coach'" style="--fx:#818cf8"
                             class="fx-lift inline-flex items-center gap-2 rounded-xl border border-indigo-400/60 bg-indigo-950/80 px-3.5 py-2 text-sm font-bold text-indigo-200 outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
@@ -494,30 +494,63 @@
         @include('partials.champion-level')
     </x-player-panel>
 
-    <x-player-panel name="mastery" title="Champion mastery" subtitle="Level dan poin mastery dari Riot, diperbarui tiap hari.">
+    <x-player-panel name="mastery" title="⭐ Champion mastery" wide
+                    :subtitle="$masteries->isEmpty() ? 'Level dan poin mastery dari Riot, diperbarui tiap hari.' : number_format($masteries->sum('points'), 0, ',', '.').' poin dari '.$masteries->count().' champion teratas'">
         @if ($masteries->isEmpty())
             <p class="rounded-xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
                 Belum ada data mastery. Data ini diambil dari Riot saat sinkron berikutnya.
             </p>
         @else
-            <ul class="divide-y divide-slate-800/70 overflow-hidden rounded-xl border border-slate-800 bg-slate-950/40">
+            @php
+                $topPoints = max((int) $masteries->first()->points, 1);
+                // Level badge and bar colour (class names are written out so Tailwind keeps them).
+                $levelStyle = fn (int $level) => match (true) {
+                    $level >= 10 => ['bg-rose-500 text-white', 'bg-rose-500'],
+                    $level >= 7 => ['bg-violet-500 text-white', 'bg-violet-500'],
+                    $level >= 5 => ['bg-sky-500 text-slate-950', 'bg-sky-500'],
+                    default => ['bg-slate-500 text-white', 'bg-slate-500'],
+                };
+            @endphp
+            <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($masteries as $mastery)
-                    <li class="flex items-center gap-3 px-4 py-3">
-                        <x-champion-icon :name="$championNames[$mastery->champion_id] ?? ''" :id="$mastery->champion_id" />
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate font-medium text-white">{{ $championNames[$mastery->champion_id] ?? 'Champion #'.$mastery->champion_id }}</p>
-                            <p class="text-xs text-slate-500">
-                                {{ $mastery->last_played_at ? 'Terakhir dimainkan '.$mastery->last_played_at->diffForHumans() : 'Belum ada data waktu main' }}
-                            </p>
+                    @php
+                        [$badge, $bar] = $levelStyle((int) $mastery->level);
+                        $isTop = $loop->first;
+                        $championName = $championNames[$mastery->champion_id] ?? 'Champion #'.$mastery->champion_id;
+                    @endphp
+                    <li @class([
+                        'rounded-xl border p-3',
+                        'border-amber-500/50 bg-amber-500/5 sm:col-span-2 lg:col-span-3' => $isTop,
+                        'border-slate-800 bg-slate-950/40' => ! $isTop,
+                    ])>
+                        <div class="flex items-center gap-3">
+                            <div class="relative shrink-0">
+                                <x-champion-icon :name="$championName" :id="$mastery->champion_id" :size="$isTop ? 'size-16 sm:size-20' : 'size-14'" />
+                                <span class="absolute -bottom-1.5 -right-1.5 grid min-w-6 place-items-center rounded-full border-2 border-slate-900 px-1 text-xs font-black tabular-nums {{ $badge }}" title="Mastery level {{ $mastery->level }}">{{ $mastery->level }}</span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                @if ($isTop)
+                                    <p class="text-[11px] font-extrabold uppercase tracking-wide text-amber-300">Champion utama</p>
+                                @endif
+                                <p @class(['truncate font-bold text-white', 'text-lg' => $isTop])>{{ $championName }}</p>
+                                <p class="text-sm font-semibold tabular-nums text-amber-300">{{ number_format($mastery->points, 0, ',', '.') }} <span class="text-xs font-normal text-slate-400">poin</span></p>
+                            </div>
                         </div>
-                        <div class="text-right text-sm tabular-nums">
-                            <p class="font-semibold text-amber-300">Level {{ $mastery->level }}</p>
-                            <p class="text-xs text-slate-400">{{ number_format($mastery->points, 0, ',', '.') }} poin</p>
+                        <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-slate-800" role="img" aria-label="{{ round($mastery->points / $topPoints * 100) }}% dari champion utama">
+                            <div class="h-full rounded-full {{ $bar }}" style="width: {{ max(round($mastery->points / $topPoints * 100), 3) }}%"></div>
                         </div>
+                        <p class="mt-1.5 text-[11px] text-slate-500">
+                            {{ $mastery->last_played_at ? 'Terakhir dimainkan '.$mastery->last_played_at->diffForHumans() : 'Belum ada data waktu main' }}
+                        </p>
                     </li>
                 @endforeach
             </ul>
         @endif
+    </x-player-panel>
+
+    <x-player-panel name="finder" title="🔎 Cari Champion" wide
+                    :subtitle="$finder['ready'] ? 'Dibaca dari '.$finder['games'].' game ('.$queueLabel.') dan gaya mainmu.' : 'Rekomendasi champion dari gaya mainmu.'">
+        @include('partials.champion-finder')
     </x-player-panel>
 
     <x-player-panel name="achievements" title="Achievement"

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contoh: Istilah bergambar dan Kesalahan umum</title>
+<style>
+:root{--bg:#020617;--panel:#0f172a;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+.note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+h2{font-size:19px;margin:30px 0 2px}.sub{color:var(--muted);font-size:13px}
+.srch{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.srch input{width:300px;max-width:100%;border:1px solid #334155;background:#020617;color:#fff;border-radius:12px;padding:8px 12px;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid #334155;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;color:var(--muted);background:#0b1224}
+.chip.on{color:#fff;border-color:var(--c,#38bdf8);background:color-mix(in srgb,var(--c,#38bdf8) 22%,#0b1224)}
+/* terms */
+.cat{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-weight:800;color:var(--c)}
+.cat i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,#0b1224);font-size:16px}
+.cat small{color:var(--dim);font-weight:600}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+.term{border:1px solid var(--line);border-left:4px solid var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,#0f172a),#0f172a);border-radius:14px;padding:11px 14px}
+.term b{color:var(--c);font-size:15px}
+.term .abbr{font-size:11px;color:var(--dim);margin-left:6px;font-weight:600}
+.term p{color:#cbd5e1;font-size:13px;margin-top:2px}
+.term q{display:block;margin-top:6px;padding:5px 9px;border-radius:9px;background:#020617aa;color:#94a3b8;font-size:12px;font-style:italic;quotes:none}
+.term q::before{content:"💬 ";font-style:normal}
+/* mistakes */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:12px}
+.mc{border:1px solid var(--line);background:var(--panel);border-radius:18px;overflow:hidden}
+.mh{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,#0f172a),#0f172a)}
+.mh .n{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--c);color:#020617;font-weight:900}
+.mh h3{font-size:14.5px;flex:1;line-height:1.25}
+.tag{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 9px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,#0b1224);text-transform:uppercase;letter-spacing:.05em}
+.mb{padding:11px 14px;display:grid;gap:8px;font-size:13px}
+.bad,.good{border-radius:11px;padding:8px 11px}
+.bad{background:#2a0c14;border:1px solid #7f1d2d;color:#fecdd3}
+.good{background:#052e1a;border:1px solid #166534;color:#bbf7d0}
+.bad b,.good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:1px}
+.bad b{color:#fb7185}.good b{color:#4ade80}
+.why{color:var(--muted);font-size:12.5px}.why::before{content:"💡 "}
+.quip{display:flex;gap:9px;align-items:center;border-radius:11px;padding:7px 10px;background:linear-gradient(90deg,#3b0a2a,#1a0f2e);border:1px solid #9d174d;color:#fbcfe8;font-size:12.5px;font-style:italic}
+.quip img{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:#831843;font-style:normal;font-weight:900;text-align:center;line-height:28px;font-size:12px;color:#fff}
+.quip b{color:#fff;font-style:normal}
+.quip.plain{background:#0b1224;border-color:#334155;color:#94a3b8}
+.freq{font-size:11px;color:#fbbf24;font-weight:800}
+.tip{margin-top:16px;border:1px dashed #475569;border-radius:16px;padding:12px 16px;color:#cbd5e1;background:#0b1224}
+.tip b{color:#fbbf24}
+</style></head><body>
+<div class="note">CONTOH TAMPILAN (mockup) · menu Belajar › Panduan · isi lengkapnya nanti lebih banyak</div>
+<div class="wrap">
+
+<h2>Istilah sehari-hari</h2>
+<p class="sub">Dikelompokkan supaya mudah dicari. Tiap istilah punya contoh kalimat seperti yang dipakai teman-teman.</p>
+<div class="srch">
+  <input placeholder="🔍 Cari istilah (gank, cs, kite...)">
+  <div class="chips">
+    <span class="chip on">Semua · 24</span>
+    <span class="chip" style="--c:#4ade80">🌾 Farming</span>
+    <span class="chip" style="--c:#fb7185">⚔️ Bertarung</span>
+    <span class="chip" style="--c:#38bdf8">🗺️ Peta</span>
+    <span class="chip" style="--c:#fbbf24">🤝 Tim</span>
+  </div>
+</div>
+
+<div class="cat" style="--c:#4ade80"><i>🌾</i>Farming <small>· cari gold dari minion</small></div>
+<div class="terms" style="--c:#4ade80">
+  <div class="term"><b>CS</b><span class="abbr">creep score</span><p>Jumlah minion dan monster yang kamu habisi. Makin tinggi, makin banyak gold.</p><q>"CS-ku 80 di menit 10, lumayan lah."</q></div>
+  <div class="term"><b>Last hit</b><p>Memberi pukulan terakhir ke minion supaya gold-nya masuk ke kamu. Latihan paling dasar.</p><q>"Fokus last hit dulu, jangan asal spam skill."</q></div>
+  <div class="term"><b>Wave</b><p>Rombongan minion di satu lane. Mengatur wave (menahan, mendorong, membekukan) adalah seni tersendiri.</p><q>"Wave-nya udah numpuk di tower kita."</q></div>
+</div>
+
+<div class="cat" style="--c:#fb7185"><i>⚔️</i>Bertarung <small>· cara adu pukul</small></div>
+<div class="terms" style="--c:#fb7185">
+  <div class="term"><b>Kiting</b><p>Menyerang sambil bergerak mundur supaya lawan sulit mengenaimu.</p><q>"ADC-nya jago kite, susah dikejar."</q></div>
+  <div class="term"><b>Poke</b><p>Menyerang dari jauh sedikit demi sedikit tanpa mengajak bertarung habis-habisan.</p><q>"Poke terus sampai darahnya tinggal setengah."</q></div>
+  <div class="term"><b>All-in</b><p>Menyerang dengan seluruh skill dan item, siap menang atau mati.</p><q>"Dia tinggal sedikit, all-in aja!"</q></div>
+</div>
+
+<div class="cat" style="--c:#38bdf8"><i>🗺️</i>Peta <small>· bergerak dan melihat</small></div>
+<div class="terms" style="--c:#38bdf8">
+  <div class="term"><b>Gank</b><p>Jungler datang ke lane untuk menyerang bersama laner. Paling berhasil kalau lawan sudah maju terlalu jauh.</p><q>"Mid push terus, ayo gank!"</q></div>
+  <div class="term"><b>Ward</b><p>Penanda penglihatan di peta. Tanpa ward, kamu bermain dalam gelap.</p><q>"Pasang ward di semak sungai dong."</q></div>
+  <div class="term"><b>Objective</b><p>Target besar seperti dragon, grub, Baron, dan tower yang memberi keuntungan ke seluruh tim.</p><q>"Dragon muncul 30 detik lagi, siap-siap."</q></div>
+</div>
+
+<div class="cat" style="--c:#fbbf24"><i>🤝</i>Tim <small>· kerja sama</small></div>
+<div class="terms" style="--c:#fbbf24">
+  <div class="term"><b>Carry</b><p>Pemain yang damage-nya menentukan hasil war. Tim melindunginya.</p><q>"Kamu carry-nya, kami jagain."</q></div>
+  <div class="term"><b>Peel</b><p>Melindungi carry dengan menahan atau menjauhkan lawan darinya.</p><q>"Support, peel ADC dulu!"</q></div>
+  <div class="term"><b>Snowball</b><p>Keunggulan kecil yang membesar karena kill dan gold terus bertambah.</p><q>"Jangan kasih first blood, nanti dia snowball."</q></div>
+</div>
+
+<h2 style="margin-top:38px">Kesalahan yang sering dilakukan</h2>
+<p class="sub">Berlaku untuk semua role. Tiap kartu menunjukkan yang salah, yang benar, alasannya, dan celetukan dari data kalian (nama pemain diambil dari 30 hari terakhir).</p>
+<div class="srch">
+  <div class="chips">
+    <span class="chip on">Semua · 8</span>
+    <span class="chip" style="--c:#4ade80">Lane</span>
+    <span class="chip" style="--c:#38bdf8">Peta</span>
+    <span class="chip" style="--c:#fbbf24">Tim</span>
+    <span class="chip" style="--c:#c084fc">Mental</span>
+  </div>
+</div>
+
+<div class="mgrid">
+  <div class="mc" style="--c:#38bdf8"><div class="mh"><span class="n">1</span><h3>Tidak melirik minimap</h3><span class="tag">Peta</span></div><div class="mb">
+    <div class="bad"><b>❌ Salah</b>Fokus ke lane sendiri sampai tiba-tiba di-gank.</div>
+    <div class="good"><b>✅ Benar</b>Lirik minimap tiap beberapa detik, terutama saat musuh hilang.</div>
+    <p class="why">Satu lirikan murah, tapi bisa menyelamatkan satu nyawa.</p><div class="quip"><img alt="" src="" style="display:none"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#831843;color:#fff;font-weight:900;text-align:center;line-height:28px;font-size:12px;font-style:normal">R</span><span><b>Raka</b> rata-rata mati 7,2 kali per game. Katanya minimap, tapi kayaknya dipakai buat alas gelas.</span></div><span class="freq">🔥 Sering banget</span></div></div>
+
+  <div class="mc" style="--c:#38bdf8"><div class="mh"><span class="n">2</span><h3>Maju tanpa ward</h3><span class="tag">Peta</span></div><div class="mb">
+    <div class="bad"><b>❌ Salah</b>Mengejar musuh ke semak gelap tanpa melihat apa pun.</div>
+    <div class="good"><b>✅ Benar</b>Pasang ward dulu, dan beli Control Ward tiap kembali ke base.</div>
+    <p class="why">Musuh yang tidak terlihat sering berarti jungler yang menunggu.</p><div class="quip"><img alt="" src="" style="display:none"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#831843;color:#fff;font-weight:900;text-align:center;line-height:28px;font-size:12px;font-style:normal">B</span><span>Vision <b>Bima</b> cuma 0,4 per menit. Ward-nya dipelihara di inventory, bukan dipasang.</span></div><span class="freq">🔥 Sering banget</span></div></div>
+
+  <div class="mc" style="--c:#4ade80"><div class="mh"><span class="n">3</span><h3>Mengejar kill, lupa objective</h3><span class="tag">Lane</span></div><div class="mb">
+    <div class="bad"><b>❌ Salah</b>Menang war lalu pulang atau lanjut mengejar satu musuh.</div>
+    <div class="good"><b>✅ Benar</b>Setelah menang war, langsung ambil tower, dragon, atau Baron.</div>
+    <p class="why">Kill hilang nilainya kalau tidak jadi tower.</p><div class="quip plain"><span>Dapat 3 kill lalu pulang beli item itu sah. Tapi tower musuh tetap berdiri, sayang.</span></div><span class="freq">🔥 Sering</span></div></div>
+
+  <div class="mc" style="--c:#4ade80"><div class="mh"><span class="n">4</span><h3>Overextend</h3><span class="tag">Lane</span></div><div class="mb">
+    <div class="bad"><b>❌ Salah</b>Mendorong terlalu jauh padahal tidak tahu di mana jungler lawan.</div>
+    <div class="good"><b>✅ Benar</b>Mundur ke sisi aman saat tidak punya penglihatan.</div>
+    <p class="why">Dua minion tambahan tidak sebanding dengan satu kematian.</p><div class="quip"><img alt="" src="" style="display:none"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#831843;color:#fff;font-weight:900;text-align:center;line-height:28px;font-size:12px;font-style:normal">S</span><span>Rekor <b>Sari</b>: mati 15 kali dalam satu game. Beliau memang pemberani, tapi sepertinya terlalu.</span></div><span class="freq">🔥 Sering banget</span></div></div>
+
+  <div class="mc" style="--c:#fbbf24"><div class="mh"><span class="n">5</span><h3>Bertarung sendirian</h3><span class="tag">Tim</span></div><div class="mb">
+    <div class="bad"><b>❌ Salah</b>Membuka war saat teman masih jauh.</div>
+    <div class="good"><b>✅ Benar</b>Tunggu tim berkumpul, buka war bersama.</div>
+    <p class="why">War 4 lawan 5 hampir selalu kalah.</p><div class="quip"><img alt="" src="" style="display:none"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#831843;color:#fff;font-weight:900;text-align:center;line-height:28px;font-size:12px;font-style:normal">D</span><span>Kehadiran <b>Dewi</b> di war cuma 38%. Sisanya? Jalan-jalan sendiri di hutan.</span></div><span class="freq">🔥 Sering</span></div></div>
+
+  <div class="mc" style="--c:#fbbf24"><div class="mh"><span class="n">6</span><h3>Item tidak menyesuaikan lawan</h3><span class="tag">Tim</span></div><div class="mb">
+    <div class="bad"><b>❌ Salah</b>Membeli build yang sama terus walau lawan penuh assassin atau tank.</div>
+    <div class="good"><b>✅ Benar</b>Cek tim lawan, lalu tambah item pertahanan atau penetrasi.</div>
+    <p class="why">Satu item yang pas bisa mengubah hasil war.</p><div class="quip plain"><span>Lawan sudah 4 assassin, tapi buildnya masih sama seperti game kemarin. Konsisten, sih.</span></div><span class="freq">Cukup sering</span></div></div>
+
+  <div class="mc" style="--c:#c084fc"><div class="mh"><span class="n">7</span><h3>Menyalahkan tim saat kalah</h3><span class="tag">Mental</span></div><div class="mb">
+    <div class="bad"><b>❌ Salah</b>Mengetik panjang di chat dan ikut emosi.</div>
+    <div class="good"><b>✅ Benar</b>Mute yang toxic, lalu cari satu hal yang bisa kamu perbaiki.</div>
+    <p class="why">Pemain yang tilt biasanya mati lebih sering.</p><div class="quip"><img alt="" src="" style="display:none"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#831843;color:#fff;font-weight:900;text-align:center;line-height:28px;font-size:12px;font-style:normal">R</span><span><b>Raka</b> sedang kalah 5 kali beruntun. Waktunya mute chat, minum air, lalu main normal.</span></div><span class="freq">🔥 Sering banget</span></div></div>
+
+  <div class="mc" style="--c:#c084fc"><div class="mh"><span class="n">8</span><h3>Champion baru langsung di ranked</h3><span class="tag">Mental</span></div><div class="mb">
+    <div class="bad"><b>❌ Salah</b>Mencoba champion yang belum dikuasai di game yang menentukan LP.</div>
+    <div class="good"><b>✅ Benar</b>Latihan dulu di normal atau ARAM sampai hafal skill dan combo.</div>
+    <p class="why">LP lebih mahal daripada latihan.</p><div class="quip"><img alt="" src="" style="display:none"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#831843;color:#fff;font-weight:900;text-align:center;line-height:28px;font-size:12px;font-style:normal">B</span><span><b>Bima</b> sudah coba 9 champion berbeda di ranked bulan ini. Eksperimen yang mahal, Bos.</span></div><span class="freq">Cukup sering</span></div></div>
+</div>
+
+<div class="tip"><b>Tips:</b> Pilih satu kesalahan saja untuk diperbaiki per minggu. Hasilnya terasa di leaderboard.</div>
+</div>
+</body></html>

@@ -113,6 +113,9 @@ final class Dashboard
         $duels = RegionDuel::where('status', RegionDuel::ACTIVE)->whereIn('region', $holdings->pluck('region'))->get()->keyBy('region');
         $items = $holdings->map(fn (RegionHolding $h) => [
             'name' => $this->regions->name($h->region),
+            'icon' => (string) config("regions.regions.{$h->region}.icon", '🗺️'),
+            'color' => (string) config("regions.regions.{$h->region}.color", '#38bdf8'),
+            'image' => $this->regions->image($h->region, (string) config("regions.regions.{$h->region}.art", '')),
             'level' => $h->level,
             'fortress' => $h->fortress,
             'income' => $this->regions->weeklyIncome($h->region, $h->level),

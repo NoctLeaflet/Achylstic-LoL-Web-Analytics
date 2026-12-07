@@ -109,6 +109,9 @@ class SeasonRecapTest extends TestCase
             ->assertSee('Champion favorit')
             ->assertSee('Game terbaik')
             ->assertSee('Bagikan tautan')
+            ->assertSee('Simpan kartu:')
+            ->assertSee('recapExport(', false)
+            ->assertSee('data-save-card', false)
             ->assertSee('90 hari');
 
         $this->get(route('players.recap', ['player' => $player, 'period' => '30d']))->assertSee('Rekap 30 hari');

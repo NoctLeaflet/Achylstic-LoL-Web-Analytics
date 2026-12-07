@@ -48,6 +48,7 @@
             metricsOpen: false,
             lanesOpen: false,
             performanceOpen: false,
+            timelineOpen: false,
             perfId: @js($performance[0]['id'] ?? null),
             returnFocus: null,
             toggle(id) { this.open = this.open === id ? null : id },
@@ -66,9 +67,10 @@
                 if (@js($metrics !== null) && new URLSearchParams(window.location.search).has('metrics')) { this.metricsOpen = true; }
                 if (@js($lanes !== []) && new URLSearchParams(window.location.search).has('lanes')) { this.lanesOpen = true; }
                 if (@js($performance !== []) && new URLSearchParams(window.location.search).has('performance')) { this.performanceOpen = true; }
+                if (@js($timeline !== null) && new URLSearchParams(window.location.search).has('timeline')) { this.timelineOpen = true; }
             },
          }"
-         x-effect="document.body.classList.toggle('overflow-hidden', matchup !== null || metricsOpen || lanesOpen || performanceOpen)">
+         x-effect="document.body.classList.toggle('overflow-hidden', matchup !== null || metricsOpen || lanesOpen || performanceOpen || timelineOpen)">
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p class="max-w-3xl text-xs text-slate-500">
                 Klik seorang pemain untuk melihat item, urutan skill, dan rune-nya. Skor adalah penilaian kami dari KDA, partisipasi kill, damage, vision, gold, dan CS dibanding 9 pemain lain di match ini, normalnya 0-100 dan bisa lebih dari 100 untuk permainan luar biasa (bukan skor resmi Riot).
@@ -94,6 +96,13 @@
                         class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-sm font-medium text-violet-300 outline-none transition hover:bg-violet-500/20 focus-visible:ring-2 focus-visible:ring-violet-400">
                     <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12l4-5 3 3 4-6 5 7" /><path d="M2 17h16" /></svg>
                     Performance
+                </button>
+            @endif
+            @if ($timeline !== null)
+                <button type="button" @click="timelineOpen = true"
+                        class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-sm font-medium text-amber-300 outline-none transition hover:bg-amber-500/20 focus-visible:ring-2 focus-visible:ring-amber-400">
+                    <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14M6 6v8M10 4v12M14 7v6" /></svg>
+                    Timeline
                 </button>
             @endif
             @if ($matchups !== [])
@@ -172,16 +181,7 @@
                                                 </span>
                                             </div>
 
-                                            {{-- Opens the radar pop-up on this player's lane (only when there is an opponent in the same role). --}}
-                                            @if ($participant['position'] && in_array($participant['position'], $matchupPositions, true))
-                                                <button type="button" @click.stop="openMatchup('{{ $participant['position'] }}', $event)"
-                                                        aria-label="Bandingkan {{ $participant['name'] }} dengan lawan lane ({{ \App\Services\Stats\LaneMatchups::LANES[$participant['position']] }})"
-                                                        title="Compare dengan lawan lane"
-                                                        class="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-700 px-1.5 py-1 text-xs font-medium text-slate-300 outline-none transition hover:border-sky-500 hover:text-sky-300 focus-visible:ring-2 focus-visible:ring-sky-400">
-                                                    <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 2l7 4v8l-7 4-7-4V6z" /><path d="M10 6l3.5 2v4L10 14l-3.5-2V8z" /></svg>
-                                                    <span class="hidden lg:inline">Compare</span>
-                                                </button>
-                                            @endif
+
                                         </div>
                                     </td>
 
@@ -261,6 +261,10 @@
 
         @if ($performance !== [])
             <x-performance-modal :performance="$performance" :match="$match" />
+        @endif
+
+        @if ($timeline !== null)
+            <x-timeline-modal :timeline="$timeline" />
         @endif
     </div>
 @endsection

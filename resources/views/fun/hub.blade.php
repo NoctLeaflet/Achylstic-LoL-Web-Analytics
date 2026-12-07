@@ -44,6 +44,11 @@
             <span class="mt-1 block text-sm text-slate-400">Putar sekali sehari, hadiahnya langsung masuk dompet. Hadiah terbesar {{ config('prize_wheel.jackpot') }} koin.</span>
         </a>
 
+        <a href="{{ route('fun.gacha') }}" style="border-left-color:#c084fc" class="fx-lift block rounded-2xl border border-l-4 border-violet-700/60 bg-gradient-to-br from-violet-950/50 to-slate-900 p-5 transition hover:border-violet-400">
+            <span class="text-3xl" aria-hidden="true">🎁</span>
+            <span class="mt-2 block text-lg font-semibold text-white">Gacha Poro</span>
+            <span class="mt-1 block text-sm text-slate-400">Tukar Poro Coin dengan ikon profil dan banner skin champion. Yang sama dapat koin kembali.</span>
+        </a>
         <a href="{{ route('fun.board') }}" style="border-left-color:#34d399" class="fx-lift block rounded-2xl border border-l-4 border-slate-800 bg-slate-900 p-5 transition hover:border-amber-400">
             <span class="text-3xl" aria-hidden="true">🏅</span>
             <span class="mt-2 block text-lg font-semibold text-white">Papan skor</span>

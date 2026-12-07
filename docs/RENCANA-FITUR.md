@@ -59,6 +59,12 @@ Disusun 5 Desember 2026. Upload ke hosting dilakukan sekali di akhir, setelah se
 | 31 | (SELESAI) Bank Poro: pinjaman koin 100-2.500, 1-7 hari, bunga flat 5%, persetujuan admin, tagih otomatis, saldo minus + sita wilayah secukupnya, gelar Penghoetang, admin dibagi Player/Member/Bank, beri koin manual | Sedang | Ada migrasi (tabel loans, saldo bertanda) |
 | 32 | (SELESAI) Kabar Bank Poro mingguan ke Discord: member terkaya, Penghoetang, saldo minus, lengkap dengan celetukan satir | Ringan | Tidak ada migrasi |
 | 33 | (SELESAI) Tampilan seragam: hero bergambar, tab bergaris bawah, kartu beraksen di Peringkat, Seru, Belajar, Rune, Dompet; Masuk dan Daftar dua kolom | Sedang | Tidak ada migrasi |
+| 34 | (SELESAI) Panduan lebih menarik: istilah dikelompokkan dengan contoh kalimat, 8 kesalahan umum dengan celetukan nama pemain dari data 30 hari, kartu dan popup role dengan jagoan grup | Sedang | Tidak ada migrasi |
+| 35 | (SELESAI) Profil member lebih rapi: Wilayahku bergambar (kartu per wilayah dengan gambar champion), Taruhan dan Riwayat koin ditumpuk sehingga jeda kosong hilang | Ringan | Tidak ada migrasi |
+| 36 | (SELESAI) Gacha Poro di menu Seru: tarik ikon profil dan banner skin champion dengan Poro Coin (1x 300, 10x 2.700 minimal 1 Langka, pity 60, duplikat dapat koin kembali). Profil kini punya banner (skin champion) dan ikon hanya yang dimiliki; harga wilayah naik 2,5x (kenaikan per wilayah 0,40) dan harga toko 3x | Besar | 1 migrasi (member_collectibles, gacha_pulls, kolom banner/pity di members); jalankan `php artisan migrate --force` |
+| 37 | (SELESAI) Match lebih lengkap: panel pemain dengan laning phase menit 15, wards, statistik per menit, spell casted dan pings; tombol Timeline (selisih gold, objektif, daftar dan peta kill); tombol Compare per baris dihapus; tooltip menang/kalah/winrate di grafik Per jam; satu member bisa punya akun tambahan (smurf) lewat admin | Besar | 2 migrasi; jalankan `php artisan migrate --force`, lalu `riot:backfill-details` (atau tunggu jadwal tiap jam) untuk match lama |
+| 38 | (SELESAI) Toko hanya untuk membeli; memasang gelar dan bingkai pindah ke Pengaturan profil (tab Gelar dan bingkai) | Ringan | Tidak ada migrasi |
+| 39 | (SELESAI) Menu Mastery berbentuk kartu dengan bar level, tombol Tantang di profil dihapus, tombol Cari Champion (rekomendasi dari gaya main dan lane, tanpa win/pick/ban rate); form pinjam di Dompet disembunyikan dulu | Sedang | Tidak ada migrasi |
 
 Urutannya dari yang ringan dan cepat terasa. Tahap boleh dilewati atau ditukar.
 

@@ -93,11 +93,15 @@ class AccountIntegrationTest extends TestCase
             ->assertSee('Budi menang?')
             ->assertSee('+300')
             ->assertSee('Demacia')
+            // The region tile: level stars, income and what is ready to claim.
+            ->assertSee('1 wilayah')
+            ->assertSee('siap klaim')
+            ->assertSee('/ minggu')
             ->assertSee('Koin awal');
     }
 
     public function test_the_dashboard_works_for_a_member_without_a_link(): void
     {
-        $this->actingAs($this->member('tamu'), 'member')->get('/akun')->assertOk()->assertSee('belum ditautkan')->assertSee('Tidak ada taruhan aktif');
+        $this->actingAs($this->member('tamu'), 'member')->get('/akun')->assertOk()->assertSee('belum ditautkan')->assertSee('Tidak ada taruhan aktif')->assertSee('Belum punya wilayah');
     }
 }

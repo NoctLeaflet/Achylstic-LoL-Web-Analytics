@@ -14,16 +14,22 @@
     @endphp
 
     @php
-        $settingsError = $errors->hasAny(['display_name', 'current_password', 'password']);
+        $settingsError = $errors->hasAny(['display_name', 'current_password', 'password', 'shop']) || request()->has('tampilan');
         $quick = [['🛍️', 'Toko', route('member.shop')], ['👛', 'Dompet', route('member.wallet')], ['🏆', 'Peringkat', route('ranking')], ['🗺️', 'Peta wilayah', route('regions')]];
     @endphp
 
-    <div x-data="{ settings: {{ $settingsError ? 'true' : 'false' }}, picker: {{ $errors->has('avatar') ? 'true' : 'false' }}, stab: '{{ $errors->hasAny(['current_password', 'password']) ? 'password' : 'profile' }}' }"
+    <div x-data="{ settings: {{ $settingsError ? 'true' : 'false' }}, picker: {{ $errors->hasAny(['avatar', 'banner']) ? 'true' : 'false' }}, stab: '{{ $errors->hasAny(['current_password', 'password']) ? 'password' : ($errors->has('shop') || request()->has('tampilan') ? 'look' : 'profile') }}' }"
          @keydown.escape.window="settings = false; picker = false">
 
     {{-- Hero: avatar, name, settings gear, shortcuts --}}
     <section class="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-900">
-        <div class="h-24 bg-gradient-to-br from-indigo-950 via-sky-900 to-pink-950"></div>
+        <div class="relative h-24 bg-gradient-to-br from-indigo-950 via-sky-900 to-pink-950 sm:h-32">
+            @if ($bannerUrl)
+                <img src="{{ $bannerUrl }}" alt="Banner {{ $bannerName }}" class="absolute inset-0 size-full object-cover object-[center_20%]">
+                <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-900 to-transparent"></div>
+            @endif
+            <button type="button" @click="picker = true" class="absolute bottom-2 right-3 rounded-lg border border-slate-600 bg-slate-950/70 px-2.5 py-1 text-xs font-bold text-slate-200 hover:border-slate-400">🖼️ Ganti banner</button>
+        </div>
         <button type="button" @click="settings = true" class="absolute right-3 top-3 grid size-10 place-items-center rounded-xl border border-slate-600 bg-slate-950/70 text-lg text-slate-200 hover:border-slate-400" aria-label="Pengaturan akun" title="Pengaturan akun">⚙️</button>
         <div class="-mt-10 flex flex-wrap items-end gap-4 px-4 pb-4">
             <div class="relative">
@@ -33,6 +39,9 @@
             <div class="min-w-0 flex-1 pt-10">
                 <h1 class="truncate text-2xl font-bold tracking-tight text-white">{{ $member->display_name }}<x-member-title :item="$member->title_key" class="text-xs" /><x-debtor-tag :member="$member" class="text-xs" /></h1>
                 <p class="truncate text-sm text-slate-400">{{ '@'.$member->username }} · bergabung {{ $member->created_at->translatedFormat('j M Y') }}</p>
+                @if ($member->extraPlayers->isNotEmpty())
+                    <p class="mt-0.5 text-xs text-slate-400">Akun lain: @foreach ($member->extraPlayers as $alt)<a href="{{ route('players.show', $alt) }}" class="font-semibold text-sky-300 hover:text-sky-200">{{ $alt->riot_id }}</a>@unless ($loop->last), @endunless @endforeach</p>
+                @endif
             </div>
         </div>
         <div class="grid grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-4">
@@ -72,6 +81,47 @@
 
     @include('partials.badges')
 
+    {{-- Regions: a picture tile for each region the member owns --}}
+    <section class="{{ $card }} mt-3">
+        <div class="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h2 class="font-bold text-white">🗺️ Wilayahku</h2>
+            @if ($regions['items'] !== [])
+                <span class="flex-1 text-xs text-slate-400">{{ count($regions['items']) }} wilayah · pemasukan {{ $nf($regions['weekly']) }} koin per minggu</span>
+                <a href="{{ route('regions') }}" class="text-xs font-bold text-slate-300 hover:text-white">Peta wilayah &rarr;</a>
+            @else
+                <span class="flex-1 text-sm text-slate-400">Belum punya wilayah. Beli satu untuk dapat koin tiap minggu.</span>
+                <a href="{{ route('regions') }}" class="{{ $go }}">Lihat peta wilayah</a>
+            @endif
+        </div>
+        @if ($regions['items'] !== [])
+            <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($regions['items'] as $item)
+                    <a href="{{ $item['duel'] ? route('regions.duel', $item['key']) : route('regions') }}"
+                       class="fx-lift relative flex min-h-36 flex-col justify-end overflow-hidden rounded-2xl border p-3 text-white" style="border-color: color-mix(in srgb, {{ $item['color'] }} 60%, #0f172a)">
+                        @if ($item['image'])
+                            <img src="{{ $item['image'] }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover object-[center_20%]">
+                        @endif
+                        <span class="absolute inset-0 bg-linear-to-t from-slate-950/95 via-slate-950/65 to-slate-950/10" aria-hidden="true"></span>
+                        <span class="absolute inset-x-2.5 top-2.5 flex justify-between gap-2">
+                            <span class="rounded-full border border-white/15 bg-slate-950/70 px-2 py-0.5 text-[10.5px] font-extrabold"><span aria-hidden="true">{{ $item['icon'] }}</span> {{ $item['name'] }}</span>
+                            @if ($item['duel'])
+                                <span class="rounded-full border border-rose-400 bg-rose-900/80 px-2 py-0.5 text-[10.5px] font-extrabold text-rose-100">⚔️ diserang</span>
+                            @else
+                                <span class="rounded-full border border-white/15 bg-slate-950/70 px-2 py-0.5 text-[10.5px] font-extrabold">siap klaim {{ $nf($item['accrued']) }}</span>
+                            @endif
+                        </span>
+                        <b class="relative text-lg">{{ $item['name'] }} <span class="text-xs tracking-widest text-amber-300">{{ str_repeat('★', $item['level']) }}</span></b>
+                        <span class="relative mt-1 flex flex-wrap gap-1.5 text-[11.5px] text-slate-200">
+                            <span class="rounded-lg bg-slate-950/65 px-2 py-px">benteng {{ str_repeat('▮', $item['fortress']) }}{{ str_repeat('▯', 3 - $item['fortress']) }}</span>
+                            <span class="rounded-lg bg-slate-950/65 px-2 py-px font-extrabold text-amber-300">{{ $nf($item['income']) }} / minggu</span>
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+            <p class="mt-2 text-xs text-slate-400">Total siap klaim: <b class="text-amber-300">{{ $nf($regions['accrued']) }} koin</b></p>
+        @endif
+    </section>
+
     <div class="mt-3 grid items-start gap-3 md:grid-cols-2">
         {{-- Today --}}
         <section class="{{ $card }}">
@@ -90,6 +140,7 @@
             </div>
         </section>
 
+        <div class="grid gap-3">
         {{-- Bets --}}
         <section class="{{ $card }}">
             <h2 class="font-bold text-white">🎯 Taruhan</h2>
@@ -113,20 +164,6 @@
             <p class="mt-1 text-xs text-slate-500">Minggu ini: bersih <b class="{{ $bets['week_net'] >= 0 ? 'text-emerald-300' : 'text-rose-300' }}">{{ $bets['week_net'] >= 0 ? '+' : '−' }}{{ $nf(abs($bets['week_net'])) }}</b> · {{ $bets['week_won'] }} menang, {{ $bets['week_lost'] }} kalah.</p>
         </section>
 
-        {{-- Regions --}}
-        <section class="{{ $card }}">
-            <h2 class="font-bold text-white">🗺️ Wilayahku</h2>
-            @forelse ($regions['items'] as $item)
-                <a href="{{ $item['duel'] ? route('regions.duel', $item['key']) : route('regions') }}" class="flex items-center gap-2 border-t border-slate-800 py-2 first-of-type:border-t-0">
-                    <div class="min-w-0 flex-1"><p class="text-sm font-semibold text-white">{{ $item['name'] }} <span class="text-amber-300">{{ str_repeat('★', $item['level']) }}</span></p><p class="text-xs text-slate-400">benteng {{ str_repeat('▮', $item['fortress']) }}{{ str_repeat('▯', 3 - $item['fortress']) }} · siap klaim {{ $nf($item['accrued']) }}</p></div>
-                    @if ($item['duel']) <span class="{{ $pill }} bg-rose-950 text-rose-300">diserang</span> @else <span class="{{ $pill }} bg-slate-800 text-slate-300">{{ $nf($item['income']) }}/mgg</span> @endif
-                </a>
-            @empty
-                <p class="py-1 text-xs text-slate-500">Belum punya wilayah. Lihat <a href="{{ route('regions') }}" class="font-bold text-slate-300 underline">peta wilayah</a>.</p>
-            @endforelse
-            @if ($regions['items'] !== []) <p class="mt-1 text-xs text-slate-500">Total siap klaim: {{ $nf($regions['accrued']) }} koin.</p> @endif
-        </section>
-
         {{-- Recent coin history --}}
         <section class="{{ $card }}">
             <h2 class="font-bold text-white">🧾 Riwayat koin terakhir</h2>
@@ -138,6 +175,7 @@
             @endforeach
             <a href="{{ route('member.wallet') }}" class="mt-1 inline-block text-xs font-bold text-slate-400 hover:text-white">Riwayat lengkap di dompet &rarr;</a>
         </section>
+        </div>
     </div>
 
 

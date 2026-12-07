@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Member;
+use App\Models\MemberCollectible;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -18,24 +19,7 @@ class MemberAvatarTest extends TestCase
 
         $this->withoutVite();
         Cache::put('ddragon.version', '16.1.1');
-
-        $icons = [];
-        foreach ([1, 22, 4568, 4569] as $id) {
-            $icons[$id] = ['id' => $id, 'image' => ['full' => "{$id}.png"]];
-        }
-
-        Http::fake([
-            '*/data/en_US/profileicon.json' => Http::response(['data' => $icons]),
-            '*/data/en_US/champion.json' => Http::response(['data' => [
-                'Ahri' => ['key' => '103', 'id' => 'Ahri', 'name' => 'Ahri', 'tags' => ['Mage'], 'info' => [], 'stats' => []],
-                'Zed' => ['key' => '238', 'id' => 'Zed', 'name' => 'Zed', 'tags' => ['Assassin'], 'info' => [], 'stats' => []],
-            ]]),
-            '*/data/en_US/champion/Ahri.json' => Http::response(['data' => ['Ahri' => ['skins' => [
-                ['num' => 0, 'name' => 'default'],
-                ['num' => 3, 'name' => 'Foxfire Ahri'],
-            ]]]]),
-            '*' => Http::response([], 500),
-        ]);
+        Http::fake(['*' => Http::response([], 500)]);
     }
 
     private function member(): Member
@@ -46,41 +30,20 @@ class MemberAvatarTest extends TestCase
         return $member->fresh();
     }
 
+    private function own(Member $member, string $kind, string $ref): void
+    {
+        MemberCollectible::create(['member_id' => $member->id, 'kind' => $kind, 'ref' => $ref, 'name' => $ref, 'obtained_at' => now()]);
+    }
+
     private function save(Member $member, string $type, ?string $ref)
     {
         return $this->actingAs($member, 'member')->from('/akun')->patch('/akun/ikon', ['type' => $type, 'ref' => $ref]);
     }
 
-    public function test_icons_are_listed_newest_first_and_can_be_searched(): void
+    public function test_a_member_can_choose_an_icon_they_own_and_it_shows_on_the_profile(): void
     {
         $member = $this->member();
-
-        $all = $this->actingAs($member, 'member')->getJson('/akun/ikon/daftar')->assertOk()->json();
-        $this->assertSame(['4569', '4568', '22', '1'], array_column($all['items'], 'ref'));
-        $this->assertFalse($all['more']);
-        $this->assertStringContainsString('/img/profileicon/4569.png', $all['items'][0]['url']);
-
-        $found = $this->actingAs($member, 'member')->getJson('/akun/ikon/daftar?q=456')->json();
-        $this->assertSame(['4569', '4568'], array_column($found['items'], 'ref'));
-    }
-
-    public function test_champions_and_their_skins_are_listed(): void
-    {
-        $member = $this->member();
-
-        $champions = $this->actingAs($member, 'member')->getJson('/akun/ikon/champion?q=ah')->json('items');
-        $this->assertSame(['Ahri'], array_column($champions, 'name'));
-
-        $skins = $this->actingAs($member, 'member')->getJson('/akun/ikon/champion/Ahri')->json('items');
-        $this->assertSame(['Klasik', 'Foxfire Ahri'], array_column($skins, 'name'));
-        $this->assertStringContainsString('/img/champion/tiles/Ahri_3.jpg', $skins[1]['url']);
-
-        $this->actingAs($member, 'member')->getJson('/akun/ikon/champion/Nobody')->assertOk()->assertJson(['items' => []]);
-    }
-
-    public function test_a_member_can_choose_an_icon_and_it_shows_on_the_profile(): void
-    {
-        $member = $this->member();
+        $this->own($member, 'icon', '4568');
 
         $this->save($member, 'icon', '4568')->assertRedirect('/akun')->assertSessionHas('status');
 
@@ -88,23 +51,22 @@ class MemberAvatarTest extends TestCase
         $this->actingAs($member->fresh(), 'member')->get('/akun')->assertOk()->assertSee('/img/profileicon/4568.png', false);
     }
 
-    public function test_a_member_can_choose_a_champion_skin(): void
+    public function test_starter_icons_are_free_but_other_icons_must_be_owned(): void
     {
         $member = $this->member();
 
-        $this->save($member, 'champion', 'Ahri:3')->assertSessionHas('status');
+        $this->save($member, 'icon', '3')->assertSessionHas('status');
+        $this->assertSame('3', $member->fresh()->avatar_ref);
 
-        $fresh = $member->fresh();
-        $this->assertSame('champion', $fresh->avatar_type);
-        $this->assertSame('Ahri:3', $fresh->avatar_ref);
-        $this->actingAs($fresh, 'member')->get('/akun')->assertSee('/img/champion/tiles/Ahri_3.jpg', false);
+        $this->save($member->fresh(), 'icon', '4568')->assertSessionHasErrors('avatar');
+        $this->assertSame('3', $member->fresh()->avatar_ref);
     }
 
-    public function test_choices_that_data_dragon_does_not_have_are_refused(): void
+    public function test_champion_tiles_and_junk_are_refused(): void
     {
         $member = $this->member();
 
-        foreach ([['icon', '9999999'], ['icon', 'abc'], ['champion', 'Ahri:99'], ['champion', 'Nobody:0'], ['champion', '../x:0'], ['other', '1']] as [$type, $ref]) {
+        foreach ([['champion', 'Ahri:3'], ['icon', 'abc'], ['icon', '../x'], ['other', '1']] as [$type, $ref]) {
             $this->save($member, $type, $ref)->assertRedirect('/akun');
             $this->assertNull($member->fresh()->avatar_type, "$type $ref");
         }
@@ -113,7 +75,7 @@ class MemberAvatarTest extends TestCase
     public function test_none_goes_back_to_the_letter(): void
     {
         $member = $this->member();
-        $this->save($member, 'icon', '22');
+        $this->save($member, 'icon', '2');
 
         $this->save($member->fresh(), 'none', null)->assertSessionHas('status');
 
@@ -121,18 +83,34 @@ class MemberAvatarTest extends TestCase
         $this->assertNull($member->fresh()->avatar_ref);
     }
 
-    public function test_the_picker_needs_a_member_login(): void
+    public function test_a_banner_must_be_owned_and_can_be_cleared(): void
     {
-        $this->getJson('/akun/ikon/daftar')->assertUnauthorized();
-        $this->patch('/akun/ikon', ['type' => 'none'])->assertRedirect(route('member.login'));
+        $member = $this->member();
+
+        $this->actingAs($member, 'member')->from('/akun')->patch('/akun/banner', ['ref' => 'Ahri:3'])->assertSessionHasErrors('banner');
+        $this->assertNull($member->fresh()->banner_ref);
+
+        $this->own($member, 'banner', 'Ahri:3');
+        $this->actingAs($member, 'member')->from('/akun')->patch('/akun/banner', ['ref' => 'Ahri:3'])->assertSessionHas('status');
+        $this->assertSame('Ahri:3', $member->fresh()->banner_ref);
+        $this->actingAs($member->fresh(), 'member')->get('/akun')->assertOk()->assertSee('Ahri_3.jpg', false);
+
+        $this->actingAs($member->fresh(), 'member')->from('/akun')->patch('/akun/banner', ['ref' => ''])->assertSessionHas('status');
+        $this->assertNull($member->fresh()->banner_ref);
     }
 
-    public function test_the_profile_has_the_gear_the_pencil_and_the_shop_has_a_way_back(): void
+    public function test_choosing_needs_a_member_login(): void
+    {
+        $this->patch('/akun/ikon', ['type' => 'none'])->assertRedirect(route('member.login'));
+        $this->patch('/akun/banner', ['ref' => ''])->assertRedirect(route('member.login'));
+    }
+
+    public function test_the_profile_has_the_gear_the_picker_and_the_shop_has_a_way_back(): void
     {
         $member = $this->member();
 
         $this->actingAs($member, 'member')->get('/akun')->assertOk()
-            ->assertSee('Pengaturan akun')->assertSee('Ganti ikon profil')->assertSee('Pilih ikon profil')->assertSee('Peta wilayah');
+            ->assertSee('Pengaturan akun')->assertSee('Ganti ikon profil')->assertSee('Ganti banner')->assertSee('Peta wilayah');
 
         $this->actingAs($member, 'member')->get('/toko')->assertOk()->assertSee('Kembali ke profil');
     }

@@ -4,7 +4,7 @@
 @section('description', 'Rekap '.$player->name.($recap ? ': '.$recap['games'].' game, winrate '.$recap['winrate'].'%, KDA '.\App\Support\Format::number($recap['kda'], 2).'.' : '.'))
 
 @section('content')
-    <div class="mx-auto w-full max-w-lg">
+    <div class="mx-auto w-full max-w-lg" x-data="recapExport('rekap-{{ \Illuminate\Support\Str::slug($player->name) }}-{{ $period }}')">
         <x-back-link :fallback="route('players.show', $player)" />
 
         {{-- Period tabs --}}
@@ -25,7 +25,7 @@
             </p>
         @else
             {{-- The card: made to look good in a screenshot --}}
-            <article class="mt-4 overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 p-6 shadow-2xl shadow-indigo-950/40" aria-label="Rekap {{ $player->name }}">
+            <article data-save-card class="mt-4 overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 p-6 shadow-2xl shadow-indigo-950/40" aria-label="Rekap {{ $player->name }}">
                 <header class="flex items-center gap-4">
                     <x-profile-icon :player="$player" size="size-16" />
                     <div class="min-w-0">
@@ -127,7 +127,8 @@
                     <span x-show="! copied">Bagikan tautan</span>
                     <span x-show="copied" x-cloak>Tautan disalin!</span>
                 </button>
-                <p class="mt-2 text-xs text-slate-500">Mau dibagikan sebagai gambar? Ambil screenshot kartu di atas.</p>
+
+                <x-save-card class="mt-3" />
             </div>
         @endif
     </div>

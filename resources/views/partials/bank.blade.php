@@ -62,6 +62,12 @@
         @endif
         <p class="mt-2 text-sm text-slate-400">Butuh koin? Ajukan pinjaman ke bank. Admin harus menyetujui dulu. Pemilik utang terbesar bergelar <span class="rounded-full bg-pink-950 px-2 py-px text-[11px] font-extrabold text-pink-300 ring-1 ring-pink-700">💸 Penghoetang</span>.</p>
 
+        {{-- The form stays closed until the member decides to borrow. --}}
+        <div x-data="{ open: {{ $errors->has('loan') ? 'true' : 'false' }} }">
+        <button type="button" x-show="! open" @click="open = true; $nextTick(() => $refs.loan.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))" :aria-expanded="open"
+                class="mt-3 rounded-xl border border-amber-600 bg-amber-800 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-amber-700">💰 Pinjam koin</button>
+
+        <div x-show="open" x-cloak x-ref="loan">
         <form method="POST" action="{{ route('member.wallet.borrow') }}"
               x-data="{ amount: {{ min(1000, $t['max']) }}, days: 3, rate: {{ $t['rate'] }}, min: {{ $t['min'] }}, max: {{ $t['max'] }},
                         get interest() { return Math.ceil(this.amount * this.rate / 100); },
@@ -101,5 +107,8 @@
 
             <button :disabled="! valid" class="mt-4 rounded-xl border border-amber-600 bg-amber-800 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-950 disabled:text-slate-500">Ajukan pinjaman</button>
         </form>
+        <button type="button" @click="open = false" class="mt-2 text-xs font-bold text-slate-400 underline hover:text-white">Tutup tanpa meminjam</button>
+        </div>
+        </div>
     @endif
 </section>

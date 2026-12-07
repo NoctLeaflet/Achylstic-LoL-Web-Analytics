@@ -11,6 +11,7 @@ use App\Services\Achievements\AchievementTracker;
 use App\Services\Challenges\WeeklyChallenges;
 use App\Services\Riot\DataDragonService;
 use App\Services\Riot\MasteryService;
+use App\Services\Stats\ChampionFinder;
 use App\Services\Stats\ChampionForm;
 use App\Services\Stats\GameRows;
 use App\Services\Stats\LaneRivals;
@@ -83,6 +84,8 @@ class PlayerController extends Controller
             'challengeBadges' => app(WeeklyChallenges::class)->badges($player),
             // "Champion vs level sendiri" pop-up; has its own mode choice, so it ignores the page filter.
             'championForm' => app(ChampionForm::class)->forPlayer($player),
+            // "Cari Champion" pop-up; follows the mode filter.
+            'finder' => app(ChampionFinder::class)->for($player, $queue, $masteries),
             'topChampions' => $stats->topChampions($player->id, $queue, self::TOP_CHAMPIONS),
             'roles' => $stats->roles($player->id, $queue),
             'recentMatches' => $recentMatches,

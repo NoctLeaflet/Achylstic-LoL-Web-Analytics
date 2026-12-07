@@ -144,7 +144,7 @@ class MatchRadarPopupTest extends TestCase
         $this->assertSame(2, substr_count($html, '{ legend: false }'));
     }
 
-    public function test_a_lane_is_opened_from_the_scoreboard_row_the_header_and_the_build_panel(): void
+    public function test_a_lane_is_opened_from_the_header_and_the_build_panel(): void
     {
         [$match, $players] = $this->laneMatch();
 
@@ -153,10 +153,8 @@ class MatchRadarPopupTest extends TestCase
 
         // The header button opens the first lane.
         $response->assertSee("openMatchup('TOP', \$event)", false);
-        // Row buttons: one per participant that has an opponent in the same role (4).
-        $this->assertSame(4, substr_count($html, 'title="Compare dengan lawan lane"'));
-        $response->assertSee('aria-label="Bandingkan Ayam dengan lawan lane (Top)"', false);
-        $response->assertSee('aria-label="Bandingkan Gamma dengan lawan lane (Support)"', false);
+        // The scoreboard rows no longer carry their own Compare button.
+        $this->assertSame(0, substr_count($html, 'title="Compare dengan lawan lane"'));
         // And each build panel can jump to the radar too.
         $this->assertSame(4, substr_count($html, '>Compare dengan lawan lane</span>'));
     }
@@ -227,7 +225,6 @@ class MatchRadarPopupTest extends TestCase
         $response = $this->get("/matches/{$match->match_id}")->assertOk();
 
         $this->assertSame(['TOP'], array_column($response->viewData('matchups'), 'position'));
-        $response->assertDontSee('aria-label="Bandingkan Gamma dengan lawan lane', false);
     }
 
     // ---- entry point from the match history ---------------------------------------

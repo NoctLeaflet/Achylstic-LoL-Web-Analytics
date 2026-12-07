@@ -3,94 +3,61 @@
 namespace App\Services\Member;
 
 use App\Models\Member;
+use App\Models\MemberCollectible;
+use App\Services\Gacha\Gacha;
 use App\Services\Riot\DataDragonService;
 
 /**
- * The picture of a member: a Data Dragon profile icon or a champion skin tile.
- * Choices are checked against Data Dragon's own lists; with no choice the letter avatar shows.
+ * The look of a member: a profile icon (the small picture) and a banner (the wide picture on the
+ * profile). Both must be something the member owns: the starter icons or a gacha result.
+ * With no choice the letter avatar and the gradient show.
  */
 final class Avatars
 {
     public const ICON = 'icon';
 
-    public const CHAMPION = 'champion';
+    public function __construct(
+        private readonly DataDragonService $ddragon,
+        private readonly Gacha $gacha,
+    ) {}
 
-    /** Icons per page of the picker. */
-    public const PAGE = 48;
-
-    public function __construct(private readonly DataDragonService $ddragon) {}
-
-    /** The image URL of a member, or null for the letter avatar. */
+    /** The image URL of a member's icon, or null for the letter avatar. */
     public function url(?Member $member): ?string
     {
-        if ($member === null || $member->avatar_type === null || $member->avatar_ref === null) {
+        if ($member === null || $member->avatar_type !== self::ICON || $member->avatar_ref === null) {
             return null;
         }
 
-        if ($member->avatar_type === self::ICON) {
-            return $this->ddragon->profileIcon((int) $member->avatar_ref);
+        return $this->ddragon->profileIcon((int) $member->avatar_ref);
+    }
+
+    /** The image URL of a member's profile banner, or null for the gradient. */
+    public function bannerUrl(?Member $member): ?string
+    {
+        if ($member === null || $member->banner_ref === null) {
+            return null;
         }
 
-        [$file, $skin] = $this->split($member->avatar_ref);
+        [$file, $skin] = $this->gacha->splitBanner($member->banner_ref);
 
-        return $file === null ? null : $this->ddragon->championTile($file, $skin);
+        return $file === null ? null : $this->ddragon->championSplashSkin($file, $skin);
+    }
+
+    /** The name of the chosen banner (such as "Dynasty Ahri"), or null. */
+    public function bannerName(?Member $member): ?string
+    {
+        if ($member === null || $member->banner_ref === null) {
+            return null;
+        }
+
+        $name = MemberCollectible::where('member_id', $member->id)->where('kind', MemberCollectible::BANNER)->where('ref', $member->banner_ref)->value('name');
+
+        return $name ?: $this->gacha->splitBanner($member->banner_ref)[0];
     }
 
     /**
-     * One page of profile icons, newest first. A search is an icon number or part of one.
-     *
-     * @return array{items: list<array{ref: string, url: string|null}>, more: bool}
+     * Saves an icon the member owns; false when they do not own it. Type "none" goes back to the letter.
      */
-    public function icons(string $query = '', int $offset = 0): array
-    {
-        $ids = $this->ddragon->profileIconIds();
-        $query = trim($query);
-
-        if ($query !== '') {
-            $ids = array_values(array_filter($ids, fn (int $id) => str_contains((string) $id, $query)));
-        }
-
-        $page = array_slice($ids, max($offset, 0), self::PAGE);
-
-        return [
-            'items' => array_map(fn (int $id) => ['ref' => (string) $id, 'url' => $this->ddragon->profileIcon($id)], $page),
-            'more' => max($offset, 0) + self::PAGE < count($ids),
-        ];
-    }
-
-    /**
-     * Champions for the picker, filtered by name.
-     *
-     * @return list<array{file: string, name: string, url: string}>
-     */
-    public function champions(string $query = ''): array
-    {
-        $query = mb_strtolower(trim($query));
-        $list = [];
-
-        foreach ($this->ddragon->championTraits() as $champion) {
-            if ($query === '' || str_contains(mb_strtolower($champion['name']), $query)) {
-                $list[] = ['file' => $champion['file'], 'name' => $champion['name'], 'url' => $this->ddragon->championTile($champion['file'])];
-            }
-        }
-
-        usort($list, fn (array $a, array $b) => strcmp($a['name'], $b['name']));
-
-        return $list;
-    }
-
-    /**
-     * @return list<array{num: int, name: string, url: string}>
-     */
-    public function skins(string $file): array
-    {
-        return array_map(
-            fn (array $skin) => $skin + ['url' => $this->ddragon->championTile($file, $skin['num'])],
-            $this->ddragon->championSkins($file),
-        );
-    }
-
-    /** Saves a choice when it exists in Data Dragon; false when it is not valid. Type "none" goes back to the letter. */
     public function choose(Member $member, string $type, ?string $ref): bool
     {
         if ($type === 'none') {
@@ -101,40 +68,30 @@ final class Avatars
 
         $ref = (string) $ref;
 
-        if ($type === self::ICON) {
-            if (! ctype_digit($ref) || ! in_array((int) $ref, $this->ddragon->profileIconIds(), true)) {
-                return false;
-            }
-
-            $ref = (string) (int) $ref;
-        } elseif ($type === self::CHAMPION) {
-            [$file, $skin] = $this->split($ref);
-
-            if ($file === null || ! in_array($skin, array_column($this->ddragon->championSkins($file), 'num'), true)) {
-                return false;
-            }
-
-            $ref = "{$file}:{$skin}";
-        } else {
+        if ($type !== self::ICON || ! ctype_digit($ref) || ! $this->gacha->owns($member, MemberCollectible::ICON, (string) (int) $ref)) {
             return false;
         }
 
-        $member->forceFill(['avatar_type' => $type, 'avatar_ref' => $ref])->save();
+        $member->forceFill(['avatar_type' => self::ICON, 'avatar_ref' => (string) (int) $ref])->save();
 
         return true;
     }
 
-    /**
-     * "Ahri:3" => ["Ahri", 3]; [null, 0] when malformed.
-     *
-     * @return array{0: string|null, 1: int}
-     */
-    private function split(string $ref): array
+    /** Saves a banner the member owns; null as $ref goes back to the gradient. False when they do not own it. */
+    public function chooseBanner(Member $member, ?string $ref): bool
     {
-        if (! preg_match('/^([A-Za-z0-9]{1,30}):(\d{1,3})$/', $ref, $match)) {
-            return [null, 0];
+        if ($ref === null || $ref === '') {
+            $member->forceFill(['banner_ref' => null])->save();
+
+            return true;
         }
 
-        return [$match[1], (int) $match[2]];
+        if (! $this->gacha->owns($member, MemberCollectible::BANNER, $ref)) {
+            return false;
+        }
+
+        $member->forceFill(['banner_ref' => $ref])->save();
+
+        return true;
     }
 }

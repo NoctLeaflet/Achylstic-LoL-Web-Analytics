@@ -10,6 +10,7 @@
         <div class="overflow-y-auto px-4 pb-5 pt-3">
             <div class="flex gap-1.5" role="tablist">
                 <button type="button" role="tab" @click="stab = 'profile'" :aria-selected="stab === 'profile'" class="rounded-lg border border-slate-800 px-3 py-1.5 text-[13px] font-bold text-slate-400 hover:text-slate-200 aria-selected:border-sky-700 aria-selected:bg-sky-900 aria-selected:text-sky-100">Profil</button>
+                <button type="button" role="tab" @click="stab = 'look'" :aria-selected="stab === 'look'" class="rounded-lg border border-slate-800 px-3 py-1.5 text-[13px] font-bold text-slate-400 hover:text-slate-200 aria-selected:border-sky-700 aria-selected:bg-sky-900 aria-selected:text-sky-100">Gelar dan bingkai</button>
                 <button type="button" role="tab" @click="stab = 'password'" :aria-selected="stab === 'password'" class="rounded-lg border border-slate-800 px-3 py-1.5 text-[13px] font-bold text-slate-400 hover:text-slate-200 aria-selected:border-sky-700 aria-selected:bg-sky-900 aria-selected:text-sky-100">Password</button>
             </div>
 
@@ -30,6 +31,47 @@
                 </div>
             </div>
 
+            {{-- Wear what was bought in the shop (or won in a weekly challenge) --}}
+            <div x-show="stab === 'look'" x-cloak>
+                @error('shop') <p role="alert" class="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{{ $message }}</p> @enderror
+                @php
+                    $pillTone = ['common' => 'bg-slate-800 text-slate-300', 'rare' => 'bg-sky-950 text-sky-300', 'epic' => 'bg-purple-950 text-purple-200', 'legendary' => 'bg-amber-950 text-amber-300'];
+                    $ownedTitles = array_filter($shop['titles'], fn ($item) => $item['owned']);
+                    $ownedWeekly = array_filter($shop['weekly'], fn ($item) => $item['owned']);
+                    $ownedFrames = array_filter($shop['frames'], fn ($item) => $item['owned']);
+                @endphp
+
+                <h3 class="mt-3 text-xs font-bold uppercase tracking-wide text-slate-300">Gelar</h3>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    @foreach ($ownedTitles as $item)
+                        <form method="POST" action="{{ route('member.shop.equip') }}">@csrf
+                            <input type="hidden" name="kind" value="title"><input type="hidden" name="item" value="{{ $item['key'] }}">
+                            <button type="submit" @class(['rounded-full px-3 py-1 text-xs font-extrabold ring-2', $pillTone[$item['rarity']], 'ring-amber-400' => $item['equipped'], 'ring-transparent hover:ring-slate-500' => ! $item['equipped']]) @if ($item['equipped']) aria-pressed="true" @endif>{{ $item['name'] }}@if ($item['equipped']) ✓@endif</button>
+                        </form>
+                    @endforeach
+                    @foreach ($ownedWeekly as $mission)
+                        <form method="POST" action="{{ route('member.shop.equip') }}">@csrf
+                            <input type="hidden" name="kind" value="title"><input type="hidden" name="item" value="{{ $mission['item'] }}">
+                            <button type="submit" @class(['rounded-full bg-emerald-950 px-3 py-1 text-xs font-extrabold text-emerald-300 ring-2', 'ring-amber-400' => $mission['equipped'], 'ring-emerald-800 hover:ring-emerald-500' => ! $mission['equipped']]) @if ($mission['equipped']) aria-pressed="true" @endif>{{ $mission['icon'] }} {{ $mission['name'] }}@if ($mission['equipped']) ✓@endif</button>
+                        </form>
+                    @endforeach
+                </div>
+
+                <h3 class="mt-5 text-xs font-bold uppercase tracking-wide text-slate-300">Bingkai</h3>
+                <div class="mt-2 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                    @foreach ($ownedFrames as $item)
+                        <form method="POST" action="{{ route('member.shop.equip') }}" class="text-center">@csrf
+                            <input type="hidden" name="kind" value="frame"><input type="hidden" name="item" value="{{ $item['key'] }}">
+                            <button type="submit" @class(['block w-full rounded-2xl border p-2', 'border-amber-500 bg-amber-950/20' => $item['equipped'], 'border-slate-800 hover:border-slate-600' => ! $item['equipped']]) aria-label="Pakai bingkai {{ $item['name'] }}">
+                                <x-member-avatar :member="$member" :frame="$item['key']" size="size-12 rounded-2xl text-xl" class="mx-auto" />
+                                <span class="mt-1 block truncate text-[11px] font-bold text-slate-300">{{ $item['name'] }}@if ($item['equipped']) ✓@endif</span>
+                            </button>
+                        </form>
+                    @endforeach
+                </div>
+
+                <a href="{{ route('member.shop') }}" class="mt-4 block rounded-xl border border-dashed border-slate-700 px-3 py-2.5 text-center text-sm font-bold text-sky-300 hover:border-slate-500">🛍️ Beli gelar dan bingkai lain di Toko</a>
+            </div>
             <form x-show="stab === 'password'" method="POST" action="{{ route('member.password.update') }}" class="mt-3 space-y-3">
                 @csrf
                 @method('PATCH')

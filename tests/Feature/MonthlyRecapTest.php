@@ -111,7 +111,7 @@ class MonthlyRecapTest extends TestCase
 
         $this->november();
 
-        $this->get('/bulanan')->assertOk()->assertSee('November 2026')->assertSee('MVP bulan ini')->assertSee('Alpha &amp; Beta', false);
+        $this->get('/bulanan')->assertOk()->assertSee('November 2026')->assertSee('Kembali')->assertSee('Semua kartu jadi 1 file:')->assertSee('data-save-card', false)->assertSee('MVP bulan ini')->assertSee('Alpha &amp; Beta', false);
         $this->get('/bulanan?bulan=nonsense')->assertOk()->assertSee('MVP bulan ini');
         $this->get('/leaderboard')->assertSee('href="'.route('monthly').'"', false);
     }

@@ -16,8 +16,10 @@
         $champion = fn (?int $id, string $name) => $dragon->championIcon($name, $id);
     @endphp
 
-    <div class="mx-auto w-full max-w-5xl">
-        <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="mx-auto w-full max-w-5xl" x-data="recapExport('rekap-bulanan-{{ $selected }}')" data-sheet-title="ACHYLSTIC · REKAP {{ $short }}">
+        <x-back-link :fallback="route('leaderboard')" />
+
+        <div class="mt-3 flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-semibold tracking-tight text-white">Rekap bulanan</h1>
                 <p class="mt-1 text-sm text-slate-400">
@@ -51,7 +53,9 @@
             {{-- Swiped one by one on a phone, side by side on wider screens --}}
             <div class="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-3">
                 @foreach ($recap['cards'] as $card)
-                    <article class="relative flex aspect-[4/5] shrink-0 basis-[84%] snap-center flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {{ $gradients[$card['key']] }} to-slate-950 px-4 pb-8 pt-10 text-center text-white md:basis-auto">
+                    <article data-save-card class="relative flex aspect-[4/5] shrink-0 basis-[84%] snap-center flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {{ $gradients[$card['key']] }} to-slate-950 px-4 pb-8 pt-10 text-center text-white md:basis-auto">
+                        <button type="button" data-save-ignore @click="save('png', $el.closest('article'))" :disabled="busy !== null" title="Simpan kartu ini (PNG)" aria-label="Simpan kartu ini sebagai PNG"
+                                class="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-black/35 text-sm text-white/80 transition hover:bg-black/55 hover:text-white disabled:opacity-40">⬇</button>
                         <h2 class="absolute inset-x-0 top-4 text-[11px] font-black uppercase tracking-[0.18em] text-white/70">{{ $card['title'] }}</h2>
 
                         @switch($card['key'])
@@ -164,6 +168,7 @@
                     </article>
                 @endforeach
             </div>
+            <x-save-card all class="mt-4" />
             <p class="mt-1 text-center text-xs text-slate-500 md:hidden">‹ geser untuk kartu berikutnya ›</p>
             <p class="mt-3 text-center text-xs text-slate-500">
                 Jumlah game dan jam: semua mode. Penilaian pemain, champion, dan duo: tanpa ARAM. Remake tidak dihitung.

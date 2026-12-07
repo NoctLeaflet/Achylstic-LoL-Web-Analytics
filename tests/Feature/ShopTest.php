@@ -54,12 +54,12 @@ class ShopTest extends TestCase
         $member = $this->member();
 
         $this->buy($member, 'title', 'raja-lane')->assertSessionHas('status');
-        $this->assertSame(4200, $member->fresh()->coins);
+        $this->assertSame(2600, $member->fresh()->coins);
         $this->assertTrue(MemberItem::where(['member_id' => $member->id, 'kind' => 'title', 'item' => 'raja-lane'])->exists());
 
         // Buying again does nothing and costs nothing.
         $this->buy($member->fresh(), 'title', 'raja-lane')->assertSessionHasErrors('shop');
-        $this->assertSame(4200, $member->fresh()->coins);
+        $this->assertSame(2600, $member->fresh()->coins);
         $this->assertSame(1, MemberItem::count());
     }
 
@@ -88,7 +88,7 @@ class ShopTest extends TestCase
         }
 
         $this->buy($member, 'title', 'tuan-tanah')->assertSessionHasNoErrors();
-        $this->assertSame(18000, $member->fresh()->coins);
+        $this->assertSame(14000, $member->fresh()->coins);
 
         $friend = $this->makePlayer('Budi');
         for ($i = 1; $i <= 10; $i++) {
@@ -150,5 +150,24 @@ class ShopTest extends TestCase
         auth('member')->logout();
         $this->get('/toko')->assertRedirect(route('member.login'));
         $this->post('/toko/beli', ['kind' => 'title', 'item' => 'raja-lane'])->assertRedirect(route('member.login'));
+    }
+
+    public function test_the_shop_only_sells_and_wearing_is_done_in_the_profile_settings(): void
+    {
+        $member = $this->member();
+        $this->buy($member, 'title', 'raja-lane');
+
+        // No "Pakai" button in the shop any more: an owned item is just marked as owned.
+        $this->actingAs($member->fresh(), 'member')->get('/toko')->assertOk()
+            ->assertDontSee('Pakai')->assertSee('Dimiliki')->assertSee('Pengaturan profil');
+
+        // The profile settings list what the member owns, with a button to wear it.
+        $this->actingAs($member->fresh(), 'member')->get('/akun')->assertOk()
+            ->assertSee('Gelar dan bingkai')->assertSee('Raja Lane')->assertSee('Beli gelar dan bingkai lain di Toko');
+
+        // Equipping goes back to the profile with the settings open on that tab.
+        $this->equip($member->fresh(), 'title', 'raja-lane')->assertRedirect(route('member.profile', ['tampilan' => 1]));
+        $this->assertSame('raja-lane', $member->fresh()->title_key);
+        $this->actingAs($member->fresh(), 'member')->get('/akun?tampilan=1')->assertOk()->assertSee("stab: 'look'", false);
     }
 }

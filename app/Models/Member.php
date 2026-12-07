@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
@@ -33,6 +34,12 @@ class Member extends Authenticatable
             'password' => 'hashed',
             'approved_at' => 'datetime',
         ];
+    }
+
+    /** Extra accounts (second accounts) of this member, besides the main player. */
+    public function extraPlayers(): HasMany
+    {
+        return $this->hasMany(Player::class, 'owner_member_id');
     }
 
     public function player(): BelongsTo

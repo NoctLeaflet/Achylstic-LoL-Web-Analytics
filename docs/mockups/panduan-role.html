@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contoh: Panduan role dengan data grup</title>
+<style>
+:root{--bg:#020617;--panel:#0f172a;--line:#1e293b;--muted:#94a3b8;--dim:#64748b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#f1f5f9;font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+.note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 50px}
+h2{font-size:19px;margin:6px 0 2px}.sub{color:var(--muted);font-size:13px}
+.roles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+.role{border:1px solid color-mix(in srgb,var(--c) 55%,#0f172a);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#0b1224),#0f172a);border-radius:18px;padding:14px 10px 10px;text-align:center}
+.role .ic{font-size:30px}.role b{display:block;font-size:16px;color:#fff}.role .tx{font-size:12px;color:#cbd5e1;min-height:34px}
+.role .btn{display:inline-block;margin-top:6px;background:#ffffff1a;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800}
+.king{margin-top:9px;border-radius:12px;background:#020617aa;border:1px solid #ffffff1f;padding:6px 8px;text-align:left;font-size:11.5px;color:#cbd5e1}
+.king span{display:block;color:#fbbf24;font-weight:800;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.king b{display:inline;font-size:13px;color:#fff}
+/* popup */
+.back{margin-top:22px;border-radius:22px;background:#020617;padding:0;max-width:640px;margin-inline:auto;border:1px solid #334155;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,#0f172a),#0f172a)}
+.ph .ic{font-size:36px}.ph h3{flex:1;font-size:20px}.lvl{font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--c) 25%,#0b1224);color:#e9d5ff}
+.pb{padding:14px 16px 18px;display:grid;gap:16px;font-size:13.5px;color:#cbd5e1}
+.sec h4{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24;margin-bottom:5px}
+.ph3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph3>div{border:1px solid var(--line);border-top:3px solid var(--c);background:#0b1224;border-radius:12px;padding:8px 10px;font-size:12.5px}
+.ph3 b{display:block;color:#fff;font-size:12px}
+/* group block */
+.grp{border:1px solid #9d174d;background:linear-gradient(135deg,#2a0a24,#150f2e);border-radius:16px;padding:12px}
+.grp h4{color:#f9a8d4}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #ffffff14}
+.row:first-of-type{border-top:0}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#831843;color:#fff;font-weight:900}
+.row .t{flex:1}.row .k{font-size:10.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.row .q{font-size:12.5px;font-style:italic;color:#fbcfe8}
+.row .n{font-size:15px;font-weight:900;color:#fff;white-space:nowrap}
+.k.gold{color:#fbbf24}.k.sky{color:#7dd3fc}.k.red{color:#fb7185}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#0b1224;border-radius:999px;padding:3px 12px 3px 3px;font-weight:700;font-size:12px;color:#e2e8f0}
+.ch i{width:24px;height:24px;border-radius:50%;background:#334155;display:inline-block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bad,.good{border-radius:12px;padding:9px 12px;font-size:12.5px}
+.bad{background:#2a0c14;border:1px solid #7f1d2d;color:#fecdd3}.good{background:#052e1a;border:1px solid #166534;color:#bbf7d0}
+.bad b,.good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px}
+.bad b{color:#fb7185}.good b{color:#4ade80}
+.bad ul,.good ul{padding-left:16px}
+@media(max-width:700px){.roles{grid-template-columns:repeat(2,1fr)}.ph3,.two{grid-template-columns:1fr}}
+</style></head><body>
+<div class="note">CONTOH TAMPILAN (mockup) · Belajar › Panduan › Mengenal tiap role · nama dan angka hanya contoh</div>
+<div class="wrap">
+<h2>Mengenal tiap role <span class="sub">· tekan untuk panduan lengkap</span></h2>
+<p class="sub">Kartu role sekarang menunjukkan siapa yang paling jago di role itu, dari data match grup kalian.</p>
+<div class="roles">
+  <div class="role" style="--c:#fb923c"><div class="ic">🛡️</div><b>Top</b><div class="tx">Pulau terpencil, duel satu lawan satu.</div><span class="btn">Lihat panduan</span><div class="king"><span>👑 Raja Top</span><b>Raka</b> · 64% menang</div></div>
+  <div class="role" style="--c:#4ade80"><div class="ic">🌿</div><b>Jungle</b><div class="tx">Rute, gank, dan objective.</div><span class="btn">Lihat panduan</span><div class="king"><span>👑 Raja Jungle</span><b>Bima</b> · 58% menang</div></div>
+  <div class="role" style="--c:#a855f7"><div class="ic">⚡</div><b>Mid</b><div class="tx">Pusat peta, roaming tepat waktu.</div><span class="btn">Lihat panduan</span><div class="king"><span>👑 Ratu Mid</span><b>Dewi</b> · 67% menang</div></div>
+  <div class="role" style="--c:#f87171"><div class="ic">🏹</div><b>ADC</b><div class="tx">Damage utama di akhir game.</div><span class="btn">Lihat panduan</span><div class="king"><span>👑 Raja ADC</span><b>Sari</b> · 55% menang</div></div>
+  <div class="role" style="--c:#22d3ee"><div class="ic">💚</div><b>Support</b><div class="tx">Vision dan melindungi tim.</div><span class="btn">Lihat panduan</span><div class="king" style="color:#94a3b8"><span style="color:#64748b">👑 Belum ada raja</span>Belum ada yang main 5 game di sini.</div></div>
+</div>
+
+<p class="sub" style="margin-top:26px;text-align:center">Isi popup setelah menekan "Lihat panduan" (contoh: Mid)</p>
+<div class="back" style="--c:#a855f7">
+  <div class="ph"><span class="ic">⚡</span><h3>Mid</h3><span class="lvl">Tingkat sulit: sedang</span></div>
+  <div class="pb">
+    <div class="sec"><h4>Tugas utama</h4><p>Menguasai pusat peta, mendorong wave lalu roaming membantu lane lain. Kamu paling dekat ke semua objective, jadi tempomu menentukan.</p></div>
+
+    <div class="sec"><h4>Dari awal sampai akhir</h4>
+      <div class="ph3">
+        <div><b>Awal</b>Dorong wave dulu sebelum roaming.</div>
+        <div><b>Tengah</b>Roam ke lane yang menang, ambil objective.</div>
+        <div><b>Akhir</b>Jaga posisi di belakang dan buka war dengan skill.</div>
+      </div>
+    </div>
+
+    <div class="sec"><h4>Champion untuk pemula</h4>
+      <div class="ch"><span><i></i>Ahri</span><span><i></i>Annie</span><span><i></i>Malzahar</span><span><i></i>Lux</span></div>
+    </div>
+
+    <div class="two">
+      <div class="bad"><b>❌ Kesalahan yang sering terjadi</b><ul><li>Roaming sebelum mendorong wave, jadi kehilangan farming.</li><li>Tidak memberi tahu tim saat meninggalkan lane.</li><li>Terlalu sering mati demi mengejar kill.</li></ul></div>
+      <div class="good"><b>✅ Tips cepat</b><ul><li>Dorong wave dulu, baru roam.</li><li>Ping sebelum pergi supaya tim tahu.</li></ul></div>
+    </div>
+
+    <div class="grp">
+      <h4>👥 Di grup kalian · 30 hari terakhir</h4>
+      <div class="row"><span class="av">D</span><div class="t"><div class="k gold">👑 Ratu Mid</div><div class="q">Dewi menang 67% di Mid. Yang lain tinggal mengangguk hormat.</div></div><span class="n">67%</span></div>
+      <div class="row"><span class="av">R</span><div class="t"><div class="k sky">🧭 Paling betah di Mid</div><div class="q">Raka main Mid 21 kali. Kayaknya KTP-nya sudah pindah ke sana.</div></div><span class="n">21 game</span></div>
+      <div class="row"><span class="av">B</span><div class="t"><div class="k red">💀 Paling sering mati di Mid</div><div class="q">Bima rata-rata mati 7,4 kali di Mid. Jangan seperti Bima, tolong.</div></div><span class="n">7,4 mati</span></div>
+    </div>
+
+  </div>
+</div>
+</div></body></html>

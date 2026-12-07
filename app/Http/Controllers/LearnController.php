@@ -6,6 +6,7 @@ use App\Services\Learn\ChampionGroup;
 use App\Services\Learn\ItemText;
 use App\Services\Learn\ItemUsage;
 use App\Services\Riot\DataDragonService;
+use App\Services\Stats\GuideCallouts;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -32,7 +33,8 @@ class LearnController extends Controller
     public function hub(): View
     {
         $champions = array_values($this->ddragon->learnChampions());
-        $terms = config('belajar.terms');
+        // Every term of every group, as [term, meaning].
+        $terms = collect(config('belajar.terms'))->flatMap(fn (array $group) => $group['items'])->map(fn (array $item) => [$item[0], $item[2]])->values()->all();
         $day = (int) now()->format('z');
 
         return view('learn.hub', [
@@ -118,11 +120,12 @@ class LearnController extends Controller
         return view('learn.runes', ['trees' => $trees, 'tree' => $tree]);
     }
 
-    public function guide(): View
+    public function guide(GuideCallouts $callouts): View
     {
         return view('learn.guide', [
             'terms' => config('belajar.terms'),
-            'roles' => config('belajar.roles'),
+            'mistakes' => $callouts->attach(config('belajar.mistakes')),
+            'roles' => $callouts->attachToRoles(config('belajar.roles')),
         ]);
     }
 }

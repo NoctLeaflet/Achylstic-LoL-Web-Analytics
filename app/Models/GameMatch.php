@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'game_duration',
     'game_start_at',
     'timeline_fetched_at',
+    'timeline_events',
 ])]
 class GameMatch extends Model
 {
@@ -36,6 +37,7 @@ class GameMatch extends Model
             'game_duration' => 'integer',
             'game_start_at' => 'datetime',
             'timeline_fetched_at' => 'datetime',
+            'timeline_events' => 'array',
         ];
     }
 

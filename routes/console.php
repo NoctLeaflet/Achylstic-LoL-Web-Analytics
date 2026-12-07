@@ -53,6 +53,13 @@ Schedule::command('riot:sync-timelines')
     ->withoutOverlapping(60)
     ->appendOutputTo(storage_path('logs/riot-sync.log'));
 
+// Completes older matches with the wards, casts, pings and timeline events that are kept since the match
+// pop-ups got richer. A small batch every hour; does nothing once every match is complete.
+Schedule::command('riot:backfill-details --limit=15')
+    ->cron('25 * * * *')
+    ->withoutOverlapping(60)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
 // Winners of the weekly challenges. Daily, so a missed Monday is caught up; only finished weeks
 // without stored winners are filled in.
 Schedule::command('challenges:close')

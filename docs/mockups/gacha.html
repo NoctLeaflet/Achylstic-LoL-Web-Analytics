@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contoh: banner profil, Gacha, dan harga baru</title>
+<style>
+:root{--bg:#020617;--panel:#0f172a;--line:#1e293b;--muted:#94a3b8;--dim:#64748b;
+ --c1:#94a3b8;--c2:#38bdf8;--c3:#c084fc;--c4:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#f1f5f9;font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+.note{background:#2a1d0b;color:#fcd34d;text-align:center;font-size:12px;padding:6px 12px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.label{margin:26px 0 8px;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#f9a8d4}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:16px}
+h2{font-size:18px}.sub{color:var(--muted);font-size:13px}
+/* profile header */
+.prof{position:relative;overflow:hidden;border-radius:22px;border:1px solid #334155;background:#0f172a;min-height:230px}
+.prof .bn{position:absolute;inset:0 0 auto 0;height:150px;background:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_1.jpg) center 22%/cover}
+.prof .bn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#02061700 20%,#0f172a 100%)}
+.prof .gear{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:12px;background:#020617b3;border:1px solid #475569;display:grid;place-items:center}
+.prof .chg{position:absolute;right:62px;top:12px;height:40px;border-radius:12px;background:#020617b3;border:1px solid #475569;padding:0 12px;display:flex;align-items:center;font-size:12px;font-weight:800}
+.prof .in{position:relative;padding:92px 18px 16px}
+.id{display:flex;gap:14px;align-items:flex-end}
+.ico{width:84px;height:84px;border-radius:20px;border:3px solid #f59e0b;background:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/4568.png) center/cover;box-shadow:0 0 18px #f59e0b55;position:relative}
+.ico i{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;background:#0f172a;border:1px solid #64748b;font-style:normal;text-align:center;line-height:24px;font-size:12px}
+.id h1{font-size:24px}.id small{color:var(--muted)}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.btns div{border:1px solid var(--line);background:#0b1224;border-radius:14px;padding:10px;text-align:center;font-weight:700}
+/* gacha */
+.hero{position:relative;overflow:hidden;border-radius:24px;border:1px solid #c084fc88;background:#0a1030;padding:22px 24px}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.5}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#020617f2 28%,#02061799 68%,#02061744)}
+.hero>div{position:relative;z-index:1}
+.eb{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#c084fc}
+.hero h1{font-size:28px}.hero p{color:#cbd5e1;max-width:520px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{border:1px solid #ffffff22;background:#020617aa;border-radius:12px;padding:5px 12px;font-size:12px;color:#cbd5e1}.chip b{display:block;font-size:16px;color:#fff}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:14px}.tabs span{padding:10px 16px;font-weight:800;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}.tabs .on{color:#fff;border-color:#c084fc}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:14px;align-items:start}
+.machine{border-radius:20px;border:1px solid #7e22ce;background:linear-gradient(160deg,#2e1065,#0f172a 60%);padding:16px;text-align:center}
+.featured{height:190px;border-radius:16px;background:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_2.jpg) center 20%/cover;border:2px solid var(--c4);box-shadow:0 0 28px #fbbf2455;position:relative;margin-bottom:12px}
+.featured span{position:absolute;left:10px;top:10px;background:#020617c0;border:1px solid var(--c4);color:var(--c4);border-radius:999px;font-size:11px;font-weight:900;padding:2px 10px}
+.pull{display:flex;gap:10px;margin-top:10px}.pull div{flex:1;border-radius:14px;padding:10px;font-weight:900;border:1px solid #a855f7;background:#581c87}
+.pull div small{display:block;font-weight:600;color:#e9d5ff;font-size:11.5px}
+.pull .big{background:linear-gradient(90deg,#be185d,#7e22ce);border-color:#f472b6}
+.pity{margin-top:12px;font-size:12px;color:#cbd5e1;text-align:left}.bar{height:8px;border-radius:9px;background:#1e293b;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:38%;background:linear-gradient(90deg,#c084fc,#fbbf24)}
+.rates{width:100%;border-collapse:collapse;font-size:13px}.rates td{padding:7px 4px;border-top:1px solid var(--line)}.rates tr:first-child td{border-top:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.recent{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gi{width:64px;height:64px;border-radius:14px;background-size:cover;background-position:center;border:2px solid var(--r);box-shadow:0 0 10px color-mix(in srgb,var(--r) 45%,transparent)}
+/* result */
+.res{border-radius:22px;border:1px solid #475569;background:#020617;padding:16px;max-width:760px;margin:0 auto}
+.rg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+.rc{border-radius:14px;border:2px solid var(--r);background:#0b1224;padding:6px;text-align:center;box-shadow:0 0 14px color-mix(in srgb,var(--r) 40%,transparent)}
+.rc .im{height:72px;border-radius:9px;background-size:cover;background-position:center 20%}
+.rc.ic .im{width:72px;margin:0 auto}
+.rc small{display:block;font-size:10.5px;font-weight:800;color:var(--r);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+.rc em{display:block;font-style:normal;font-size:11px;color:#94a3b8}
+.rc.dup{opacity:.8}.rc .dupt{color:#6ee7b7;font-size:10.5px;font-weight:800}
+/* picker */
+.pg{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:10px}
+.pi{aspect-ratio:1;border-radius:12px;background-size:cover;border:2px solid var(--r);position:relative}
+.pi.lock{filter:grayscale(1) brightness(.35);border-color:#334155}
+.pi.lock::after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;font-size:16px;filter:none}
+.pi.sel{outline:3px solid #fff;outline-offset:2px}
+.bg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.bi{height:84px;border-radius:12px;background-size:cover;background-position:center 20%;border:2px solid var(--r);position:relative}
+.bi.lock{filter:grayscale(1) brightness(.3);border-color:#334155}.bi.lock::after{content:"🔒 belum punya";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800;filter:none}
+.bi.sel{outline:3px solid #fff;outline-offset:2px}
+/* prices */
+table.p{width:100%;border-collapse:collapse;font-size:13.5px}table.p th,table.p td{border-top:1px solid var(--line);padding:7px 8px;text-align:left}table.p th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;border-top:0}
+.old{color:var(--dim);text-decoration:line-through}.new{color:#fbbf24;font-weight:900}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid2,.two{grid-template-columns:1fr}.rg{grid-template-columns:repeat(3,1fr)}.pg{grid-template-columns:repeat(4,1fr)}.bg{grid-template-columns:1fr 1fr}.btns{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div class="note">CONTOH TAMPILAN (mockup) · semua angka dan isi hanya contoh</div>
+<div class="wrap">
+
+<div class="label">1 · Profil: banner champion di slot kosong, ikon hanya yang sudah dimiliki</div>
+<div class="prof">
+  <div class="bn"></div>
+  <span class="chg">🖼️ Ganti banner</span><span class="gear">⚙️</span>
+  <div class="in">
+    <div class="id"><div class="ico"><i>✏️</i></div><div><h1>Dewi</h1><small>@dewi_adc · bergabung 7 Des 2026 · Banner: Dynasty Ahri</small></div></div>
+    <div class="btns"><div>Toko</div><div>Dompet</div><div>Peringkat</div><div>Peta wilayah</div></div>
+  </div>
+</div>
+
+<div class="label">2 · Seru › Gacha</div>
+<div class="hero"><img alt="" src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lux_7.jpg"><div>
+  <div class="eb">🎰 Seru · Gacha</div><h1>Gacha Poro</h1><p>Tukar Poro Coin dengan ikon profil dan banner champion. Yang sama dapat koin kembali.</p>
+  <div class="chips"><div class="chip">Poro Coin<b>🪙 4.820</b></div><div class="chip">Koleksi<b>23 ikon · 9 banner</b></div><div class="chip">Tarikan kamu<b>62</b></div></div>
+</div></div>
+<div class="tabs"><span class="on">🎰 Tarik</span><span>🗂️ Koleksi</span><span>📜 Riwayat</span></div>
+
+<div class="grid2">
+  <div class="machine">
+    <div class="featured"><span>⭐ Banner sorotan minggu ini · peluang Legendaris naik</span></div>
+    <div class="sub">Isi gacha: ikon profil dan banner skin champion</div>
+    <div class="pull"><div>Tarik 1×<small>🪙 300</small></div><div class="big">Tarik 10×<small>🪙 2.700 · 1 Langka pasti</small></div></div>
+    <div class="pity"><b>Legendaris pasti dalam 37 tarikan lagi</b><div class="bar"><i></i></div></div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:15px">Peluang</h2>
+    <table class="rates">
+      <tr><td><span class="dot" style="background:var(--c1)"></span>Biasa</td><td>70%</td><td class="sub">duplikat: +30 koin</td></tr>
+      <tr><td><span class="dot" style="background:var(--c2)"></span>Langka</td><td>22%</td><td class="sub">duplikat: +100 koin</td></tr>
+      <tr><td><span class="dot" style="background:var(--c3)"></span>Epik</td><td>7%</td><td class="sub">duplikat: +350 koin</td></tr>
+      <tr><td><span class="dot" style="background:var(--c4)"></span>Legendaris</td><td>1%</td><td class="sub">duplikat: +1.000 koin</td></tr>
+    </table>
+    <p class="sub" style="margin-top:8px">Tarikan ke-60 tanpa Legendaris pasti dapat Legendaris. Peluang di atas selalu ditampilkan di sini.</p>
+    <h2 style="font-size:15px;margin-top:12px">Terakhir didapat</h2>
+    <div class="recent">
+      <div class="gi" style="--r:var(--c3);background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_1.jpg)"></div>
+      <div class="gi" style="--r:var(--c1);background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/29.png)"></div>
+      <div class="gi" style="--r:var(--c2);background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/588.png)"></div>
+      <div class="gi" style="--r:var(--c1);background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/7.png)"></div>
+    </div>
+  </div>
+</div>
+
+<div class="label">3 · Hasil Tarik 10× (popup)</div>
+<div class="res">
+  <h2>Hasil tarikan 🎉</h2><p class="sub">2 baru, 1 Langka, sisanya duplikat jadi koin (+150)</p>
+  <div class="rg">
+    <div class="rc ic" style="--r:var(--c1)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/4400.png)"></div><small>Biasa · Ikon</small><em>Baru!</em></div>
+    <div class="rc ic dup" style="--r:var(--c1)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/29.png)"></div><small>Biasa · Ikon</small><span class="dupt">duplikat +30</span></div>
+    <div class="rc" style="--r:var(--c2)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_1.jpg)"></div><small>Langka · Banner</small><em>Baru! Yasuo</em></div>
+    <div class="rc ic dup" style="--r:var(--c1)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/7.png)"></div><small>Biasa · Ikon</small><span class="dupt">duplikat +30</span></div>
+    <div class="rc ic" style="--r:var(--c1)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/3151.png)"></div><small>Biasa · Ikon</small><em>Baru!</em></div>
+    <div class="rc ic dup" style="--r:var(--c1)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/588.png)"></div><small>Biasa · Ikon</small><span class="dupt">duplikat +30</span></div>
+    <div class="rc dup" style="--r:var(--c1)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Garen_0.jpg)"></div><small>Biasa · Banner</small><span class="dupt">duplikat +30</span></div>
+    <div class="rc ic dup" style="--r:var(--c1)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/4568.png)"></div><small>Biasa · Ikon</small><span class="dupt">duplikat +30</span></div>
+    <div class="rc ic" style="--r:var(--c1)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/4567.png)"></div><small>Biasa · Ikon</small><em>Baru!</em></div>
+    <div class="rc dup" style="--r:var(--c1)"><div class="im" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ashe_0.jpg)"></div><small>Biasa · Banner</small><span class="dupt">duplikat +30</span></div>
+  </div>
+</div>
+
+<div class="label">4 · Ganti ikon dan Ganti banner: hanya yang sudah dimiliki yang bisa dipilih</div>
+<div class="two">
+  <div class="card"><h2 style="font-size:15px">Ikon profil <span class="sub">· 23 dari 140</span></h2>
+    <div class="pg">
+      <div class="pi sel" style="--r:var(--c3);background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/4568.png)"></div>
+      <div class="pi" style="--r:var(--c1);background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/29.png)"></div>
+      <div class="pi" style="--r:var(--c2);background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/588.png)"></div>
+      <div class="pi" style="--r:var(--c1);background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/7.png)"></div>
+      <div class="pi lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/4400.png)"></div>
+      <div class="pi lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/3151.png)"></div>
+      <div class="pi lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/4567.png)"></div>
+      <div class="pi lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/1.png)"></div>
+    </div><p class="sub" style="margin-top:8px">Yang terkunci bisa didapat dari Gacha.</p></div>
+  <div class="card"><h2 style="font-size:15px">Banner profil <span class="sub">· 9 dimiliki</span></h2>
+    <div class="bg">
+      <div class="bi sel" style="--r:var(--c3);background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_1.jpg)"></div>
+      <div class="bi" style="--r:var(--c2);background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_1.jpg)"></div>
+      <div class="bi" style="--r:var(--c1);background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Garen_0.jpg)"></div>
+      <div class="bi lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_2.jpg)"></div>
+      <div class="bi lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lux_7.jpg)"></div>
+      <div class="bi lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ashe_0.jpg)"></div>
+    </div><p class="sub" style="margin-top:8px">Tanpa banner, profil memakai gradien seperti sekarang.</p></div>
+</div>
+
+<div class="label">5 · Usulan harga baru (hanya berlaku untuk pembelian berikutnya)</div>
+<div class="two">
+  <div class="card"><h2 style="font-size:15px">🗺️ Wilayah</h2>
+    <table class="p"><tr><th>Wilayah</th><th>Lama</th><th>Baru</th></tr>
+      <tr><td>Piltover</td><td class="old">2.200</td><td class="new">5.500</td></tr>
+      <tr><td>Ionia</td><td class="old">2.000</td><td class="new">5.000</td></tr>
+      <tr><td>Demacia · Noxus</td><td class="old">1.800</td><td class="new">4.500</td></tr>
+      <tr><td>Zaun</td><td class="old">1.600</td><td class="new">4.000</td></tr>
+      <tr><td>Targon</td><td class="old">1.500</td><td class="new">3.750</td></tr>
+      <tr><td>Shurima</td><td class="old">1.400</td><td class="new">3.500</td></tr>
+      <tr><td>Ixtal</td><td class="old">1.300</td><td class="new">3.250</td></tr>
+      <tr><td>Freljord · Bilgewater</td><td class="old">1.200</td><td class="new">3.000</td></tr>
+      <tr><td>Shadow Isles</td><td class="old">1.000</td><td class="new">2.500</td></tr>
+      <tr><td>Bandle City</td><td class="old">900</td><td class="new">2.250</td></tr></table>
+    <p class="sub" style="margin-top:8px">Naik 2,5 kali. Wilayah ke-2 dan seterusnya makin mahal 40% per wilayah (dulu 25%). Upgrade dan benteng ikut naik karena dihitung dari harga.</p></div>
+  <div class="card"><h2 style="font-size:15px">🛍️ Toko gelar dan bingkai</h2>
+    <table class="p"><tr><th>Barang</th><th>Lama</th><th>Baru</th></tr>
+      <tr><td>Tukang Gank · Mint</td><td class="old">200 · 300</td><td class="new">600 · 900</td></tr>
+      <tr><td>Penjaga Wards</td><td class="old">300</td><td class="new">900</td></tr>
+      <tr><td>Mawar · Es Freljord</td><td class="old">700 · 900</td><td class="new">2.100 · 2.700</td></tr>
+      <tr><td>Raja Lane · Penakluk Baron</td><td class="old">800 · 1.000</td><td class="new">2.400 · 3.000</td></tr>
+      <tr><td>Tuan Tanah · Emas Demacia</td><td class="old">2.000</td><td class="new">6.000</td></tr>
+      <tr><td>Dewa Taruhan</td><td class="old">2.500</td><td class="new">7.500</td></tr>
+      <tr><td>Void</td><td class="old">4.000</td><td class="new">12.000</td></tr>
+      <tr><td>Legenda Achylstic</td><td class="old">5.000</td><td class="new">15.000</td></tr></table>
+    <p class="sub" style="margin-top:8px">Naik 3 kali. Gelar mingguan dari tantangan tetap gratis (hadiah, bukan dibeli).</p></div>
+</div>
+</div></body></html>

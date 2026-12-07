@@ -108,7 +108,8 @@ class DuelTest extends TestCase
             ->assertSee('Salin link duel');
         $this->get("/duel?a={$strong->id}&b={$weak->id}&mode=flex")->assertOk()->assertSee('butuh minimal 5');
 
-        $this->get("/players/{$strong->id}")->assertSee('href="'.route('duel', ['a' => $strong->id]).'"', false);
+        // The profile no longer has a challenge button; the page is reached from the menu.
+        $this->get("/players/{$strong->id}")->assertDontSee('href="'.route('duel', ['a' => $strong->id]).'"', false);
         $this->get('/compare')->assertSee('href="'.route('duel').'"', false);
     }
 

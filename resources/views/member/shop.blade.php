@@ -20,7 +20,7 @@
     <a href="{{ route('member.profile') }}" class="mb-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm font-bold text-slate-200 hover:border-slate-500">&larr; Kembali ke profil</a>
 
     <h1 class="text-2xl font-bold tracking-tight text-white">Toko</h1>
-    <p class="mt-1 text-sm text-slate-400">Beli gelar dan bingkai dengan Poro Coin. Hanya hiasan: tidak mengubah skor, taruhan, atau wilayah.</p>
+    <p class="mt-1 text-sm text-slate-400">Beli gelar dan bingkai dengan Poro Coin. Hanya hiasan: tidak mengubah skor, taruhan, atau wilayah. Memasangnya lewat Pengaturan profil.</p>
 
     @if (session('status'))
         <p role="status" class="mt-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">{{ session('status') }}</p>
@@ -35,6 +35,7 @@
             <b class="text-lg text-white">{{ $member->display_name }}</b><x-member-title :item="$member->title_key" /><x-debtor-tag :member="$member" />
             <p class="text-xs text-slate-400">Begini namamu terlihat di peta wilayah, daftar taruhan, dan dashboard.</p>
         </div>
+        <a href="{{ route('member.profile', ['tampilan' => 1]) }}" class="rounded-lg border border-slate-600 bg-slate-950/60 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-400">Pasang di profil</a>
         <span class="flex items-center gap-1.5 rounded-full border border-amber-700/50 bg-amber-950/60 px-3 py-1.5 font-bold text-amber-300"><x-poro-coin /> {{ $nf($member->coins) }}</span>
     </div>
 
@@ -70,8 +71,7 @@
                         @else Juara satu {{ $mission['name'] }}: {{ \Illuminate\Support\Str::lcfirst($mission['description']) }} @endif
                     </p>
                     @if ($mission['equipped']) <span class="{{ $btn }} {{ $on }}">Terpasang</span>
-                    @elseif ($mission['owned'])
-                        <form method="POST" action="{{ route('member.shop.equip') }}">@csrf <input type="hidden" name="kind" value="title"><input type="hidden" name="item" value="{{ $mission['item'] }}"><button class="{{ $btn }} {{ $green }}">Pakai</button></form>
+                    @elseif ($mission['owned']) <span class="{{ $btn }} border-emerald-700 bg-emerald-950 text-emerald-300">Dimiliki</span>
                     @else <span class="{{ $btn }} {{ $off }}">Terkunci</span> @endif
                 </div>
             @endforeach
@@ -90,5 +90,5 @@
         </div>
     @endif
 
-    <p class="mt-4 text-xs text-slate-500">Membeli memotong koin sekali dan item jadi milikmu selamanya. Yang terkunci dibuka lewat syarat sebelum bisa dibeli. Satu gelar dan satu bingkai bisa dipasang bersamaan.</p>
+    <p class="mt-4 text-xs text-slate-500">Membeli memotong koin sekali dan item jadi milikmu selamanya. Yang terkunci dibuka lewat syarat sebelum bisa dibeli. Satu gelar dan satu bingkai bisa dipasang bersamaan, di <a href="{{ route('member.profile', ['tampilan' => 1]) }}" class="font-bold text-sky-300 underline">Pengaturan profil</a>.</p>
 @endsection

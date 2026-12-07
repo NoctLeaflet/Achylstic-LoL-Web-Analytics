@@ -226,13 +226,20 @@ class LearnTest extends TestCase
         $this->fakeDragon();
 
         $this->get('/belajar/panduan')->assertOk()
-            ->assertSee('Creep score')
+            ->assertSee('creep score')
+            ->assertSee('Farming')
+            ->assertSee('Kill participation')
+            // Every term has an example sentence, and the common mistakes are listed.
+            ->assertSee('Fokus last hit dulu')
+            ->assertSee('Kesalahan yang sering dilakukan')
+            ->assertSee('Tidak melirik minimap')
             ->assertSee('Mengenal tiap role')
             ->assertSee('Support')
             // The pop-up of a role.
             ->assertSee('Panduan Jungle')
             ->assertSee('Champion untuk pemula')
-            ->assertSee('Kesalahan yang sering terjadi');
+            ->assertSee('Kesalahan yang sering terjadi')
+            ->assertSee('Belum ada jagoan');
     }
 
     public function test_the_menu_has_no_champion_link_and_keeps_synergy_and_compare_under_lainnya(): void

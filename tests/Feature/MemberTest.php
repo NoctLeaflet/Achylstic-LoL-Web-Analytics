@@ -184,7 +184,13 @@ class MemberTest extends TestCase
         $this->actingAs($this->admin(), 'admin');
         $waiting = $this->member(Member::WAITING);
 
-        $this->get('/admin/anggota')->assertOk()->assertSee('Menunggu (1)')->assertSee('Setujui');
+        // The page opens on the active members; the tabs go Aktif, Menunggu, Nonaktif.
+        $this->get('/admin/anggota')->assertOk()->assertSee('Anggota aktif')->assertDontSee('/setujui', false)
+            ->assertSeeInOrder(['Aktif (0)', 'Menunggu (1)', 'Nonaktif (0)']);
+        $this->get('/admin/anggota?tab=menunggu')->assertOk()->assertSee('Menunggu (1)')->assertSee('Setujui');
+        // The control-room banner with the health cards is on the Member and Bank pages too.
+        $this->get('/admin/anggota')->assertSee('Ruang kendali')->assertSee('Penjadwal');
+        $this->get('/admin/bank')->assertOk()->assertSee('Ruang kendali')->assertSee('Penjadwal');
 
         $this->post("/admin/anggota/{$waiting->id}/setujui")->assertRedirect();
         $this->assertSame(Member::APPROVED, $waiting->fresh()->status);

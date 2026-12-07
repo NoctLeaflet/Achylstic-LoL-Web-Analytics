@@ -6,7 +6,7 @@
     @php
         $field = 'block min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-indigo-400 focus:outline-none';
         $btn = 'rounded-lg border px-3 py-1.5 text-xs font-bold transition hover:-translate-y-0.5';
-        $tabs = ['menunggu' => 'Menunggu', 'aktif' => 'Aktif', 'nonaktif' => 'Nonaktif'];
+        $tabs = ['aktif' => 'Aktif', 'menunggu' => 'Menunggu', 'nonaktif' => 'Nonaktif'];
         $statusBadge = [
             'waiting' => ['menunggu', 'bg-amber-950 text-amber-300'],
             'approved' => ['aktif', 'bg-emerald-950 text-emerald-300'],
@@ -15,7 +15,7 @@
         ];
     @endphp
 
-    <h1 class="text-2xl font-bold tracking-tight text-white">Admin</h1>
+    @include('admin._banner')
     @include('admin._tabs', ['active' => 'member'])
     <p class="mt-3 text-sm text-slate-400">Setujui permintaan akun dan tautkan akun member ke pemain.</p>
 
@@ -41,7 +41,7 @@
     </div>
 
     <section class="mt-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <h2 class="text-base font-bold text-white">{{ ['menunggu' => 'Menunggu persetujuan', 'aktif' => 'Anggota aktif', 'nonaktif' => 'Ditolak dan nonaktif'][$tab] }}</h2>
+        <h2 class="text-base font-bold text-white">{{ ['aktif' => 'Anggota aktif', 'menunggu' => 'Menunggu persetujuan', 'nonaktif' => 'Ditolak dan nonaktif'][$tab] }}</h2>
 
         @forelse ($members as $member)
             @php [$badgeText, $badgeClass] = $statusBadge[$member->status]; @endphp
@@ -57,10 +57,18 @@
                             @else
                                 <i class="text-amber-300">belum tertaut</i>
                             @endif
+
                         @else
                             daftar {{ $member->created_at->translatedFormat('j M Y H.i') }}
                         @endif
                     </p>
+                    @foreach ($member->extraPlayers as $alt)
+                        <span class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                            + akun tambahan: <b class="text-white">{{ $alt->name }} ({{ $alt->riot_id }})</b>
+                            <form method="POST" action="{{ route('admin.members.alts.remove', [$member, $alt]) }}" class="inline">@csrf @method('DELETE')
+                                <button class="text-rose-300 underline hover:text-rose-200">lepas</button></form>
+                        </span>
+                    @endforeach
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -84,7 +92,17 @@
                             </select>
                             <button class="{{ $btn }} border-slate-600 bg-slate-800 text-white">{{ $member->player ? 'Ganti tautan' : 'Tautkan' }}</button>
                         </form>
-                        <form method="POST" action="{{ route('admin.members.reset', $member) }}" onsubmit="return confirm('Buat password baru untuk {{ e($member->display_name) }}? Password lamanya tidak berlaku lagi.')">@csrf
+                        <form method="POST" action="{{ route('admin.members.alts.add', $member) }}" class="flex items-center gap-1.5">
+                            @csrf
+                            <label for="alt_{{ $member->id }}" class="sr-only">Akun tambahan untuk {{ $member->display_name }}</label>
+                            <select id="alt_{{ $member->id }}" name="player_id" class="{{ $field }}">
+                                <option value="">Akun tambahan...</option>
+                                @foreach ($freePlayers as $player)
+                                    <option value="{{ $player->id }}">{{ $player->name }} ({{ $player->riot_id }})</option>
+                                @endforeach
+                            </select>
+                            <button class="{{ $btn }} border-slate-600 bg-slate-800 text-white">Tambah</button>
+                        </form>                        <form method="POST" action="{{ route('admin.members.reset', $member) }}" onsubmit="return confirm('Buat password baru untuk {{ e($member->display_name) }}? Password lamanya tidak berlaku lagi.')">@csrf
                             <button class="{{ $btn }} border-slate-700 bg-slate-900 text-slate-200">Reset password</button></form>
                         <form method="POST" action="{{ route('admin.members.deactivate', $member) }}">@csrf
                             <button class="{{ $btn }} border-rose-800 bg-rose-950 text-rose-200">Nonaktifkan</button></form>

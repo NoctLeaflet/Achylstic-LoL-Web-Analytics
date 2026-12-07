@@ -5,6 +5,7 @@ namespace App\Services\Stats;
 use App\Enums\MatchQueue;
 use App\Models\GameMatch;
 use App\Models\MatchParticipant;
+use Illuminate\Support\Collection;
 
 /**
  * Everything the match detail page shows: the two teams, each participant with
@@ -29,6 +30,8 @@ final class MatchScoreboard
         private readonly MatchMetrics $metrics,
         private readonly LaneOverview $laneOverview,
         private readonly MatchPerformance $performance,
+        private readonly ParticipantDetails $details,
+        private readonly MatchTimeline $timeline,
     ) {}
 
     /**
@@ -47,7 +50,7 @@ final class MatchScoreboard
         $teams = $participants
             ->groupBy('team_id')
             ->sortKeys()
-            ->map(function ($members, $teamId) use ($minutes, $scores) {
+            ->map(function ($members, $teamId) use ($minutes, $scores, $participants, $match) {
                 $members = $members->sortBy(fn (MatchParticipant $p) => [self::POSITION_ORDER[$p->team_position] ?? 9, $p->id])->values();
                 $teamDamage = max((int) $members->sum('total_damage_dealt_to_champions'), 1);
 
@@ -60,7 +63,7 @@ final class MatchScoreboard
                     'assists' => (int) $members->sum('assists'),
                     'gold' => (int) $members->sum('gold_earned'),
                     'damage' => (int) $members->sum('total_damage_dealt_to_champions'),
-                    'participants' => $members->map(fn (MatchParticipant $p) => $this->participant($p, $minutes, $teamDamage, $scores[$p->id]))->all(),
+                    'participants' => $members->map(fn (MatchParticipant $p) => $this->participant($p, $minutes, $teamDamage, $scores[$p->id], $participants, $match->game_duration))->all(),
                 ];
             })
             ->values()
@@ -77,6 +80,8 @@ final class MatchScoreboard
             // The "Lanes" and "Performance" pop-ups.
             'lanes' => $this->laneOverview->build($this->lanes->build($teams, $match->game_duration)),
             'performance' => $this->performance->build($teams, $participants, $match),
+            // Gold lead, objectives and kills for the Timeline pop-up (null until the events are stored).
+            'timeline' => $this->timeline->build($match, $participants),
             'match' => [
                 'match_id' => $match->match_id,
                 'queue' => MatchQueue::fromQueueId($match->queue_id)?->label() ?? "Queue {$match->queue_id}",
@@ -94,7 +99,7 @@ final class MatchScoreboard
      * @param  array{score: int, badge: string|null}  $score
      * @return array<string, mixed>
      */
-    private function participant(MatchParticipant $p, float $minutes, int $teamDamage, array $score): array
+    private function participant(MatchParticipant $p, float $minutes, int $teamDamage, array $score, Collection $everyone, int $duration): array
     {
         $cs = $p->total_minions_killed + $p->neutral_minions_killed;
 
@@ -103,7 +108,7 @@ final class MatchScoreboard
             'score' => $score['score'],
             'badge' => $score['badge'],
             'rank' => $score['rank'] ?? null,
-            'build' => $this->builds->build($p),
+            'build' => $this->builds->build($p) + ['details' => $this->details->build($p, $everyone, $duration)],
             'player' => $p->player,
             'name' => $p->player?->name ?? $this->riotName($p),
             'riot_id' => $this->riotName($p),

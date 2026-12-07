@@ -9,7 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** The shop of a logged-in member: buy and equip titles and avatar frames. */
+/** The shop of a logged-in member: buy titles and avatar frames. Wearing them is done in the profile settings. */
 class ShopController extends Controller
 {
     public function index(Request $request, Shop $shop, Wallet $wallet): View
@@ -26,14 +26,15 @@ class ShopController extends Controller
         $data = $request->validate(['kind' => ['required', 'in:title,frame'], 'item' => ['required', 'string', 'max:40']]);
         $shop->buy($request->user('member'), $data['kind'], $data['item']);
 
-        return redirect()->route('member.shop', ['tab' => $data['kind'] === 'frame' ? 'bingkai' : 'gelar'])->with('status', 'Item dibeli. Tekan Pakai untuk memasangnya.');
+        return redirect()->route('member.shop', ['tab' => $data['kind'] === 'frame' ? 'bingkai' : 'gelar'])->with('status', 'Item dibeli. Pasang di Pengaturan profil (ikon roda gigi di profilmu).');
     }
 
+    /** Equipping lives on the profile: the settings pop-up lists what the member owns. */
     public function equip(Request $request, Shop $shop): RedirectResponse
     {
         $data = $request->validate(['kind' => ['required', 'in:title,frame'], 'item' => ['required', 'string', 'max:40']]);
         $shop->equip($request->user('member'), $data['kind'], $data['item']);
 
-        return redirect()->route('member.shop', ['tab' => $data['kind'] === 'frame' ? 'bingkai' : 'gelar'])->with('status', 'Terpasang.');
+        return redirect()->route('member.profile', ['tampilan' => 1])->with('status', 'Terpasang.');
     }
 }

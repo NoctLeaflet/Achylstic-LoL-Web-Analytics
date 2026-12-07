@@ -17,7 +17,7 @@
         ];
     @endphp
 
-    <h1 class="text-2xl font-bold tracking-tight text-white">Admin</h1>
+    @include('admin._banner')
     @include('admin._tabs', ['active' => 'bank'])
 
     @if (session('status'))

@@ -74,6 +74,12 @@ class DataDragonService
         return $file ? $this->baseUrl().'/cdn/img/champion/splash/'.rawurlencode($file).'_0.jpg' : null;
     }
 
+    /** The wide splash art of one skin of a champion (file name such as "Ahri"). Not versioned. */
+    public function championSplashSkin(string $file, int $skin = 0): string
+    {
+        return $this->baseUrl().'/cdn/img/champion/splash/'.rawurlencode($file).'_'.$skin.'.jpg';
+    }
+
     /** The tall loading-screen art of a champion's base skin. Not versioned either. */
     public function championLoading(?string $championName, ?int $championId = null): ?string
     {

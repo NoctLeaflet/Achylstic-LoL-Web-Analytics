@@ -116,7 +116,9 @@ class ChampionMasteryTest extends TestCase
         $this->get(route('players.show', $player))
             ->assertOk()
             ->assertSee('Champion mastery')
-            ->assertSeeInOrder(['Jinx', 'Level 7', '245.300 poin', 'Ahri', 'Level 5', '41.000 poin']);
+            ->assertSee('Champion utama')
+            ->assertSee('286.300 poin dari 2 champion teratas')
+            ->assertSeeInOrder(['Jinx', 'Mastery level 7', '245.300', 'Ahri', 'Mastery level 5', '41.000']);
     }
 
     public function test_the_mastery_pop_up_explains_when_there_is_no_data(): void

@@ -83,15 +83,16 @@ class MatchService
     public function storeTimeline(GameMatch $match, ?array $timeline): bool
     {
         $builds = $timeline === null ? [] : $this->timelines->parse($timeline);
+        $events = $timeline === null ? null : $this->timelines->events($timeline);
 
-        DB::transaction(function () use ($match, $builds) {
+        DB::transaction(function () use ($match, $builds, $events) {
             foreach ($match->participants()->get() as $participant) {
                 if (isset($builds[$participant->puuid])) {
                     $participant->update($builds[$participant->puuid]);
                 }
             }
 
-            $match->update(['timeline_fetched_at' => now()]);
+            $match->update(['timeline_fetched_at' => now(), 'timeline_events' => $events]);
         });
 
         return $builds !== [];
@@ -228,6 +229,59 @@ class MatchService
         return $match;
     }
 
+    /** Ping names of match-v5 that are kept (only the ones that were used). */
+    private const PING_KEYS = ['allInPings', 'assistMePings', 'basicPings', 'commandPings', 'dangerPings', 'enemyMissingPings', 'enemyVisionPings', 'getBackPings', 'holdPings', 'needVisionPings', 'onMyWayPings', 'pushPings', 'visionClearedPings'];
+
+    /**
+     * The extra numbers of the build panel: wards killed, control wards, casts per ability and the used pings.
+     *
+     * @param  array<string, mixed>  $p  one entry of info.participants
+     * @return array<string, mixed>
+     */
+    private function detailRow(array $p): array
+    {
+        $pings = [];
+
+        foreach (self::PING_KEYS as $key) {
+            if ((int) ($p[$key] ?? 0) > 0) {
+                $pings[$key] = (int) $p[$key];
+            }
+        }
+
+        return [
+            'wards_killed' => (int) ($p['wardsKilled'] ?? 0),
+            'control_wards_bought' => (int) ($p['visionWardsBoughtInGame'] ?? 0),
+            'spell_casts' => [
+                'q' => (int) ($p['spell1Casts'] ?? 0), 'w' => (int) ($p['spell2Casts'] ?? 0),
+                'e' => (int) ($p['spell3Casts'] ?? 0), 'r' => (int) ($p['spell4Casts'] ?? 0),
+                'd' => (int) ($p['summoner1Casts'] ?? 0), 'f' => (int) ($p['summoner2Casts'] ?? 0),
+            ],
+            'pings' => $pings,
+        ];
+    }
+
+    /**
+     * Fill the extra numbers of a stored match again from Riot (for matches stored before they were kept).
+     *
+     * @param  array<string, mixed>  $payload  raw match-v5 response
+     */
+    public function storeDetails(GameMatch $match, array $payload): void
+    {
+        $rows = [];
+
+        foreach ($payload['info']['participants'] ?? [] as $p) {
+            $rows[(string) ($p['puuid'] ?? '')] = $this->detailRow($p);
+        }
+
+        DB::transaction(function () use ($match, $rows) {
+            foreach ($match->participants()->get() as $participant) {
+                if (isset($rows[$participant->puuid])) {
+                    $participant->update($rows[$participant->puuid]);
+                }
+            }
+        });
+    }
+
     /**
      * @param  array<string, mixed>  $p  one entry of info.participants
      * @param  array<string, int>  $playerIdsByPuuid
@@ -258,6 +312,7 @@ class MatchService
             'damage_taken' => (int) ($p['totalDamageTaken'] ?? 0),
             'vision_score' => (int) ($p['visionScore'] ?? 0),
             'wards_placed' => (int) ($p['wardsPlaced'] ?? 0),
+            ...$this->detailRow($p),
             'items' => array_map(fn (int $slot) => (int) ($p["item{$slot}"] ?? 0), range(0, 6)),
             'summoner_spells' => [(int) ($p['summoner1Id'] ?? 0), (int) ($p['summoner2Id'] ?? 0)],
             'perks' => $p['perks'] ?? null,

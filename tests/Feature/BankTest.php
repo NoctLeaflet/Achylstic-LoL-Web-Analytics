@@ -60,6 +60,17 @@ class BankTest extends TestCase
         ]);
     }
 
+    public function test_the_loan_form_stays_closed_behind_a_button_until_the_member_opens_it(): void
+    {
+        $member = $this->member();
+
+        $html = $this->actingAs($member, 'member')->get('/dompet')->assertOk()->assertSee('Pinjam koin')->getContent();
+
+        // The form is in the page but hidden (x-show) until the button is pressed.
+        $this->assertStringContainsString('x-data="{ open: false }"', $html);
+        $this->assertStringContainsString('x-show="! open"', $html);
+    }
+
     public function test_a_request_waits_for_the_admin_and_pays_nothing_yet(): void
     {
         $member = $this->member();
@@ -186,19 +197,20 @@ class BankTest extends TestCase
             RegionHolding::create(['region' => $region, 'member_id' => $member->id, 'level' => 1, 'fortress' => 0, 'claimed_at' => now()]);
         }
 
-        // Short by 950: the cheapest region that covers it is Shadow Isles (1000); the others stay.
+        // Short by 950: the cheapest region that covers it is Bandle City (2250); the others stay.
         app(Loans::class)->settleDue();
 
-        $this->assertSame(['bandle-city', 'demacia'], RegionHolding::orderBy('region')->pluck('region')->all());
-        $this->assertSame(100 - 1050 + 1000, $member->fresh()->coins);
+        $this->assertSame(['demacia', 'shadow-isles'], RegionHolding::orderBy('region')->pluck('region')->all());
+        $this->assertSame(100 - 1050 + 2250, $member->fresh()->coins);
         $loan->refresh();
         $this->assertSame([950, 1], [$loan->shortfall, $loan->seized]);
-        $this->assertSame(1000, CoinTransaction::where('type', 'loan_seize')->sole()->amount);
+        $this->assertSame(2250, CoinTransaction::where('type', 'loan_seize')->sole()->amount);
     }
 
     public function test_several_regions_go_when_one_is_not_enough_and_the_balance_may_stay_negative(): void
     {
         $member = $this->member('anna', 0);
+        $this->activeLoan($member, 2500);
         $this->activeLoan($member, 2500);
 
         foreach (['bandle-city', 'shadow-isles'] as $region) {
@@ -208,7 +220,7 @@ class BankTest extends TestCase
         app(Loans::class)->settleDue();
 
         $this->assertSame(0, RegionHolding::count());
-        $this->assertSame(-2625 + 1000 + 900, $member->fresh()->coins);
+        $this->assertSame(-5250 + 2250 + 2500, $member->fresh()->coins);
     }
 
     public function test_the_balance_goes_negative_without_regions_and_spending_is_blocked_but_earning_is_not(): void

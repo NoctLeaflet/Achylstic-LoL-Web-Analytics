@@ -9,33 +9,34 @@ use App\Services\Wallet\Wallet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /** Admin page "Anggota": approve sign-ups, link accounts to players, reset passwords. */
 class MemberController extends Controller
 {
     private const TABS = [
-        'menunggu' => [Member::WAITING],
         'aktif' => [Member::APPROVED],
+        'menunggu' => [Member::WAITING],
         'nonaktif' => [Member::REJECTED, Member::INACTIVE],
     ];
 
     public function index(Request $request): View
     {
-        $tab = array_key_exists($request->query('tab'), self::TABS) ? $request->query('tab') : 'menunggu';
+        $tab = array_key_exists($request->query('tab'), self::TABS) ? $request->query('tab') : 'aktif';
 
         $counts = [];
         foreach (self::TABS as $name => $statuses) {
             $counts[$name] = Member::whereIn('status', $statuses)->count();
         }
 
-        $members = Member::with('player')
+        $members = Member::with(['player', 'extraPlayers'])
             ->whereIn('status', self::TABS[$tab])
             ->orderBy('created_at')
             ->get();
 
         // A player can belong to one account only, so already linked players are not offered.
-        $freePlayers = Player::whereDoesntHave('member')->orderBy('display_name')->orderBy('game_name')->get();
+        $freePlayers = Player::whereDoesntHave('member')->whereNull('owner_member_id')->orderBy('display_name')->orderBy('game_name')->get();
 
         return view('admin.members', [
             'tab' => $tab,
@@ -77,9 +78,10 @@ class MemberController extends Controller
     public function link(Request $request, Member $member): RedirectResponse
     {
         $data = $request->validate([
-            'player_id' => ['nullable', 'integer', 'exists:players,id', 'unique:members,player_id,'.$member->id],
+            'player_id' => ['nullable', 'integer', 'exists:players,id', 'unique:members,player_id,'.$member->id, Rule::notIn(Player::whereNotNull('owner_member_id')->pluck('id')->all())],
         ], [
             'player_id.unique' => 'Pemain itu sudah ditautkan ke akun lain.',
+            'player_id.not_in' => 'Pemain itu sudah menjadi akun tambahan milik akun lain.',
         ]);
 
         $member->forceFill(['player_id' => $data['player_id'] ?? null])->save();
@@ -87,6 +89,30 @@ class MemberController extends Controller
         return $this->back($data['player_id'] ?? null
             ? 'Tautan '.$member->display_name.' disimpan.'
             : 'Tautan '.$member->display_name.' dilepas.', 'aktif');
+    }
+
+    /** Adds a second account (e.g. a smurf) to a member, so the friend needs only one login. */
+    public function addPlayer(Request $request, Member $member): RedirectResponse
+    {
+        $data = $request->validate([
+            'player_id' => ['required', 'integer', 'exists:players,id', 'unique:members,player_id', Rule::unique('players', 'id')->where(fn ($query) => $query->whereNotNull('owner_member_id'))],
+        ], [
+            'player_id.required' => 'Pilih pemain yang mau ditambahkan.',
+            'player_id.unique' => 'Pemain itu sudah ditautkan ke akun lain.',
+        ]);
+
+        Player::whereKey($data['player_id'])->update(['owner_member_id' => $member->id]);
+
+        return $this->back('Akun tambahan untuk '.$member->display_name.' disimpan.', 'aktif');
+    }
+
+    public function removePlayer(Member $member, Player $player): RedirectResponse
+    {
+        if ($player->owner_member_id === $member->id) {
+            $player->update(['owner_member_id' => null]);
+        }
+
+        return $this->back('Akun tambahan '.$member->display_name.' dilepas.', 'aktif');
     }
 
     /** Sets a new random password. It is shown once on this page and never stored in plain text. */

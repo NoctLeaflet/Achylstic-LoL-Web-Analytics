@@ -44,6 +44,50 @@
         </div>
     </div>
 
+    {{-- Laning phase, wards and the per-minute numbers --}}
+    @php
+        $details = $build['details'];
+        $laning = $details['laning'];
+        $signed = fn (int $n) => ($n > 0 ? '+' : '').number_format($n, 0, ',', '.');
+        $tone = fn (int $n) => $n > 0 ? 'text-emerald-300' : ($n < 0 ? 'text-rose-300' : 'text-slate-300');
+    @endphp
+    <div class="mt-5 grid gap-2.5 sm:grid-cols-3">
+        <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Laning phase">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">⚔️ Laning phase <span class="font-medium normal-case text-slate-500">(menit {{ \App\Services\Stats\ParticipantDetails::LANING_MINUTE }})</span></h3>
+            @if ($laning)
+                <div class="mt-2 grid grid-cols-4 gap-1 text-center">
+                    @foreach ([['cs', 'CS diff'], ['gold', 'Gold diff'], ['xp', 'XP diff'], ['level', 'Level diff']] as [$key, $label])
+                        <div><b class="block text-base tabular-nums {{ $tone($laning[$key]) }}">{{ $signed($laning[$key]) }}</b><small class="text-[10.5px] text-slate-500">{{ $label }}</small></div>
+                    @endforeach
+                </div>
+                <p class="mt-1.5 text-[11px] text-slate-500">Lawan: {{ $laning['opponent'] }}</p>
+            @else
+                <p class="mt-2 text-xs text-slate-500">Tidak ada lawan lane atau timeline belum tersedia.</p>
+            @endif
+        </section>
+
+        <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Wards">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">👁️ Wards</h3>
+            @if ($details['wards'])
+                <div class="mt-2 grid grid-cols-3 gap-1 text-center">
+                    @foreach ([['placed', 'dipasang'], ['killed', 'dihancurkan'], ['control', 'control ward']] as [$key, $label])
+                        <div><b class="block text-base tabular-nums text-white">{{ $details['wards'][$key] }}</b><small class="text-[10.5px] text-slate-500">{{ $label }}</small></div>
+                    @endforeach
+                </div>
+            @else
+                <p class="mt-2 text-xs text-slate-500">Belum tersedia untuk match ini.</p>
+            @endif
+        </section>
+
+        <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Statistik per menit">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">📊 Per menit</h3>
+            <div class="mt-2 grid grid-cols-4 gap-1 text-center">
+                @foreach ([['cs', 'CS/m'], ['vision', 'VS/m'], ['damage', 'DMG/m'], ['gold', 'Gold/m']] as [$key, $label])
+                    <div><b class="block text-base tabular-nums text-white">{{ number_format($details['global'][$key], $details['global'][$key] >= 100 ? 0 : 1, ',', '.') }}</b><small class="text-[10.5px] text-slate-500">{{ $label }}</small></div>
+                @endforeach
+            </div>
+        </section>
+    </div>
     {{-- Items --}}
     <section class="mt-5" aria-label="Urutan item">
         <h3 class="mb-2 text-sm font-semibold text-white">Item</h3>
@@ -112,6 +156,39 @@
         </section>
     @endif
 
+    {{-- Casts per ability and pings --}}
+    @if ($details['spells'] || $details['pings'])
+        <div class="mt-6 grid gap-2.5 sm:grid-cols-[1.3fr_1fr]">
+            @if ($details['spells'])
+                <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Spell casted">
+                    <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">✨ Spell casted</h3>
+                    <div class="mt-2 grid grid-cols-6 gap-1.5">
+                        @foreach ($details['spells'] as $spell)
+                            <div @class(['text-center', 'border-l border-slate-800 pl-1.5' => $spell['key'] === 'D'])>
+                                @if ($spell['icon'])
+                                    <img src="{{ $spell['icon'] }}" alt="{{ $spell['name'] }}" title="{{ $spell['name'] }}" loading="lazy" class="mx-auto size-9 rounded-md bg-slate-800">
+                                @else
+                                    <span class="mx-auto grid size-9 place-items-center rounded-md bg-slate-800 text-xs font-bold text-slate-300">{{ $spell['key'] }}</span>
+                                @endif
+                                <b class="mt-1 block text-sm tabular-nums text-white">{{ $spell['count'] }}</b>
+                                <small class="text-[10.5px] text-slate-500">{{ $spell['key'] }}</small>
+                            </div>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+            @if ($details['pings'])
+                <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Pings">
+                    <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">📍 Pings</h3>
+                    <div class="mt-2 grid grid-cols-3 gap-x-1 gap-y-2 text-center">
+                        @foreach ($details['pings'] as $ping)
+                            <div title="{{ $ping['label'] }}"><span class="text-lg" aria-hidden="true">{{ $ping['emoji'] }}</span><b class="block text-sm tabular-nums text-white">{{ $ping['count'] }}</b><small class="block truncate text-[10.5px] text-slate-500">{{ $ping['label'] }}</small></div>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+        </div>
+    @endif
     {{-- Runes --}}
     <section class="mt-6" aria-label="Rune">
         <h3 class="mb-2 text-sm font-semibold text-white">Rune</h3>

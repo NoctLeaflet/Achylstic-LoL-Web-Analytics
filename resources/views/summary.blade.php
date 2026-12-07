@@ -14,9 +14,10 @@
         ];
     @endphp
 
+    <div x-data="recapExport('rangkuman-{{ $summary['to']->format('Y-m-d') }}')">
     <x-back-link :fallback="route('leaderboard')" />
 
-    <article class="mx-auto mt-3 max-w-md rounded-2xl border border-violet-500/50 bg-gradient-to-b from-indigo-950 via-slate-900 to-emerald-950 p-5 shadow-[0_0_40px_rgba(109,40,217,0.28)]">
+    <article data-save-card class="mx-auto mt-3 max-w-md rounded-2xl border border-violet-500/50 bg-gradient-to-b from-indigo-950 via-slate-900 to-emerald-950 p-5 shadow-[0_0_40px_rgba(109,40,217,0.28)]">
         <header class="text-center">
             <p class="text-xs font-bold uppercase tracking-widest text-violet-300">
                 {{ config('app.name') }} · {{ $summary['from']->translatedFormat('j M') }} - {{ $summary['to']->translatedFormat('j M Y') }}
@@ -56,5 +57,6 @@
         <p class="mt-4 text-center text-sm text-slate-400">{{ parse_url(config('app.url'), PHP_URL_HOST) }}</p>
     </article>
 
-    <p class="mt-3 text-center text-sm text-slate-400">Tinggal di-screenshot lalu dibagikan.</p>
+    <x-save-card class="mt-3" />
+    </div>
 @endsection

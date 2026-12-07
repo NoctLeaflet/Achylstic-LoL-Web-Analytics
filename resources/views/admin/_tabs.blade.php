@@ -8,7 +8,7 @@
         'bank' => ['🏦 Bank', route('admin.bank'), $waitingLoans],
     ];
 @endphp
-<nav class="mt-3.5 flex gap-1 overflow-x-auto border-b border-slate-800" aria-label="Bagian admin">
+<nav class="mt-3.5 flex gap-1 overflow-x-auto border-b border-slate-800 no-scrollbar" aria-label="Bagian admin">
     @foreach ($sections as $key => [$label, $url, $badge])
         <a href="{{ $url }}" @if ($active === $key) aria-current="page" @endif
            @class(['-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-[3px] px-4 py-2.5 text-sm font-extrabold transition', 'border-sky-400 text-white' => $active === $key, 'border-transparent text-slate-400 hover:text-white' => $active !== $key])>

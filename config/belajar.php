@@ -16,7 +16,8 @@
 |           extra      tambahan (opsional)
 |           fit        cocok untuk siapa
 |           unfit      (opsional) kurang cocok untuk siapa
-|   terms   glosarium istilah
+|   terms   glosarium istilah, dikelompokkan, tiap istilah punya contoh kalimat
+|   mistakes kesalahan umum semua role, dengan celetukan dari data grup
 |   roles   panduan singkat tiap role
 */
 
@@ -88,29 +89,108 @@ return [
     ],
 
     'terms' => [
-        ['CS', 'Creep score: jumlah minion dan monster yang kamu habisi. Makin tinggi, makin banyak gold.'],
-        ['Last hit', 'Memberi pukulan terakhir ke minion supaya gold-nya masuk ke kamu. Latihan paling dasar.'],
-        ['Gank', 'Jungler datang ke lane untuk menyerang bersama laner. Paling berhasil kalau lawan sudah maju terlalu jauh.'],
-        ['Wave', 'Rombongan minion di satu lane. Mengatur wave (menahan, mendorong, membekukan) adalah seni tersendiri.'],
-        ['Tempo', 'Siapa yang bergerak lebih dulu dan memaksa lawan bereaksi.'],
-        ['Roam', 'Meninggalkan lane untuk membantu lane lain, biasanya setelah wave didorong.'],
-        ['Objective', 'Target besar seperti dragon, grub, Baron, dan tower yang memberi keuntungan ke seluruh tim.'],
-        ['Ward', 'Penanda penglihatan di peta. Tanpa ward, kamu bermain dalam gelap.'],
-        ['Vision', 'Seberapa luas peta yang kamu lihat. Dihitung lewat vision score.'],
-        ['Kiting', 'Menyerang sambil bergerak mundur supaya lawan sulit mengenaimu.'],
-        ['Poke', 'Menyerang dari jauh sedikit demi sedikit tanpa mengajak bertarung habis-habisan.'],
-        ['All-in', 'Menyerang dengan seluruh skill dan item, siap menang atau mati.'],
-        ['Snowball', 'Keunggulan kecil yang membesar karena kill dan gold terus bertambah.'],
-        ['Carry', 'Pemain yang damage-nya menentukan hasil war. Tim melindunginya.'],
-        ['Peel', 'Melindungi carry dengan menahan atau menjauhkan lawan darinya.'],
-        ['Kill participation', 'Berapa persen kill timmu yang kamu ikut (kill atau assist). Tanda seberapa sering kamu hadir di war.'],
-        ['Cooldown', 'Waktu tunggu sebelum skill atau item bisa dipakai lagi.'],
-        ['On-hit', 'Efek tambahan yang muncul setiap kali kamu melakukan serangan biasa.'],
+        'farming' => ['label' => 'Farming', 'icon' => '🌾', 'color' => '#4ade80', 'hint' => 'cari gold dari minion', 'items' => [
+            ['CS', 'creep score', 'Jumlah minion dan monster yang kamu habisi. Makin tinggi, makin banyak gold.', 'CS-ku 80 di menit 10, lumayan lah.'],
+            ['Last hit', null, 'Memberi pukulan terakhir ke minion supaya gold-nya masuk ke kamu. Latihan paling dasar.', 'Fokus last hit dulu, jangan asal spam skill.'],
+            ['Wave', null, 'Rombongan minion di satu lane. Mengatur wave (menahan, mendorong, membekukan) adalah seni tersendiri.', 'Wave-nya udah numpuk di tower kita.'],
+            ['Freeze', null, 'Menahan wave di dekat turret-mu supaya lawan sulit farming tanpa berani maju.', 'Freeze dulu, tunggu jungler dateng.'],
+            ['Farm', null, 'Mengumpulkan gold dari minion dan monster, bukan dari kill.', 'Dia lagi farm di jungle, jangan diganggu.'],
+            ['Item spike', null, 'Saat sebuah item selesai dibeli dan champion tiba-tiba jauh lebih kuat.', 'Setelah item spike pertama, dia berani all-in.'],
+        ]],
+        'fight' => ['label' => 'Bertarung', 'icon' => '⚔️', 'color' => '#fb7185', 'hint' => 'cara adu pukul', 'items' => [
+            ['Kiting', null, 'Menyerang sambil bergerak mundur supaya lawan sulit mengenaimu.', 'ADC-nya jago kite, susah dikejar.'],
+            ['Poke', null, 'Menyerang dari jauh sedikit demi sedikit tanpa mengajak bertarung habis-habisan.', 'Poke terus sampai darahnya tinggal setengah.'],
+            ['All-in', null, 'Menyerang dengan seluruh skill dan item, siap menang atau mati.', 'Dia tinggal sedikit, all-in aja!'],
+            ['Burst', null, 'Damage besar dalam waktu singkat, sering membunuh sebelum lawan sempat bereaksi.', 'Kena burst assassin, langsung mati.'],
+            ['CC', 'crowd control', 'Efek yang menghalangi lawan bergerak atau menyerang, seperti stun, slow, dan knock up.', 'Simpan CC-mu buat carry mereka.'],
+            ['Cooldown', null, 'Waktu tunggu sebelum skill atau item bisa dipakai lagi.', 'Flash-nya masih cooldown, sikat sekarang!'],
+            ['On-hit', null, 'Efek tambahan yang muncul setiap kali kamu melakukan serangan biasa.', 'Build on-hit cocok buat champion yang banyak mukul.'],
+        ]],
+        'map' => ['label' => 'Peta', 'icon' => '🗺️', 'color' => '#38bdf8', 'hint' => 'bergerak dan melihat', 'items' => [
+            ['Gank', null, 'Jungler datang ke lane untuk menyerang bersama laner. Paling berhasil kalau lawan sudah maju terlalu jauh.', 'Mid push terus, ayo gank!'],
+            ['Roam', null, 'Meninggalkan lane untuk membantu lane lain, biasanya setelah wave didorong.', 'Dorong wave dulu baru roam ke bawah.'],
+            ['Ward', null, 'Penanda penglihatan di peta. Tanpa ward, kamu bermain dalam gelap.', 'Pasang ward di semak sungai dong.'],
+            ['Vision', null, 'Seberapa luas peta yang kamu lihat. Dihitung lewat vision score.', 'Vision kita kurang, makanya sering kena gank.'],
+            ['Objective', null, 'Target besar seperti dragon, grub, Baron, dan tower yang memberi keuntungan ke seluruh tim.', 'Dragon muncul 30 detik lagi, siap-siap.'],
+            ['Recall', null, 'Pulang ke base untuk membeli item dan memulihkan darah.', 'Wave sudah didorong, saatnya recall.'],
+        ]],
+        'team' => ['label' => 'Tim', 'icon' => '🤝', 'color' => '#fbbf24', 'hint' => 'kerja sama', 'items' => [
+            ['Carry', null, 'Pemain yang damage-nya menentukan hasil war. Tim melindunginya.', 'Kamu carry-nya, kami jagain.'],
+            ['Peel', null, 'Melindungi carry dengan menahan atau menjauhkan lawan darinya.', 'Support, peel ADC dulu!'],
+            ['Snowball', null, 'Keunggulan kecil yang membesar karena kill dan gold terus bertambah.', 'Jangan kasih first blood, nanti dia snowball.'],
+            ['Tempo', null, 'Siapa yang bergerak lebih dulu dan memaksa lawan bereaksi.', 'Kita pegang tempo, lawan cuma ngikutin.'],
+            ['Kill participation', 'KP', 'Berapa persen kill timmu yang kamu ikut (kill atau assist). Tanda seberapa sering kamu hadir di war.', 'KP-nya 70%, rajin banget ikut war.'],
+        ]],
     ],
 
+    /*
+    | Kesalahan umum untuk semua role. "metric" memilih pemain grup yang disebut di celetukan
+    | (lihat App\Services\Stats\GuideCallouts); "quips" memakai {name} dan {value},
+    | "plain" dipakai kalau datanya belum cukup. freq: 3 sering banget, 2 sering, 1 cukup sering.
+    */
+    'mistakes' => [
+        ['title' => 'Tidak melirik minimap', 'group' => 'Peta', 'color' => '#38bdf8', 'freq' => 3, 'metric' => 'avg_deaths',
+            'wrong' => 'Fokus ke lane sendiri sampai tiba-tiba di-gank.',
+            'right' => 'Lirik minimap tiap beberapa detik, terutama saat musuh hilang.',
+            'why' => 'Satu lirikan murah, tapi bisa menyelamatkan satu nyawa.',
+            'quips' => ['{name} rata-rata mati {value} kali per game. Katanya minimap, tapi kayaknya dipakai buat alas gelas.', 'Rata-rata mati {value} kali per game: {name} jelas lebih sering melihat layar abu-abu daripada minimap.'],
+            'plain' => ['Minimap itu gratis, lho. Dipakai saja.']],
+        ['title' => 'Maju tanpa ward', 'group' => 'Peta', 'color' => '#38bdf8', 'freq' => 3, 'metric' => 'low_vision',
+            'wrong' => 'Mengejar musuh ke semak gelap tanpa melihat apa pun.',
+            'right' => 'Pasang ward dulu, dan beli Control Ward tiap kembali ke base.',
+            'why' => 'Musuh yang tidak terlihat sering berarti jungler yang menunggu.',
+            'quips' => ['Vision {name} cuma {value} per menit. Ward-nya dipelihara di inventory, bukan dipasang.', '{name} bermain dengan vision {value} per menit. Ternyata gelap itu romantis, katanya.'],
+            'plain' => ['Ward murah, nyawa mahal. Hitung sendiri.']],
+        ['title' => 'Mengejar kill, lupa objective', 'group' => 'Lane', 'color' => '#4ade80', 'freq' => 2, 'metric' => null,
+            'wrong' => 'Menang war lalu pulang atau lanjut mengejar satu musuh.',
+            'right' => 'Setelah menang war, langsung ambil tower, dragon, atau Baron.',
+            'why' => 'Kill hilang nilainya kalau tidak jadi tower.',
+            'quips' => [],
+            'plain' => ['Dapat 3 kill lalu pulang beli item itu sah. Tapi tower musuh tetap berdiri, sayang.', 'Kill itu enak dilihat, tower itu yang bikin menang.']],
+        ['title' => 'Overextend', 'group' => 'Lane', 'color' => '#4ade80', 'freq' => 3, 'metric' => 'max_deaths',
+            'wrong' => 'Mendorong terlalu jauh padahal tidak tahu di mana jungler lawan.',
+            'right' => 'Mundur ke sisi aman saat tidak punya penglihatan.',
+            'why' => 'Dua minion tambahan tidak sebanding dengan satu kematian.',
+            'quips' => ['Rekor {name}: mati {value} kali dalam satu game. Beliau memang pemberani, tapi sepertinya terlalu.', '{name} pernah mati {value} kali dalam satu game. Itu bukan overextend lagi, itu wisata.'],
+            'plain' => ['Dua minion tambahan tidak sebanding dengan satu kematian.']],
+        ['title' => 'Bertarung sendirian', 'group' => 'Tim', 'color' => '#fbbf24', 'freq' => 2, 'metric' => 'low_kp',
+            'wrong' => 'Membuka war saat teman masih jauh.',
+            'right' => 'Tunggu tim berkumpul, buka war bersama.',
+            'why' => 'War 4 lawan 5 hampir selalu kalah.',
+            'quips' => ['Kehadiran {name} di war cuma {value}%. Sisanya? Jalan-jalan sendiri di hutan.', '{name} ikut war hanya {value}% dari kill tim. Sepertinya lebih suka main solo.'],
+            'plain' => ['War paling enak itu rame-rame.']],
+        ['title' => 'Item tidak menyesuaikan lawan', 'group' => 'Tim', 'color' => '#fbbf24', 'freq' => 1, 'metric' => null,
+            'wrong' => 'Membeli build yang sama terus walau lawan penuh assassin atau tank.',
+            'right' => 'Cek tim lawan, lalu tambah item pertahanan atau penetrasi.',
+            'why' => 'Satu item yang pas bisa mengubah hasil war.',
+            'quips' => [],
+            'plain' => ['Lawan sudah 4 assassin, tapi buildnya masih sama seperti game kemarin. Konsisten, sih.', 'Lawan penuh tank? Build damage biasa tidak akan menolong.']],
+        ['title' => 'Menyalahkan tim saat kalah', 'group' => 'Mental', 'color' => '#c084fc', 'freq' => 3, 'metric' => 'loss_streak',
+            'wrong' => 'Mengetik panjang di chat dan ikut emosi.',
+            'right' => 'Mute yang toxic, lalu cari satu hal yang bisa kamu perbaiki.',
+            'why' => 'Pemain yang tilt biasanya mati lebih sering.',
+            'quips' => ['{name} sedang kalah {value} kali beruntun. Waktunya mute chat, minum air, lalu main normal.', 'Kalah {value} kali beruntun, {name}. Mungkin ini bukan salah tim, mungkin salah jadwal.'],
+            'plain' => ['Mute, napas, main lagi. Itu saja.']],
+        ['title' => 'Champion baru langsung di ranked', 'group' => 'Mental', 'color' => '#c084fc', 'freq' => 1, 'metric' => 'many_champions',
+            'wrong' => 'Mencoba champion yang belum dikuasai di game yang menentukan LP.',
+            'right' => 'Latihan dulu di normal atau ARAM sampai hafal skill dan combo.',
+            'why' => 'LP lebih mahal daripada latihan.',
+            'quips' => ['{name} sudah coba {value} champion berbeda di ranked bulan ini. Eksperimen yang mahal, Bos.', '{value} champion berbeda di ranked: {name} mengira ranked itu laboratorium.'],
+            'plain' => ['LP lebih mahal daripada latihan.']],
+    ],
+    /*
+    | Celetukan di popup tiap role ("Di grup kalian"). {name} = pemain, {role} = nama role,
+    | {value} = angkanya. Dipilih sehari sekali. Pemain baru disebut setelah cukup game di role itu.
+    |   king    winrate tertinggi   most    paling sering main   deaths   rata-rata mati terbanyak
+    */
+    'role_quips' => [
+        'king' => ['{name} menang {value}% di {role}. Yang lain tinggal mengangguk hormat.', '{name} menang {value}% saat main {role}. Boleh ditiru, jangan ditantang.'],
+        'most' => ['{name} main {role} {value} kali. Kayaknya KTP-nya sudah pindah ke sana.', '{value} game di {role}: {name} jelas sudah betah.'],
+        'deaths' => ['{name} rata-rata mati {value} kali di {role}. Jangan seperti {name}, tolong.', 'Di {role}, {name} mati {value} kali per game. Hantu pun kalah semangat.'],
+    ],
     'roles' => [
         [
-            'icon' => '🛡️', 'name' => 'Top', 'tone' => 'orange', 'level' => 'Sedang',
+            'icon' => '🛡️', 'name' => 'Top', 'position' => 'TOP', 'tone' => 'orange', 'level' => 'Sedang',
             'text' => 'Pulau terpencil, duel satu lawan satu.',
             'task' => 'Menjaga lane atas, menang duel, dan jadi tank atau pembunuh yang menekan dari samping. Kamu bermain jauh dari teman, jadi kamu yang memutuskan kapan menekan dan kapan mundur.',
             'phases' => [
@@ -123,7 +203,7 @@ return [
             'tips' => ['Pelajari kapan harus menahan wave dan kapan mendorongnya.', 'Lihat minimap sebelum maju.'],
         ],
         [
-            'icon' => '🌿', 'name' => 'Jungle', 'tone' => 'green', 'level' => 'Tinggi',
+            'icon' => '🌿', 'name' => 'Jungle', 'position' => 'JUNGLE', 'tone' => 'green', 'level' => 'Tinggi',
             'text' => 'Rute, gank, dan objective.',
             'task' => 'Mengatur rute di hutan, membantu lane yang butuh (gank), dan merebut objective seperti dragon dan baron. Kamu pemimpin tak resmi: pegang timer objective.',
             'phases' => [
@@ -136,7 +216,7 @@ return [
             'tips' => ['Lihat minimap tiap beberapa detik.', 'Tanyakan lane mana yang butuh bantuan.'],
         ],
         [
-            'icon' => '⚡', 'name' => 'Mid', 'tone' => 'purple', 'level' => 'Sedang',
+            'icon' => '⚡', 'name' => 'Mid', 'position' => 'MIDDLE', 'tone' => 'purple', 'level' => 'Sedang',
             'text' => 'Pusat peta, roaming tepat waktu.',
             'task' => 'Menguasai jalur tengah, yang dekat ke semua sisi peta. Farming rapi dan roaming di saat yang tepat membuat seluruh tim bergerak lebih cepat.',
             'phases' => [
@@ -149,7 +229,7 @@ return [
             'tips' => ['Dorong wave dulu, baru roaming.', 'Beri ping saat musuh menghilang dari lane.'],
         ],
         [
-            'icon' => '🏹', 'name' => 'ADC', 'tone' => 'red', 'level' => 'Tinggi',
+            'icon' => '🏹', 'name' => 'ADC', 'position' => 'BOTTOM', 'tone' => 'red', 'level' => 'Tinggi',
             'text' => 'Damage utama di akhir game.',
             'task' => 'Memberi damage utama lewat serangan biasa, terutama di akhir game. Posisi dalam pertarungan adalah segalanya, dan item adalah nyawamu.',
             'phases' => [
@@ -162,7 +242,7 @@ return [
             'tips' => ['Latihan last hit (CS) lebih penting dari kill di awal.', 'Pikirkan jalan mundur sebelum menyerang.'],
         ],
         [
-            'icon' => '💚', 'name' => 'Support', 'tone' => 'cyan', 'level' => 'Sedang',
+            'icon' => '💚', 'name' => 'Support', 'position' => 'UTILITY', 'tone' => 'cyan', 'level' => 'Sedang',
             'text' => 'Vision dan melindungi tim.',
             'task' => 'Menjaga vision, melindungi carry, dan membuka pertarungan yang tepat. Pasang ward, buka war yang tepat, dan jaga carry tetap hidup.',
             'phases' => [

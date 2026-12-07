@@ -64,7 +64,7 @@ class RegionTest extends TestCase
 
         $regions->buy($member, 'demacia');
 
-        $this->assertSame((int) (round(config('regions.regions.noxus.price') * 1.25 / 10) * 10), $regions->price('noxus', $member));
+        $this->assertSame((int) (round(config('regions.regions.noxus.price') * 1.40 / 10) * 10), $regions->price('noxus', $member));
         $this->assertSame($first, (int) config('regions.regions.demacia.price'));
         $this->assertSame($member->fresh()->coins, 100000 - $first);
     }
