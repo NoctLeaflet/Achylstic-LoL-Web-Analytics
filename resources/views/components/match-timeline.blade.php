@@ -111,7 +111,7 @@
                     @endforeach
                 </div>
                 @if ($timeline['positions'] === [])
-                    <p class="mt-1 text-center text-[11px] text-slate-500">Posisi champion per menit belum tersimpan untuk match ini, jadi champion hanya muncul di lokasi kejadian.</p>
+                    <p class="mt-1 text-center text-[11px] text-slate-500">Posisi champion per menit belum tersimpan untuk match ini, jadi champion hanya muncul di lokasi kejadian yang diketahui. Datanya dilengkapi otomatis.</p>
                 @endif
             </div>
         @endif
@@ -202,7 +202,7 @@
                 </svg>
                 <span class="pointer-events-none absolute inset-y-0 w-px bg-amber-300" :style="`left: ${minute / last * 100}%`"></span>
                 <span x-show="hover !== null" x-cloak class="pointer-events-none absolute top-0 -translate-x-1/2 whitespace-nowrap rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-100"
-                      :style="`left: clamp(4.5rem, ${(hover ?? 0) / last * 100}%, calc(100% - 4.5rem))`" x-text="`${hover}m · ${goldText(hover ?? 0)}`"></span>
+                      :style="{ left: `clamp(4.5rem, ${(hover ?? 0) / last * 100}%, calc(100% - 4.5rem))` }" x-text="`${hover}m · ${goldText(hover ?? 0)}`"></span>
             </div>
         @endif
 

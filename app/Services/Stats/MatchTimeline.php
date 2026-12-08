@@ -23,6 +23,14 @@ final class MatchTimeline
     /** Width and height of Summoner's Rift in game units. */
     private const MAP_SIZE = 14870;
 
+    /** Where the epic monsters always stand, in game units, for matches stored without a location. */
+    private const PITS = [
+        'DRAGON' => [9866, 4414],
+        'BARON_NASHOR' => [5007, 10471],
+        'RIFTHERALD' => [5007, 10471],
+        'HORDE' => [5007, 10471],
+    ];
+
     /** monsterType / buildingType => [filter group, icon file, label]. */
     private const OBJECTIVES = [
         'DRAGON' => ['monster', 'dragon', 'Dragon'],
@@ -225,6 +233,10 @@ final class MatchTimeline
             [$icon, $label] = self::DRAGONS[$detail] ?? [$icon, $label];
         } elseif ($type === 'tower') {
             $label = trim($this->lane($lane ?: $detail).' '.$label);
+        }
+
+        if ($x <= 0 && $y <= 0) {
+            [$x, $y] = self::PITS[$kind] ?? [0, 0];
         }
 
         return $this->event((int) $seconds, (int) $team, $type, self::icon($icon, (int) $team), $label, [

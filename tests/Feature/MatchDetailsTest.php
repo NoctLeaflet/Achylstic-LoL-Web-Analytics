@@ -124,6 +124,27 @@ class MatchDetailsTest extends TestCase
             ->assertSee('Damage vs Gold');
     }
 
+    public function test_monsters_stored_without_a_location_are_drawn_at_their_pit(): void
+    {
+        $match = app(MatchService::class)->store($this->payload());
+        // The short form older matches were stored in: [seconds, team, kind, detail].
+        $match->update(['timeline_events' => [
+            'players' => ['puuid-SG2_1001-0'],
+            'kills' => [],
+            'objectives' => [[600, 100, 'DRAGON', 'FIRE_DRAGON'], [900, 200, 'BARON_NASHOR', ''], [1000, 100, 'TOWER_BUILDING', 'OUTER_TURRET']],
+        ]]);
+
+        $events = app(MatchTimeline::class)->build($match->fresh(), $match->participants()->with('player')->get())['events'];
+
+        [$dragon, $baron, $tower] = $events;
+        // Dragon pit bottom right, baron pit top left; a turret cannot be guessed.
+        $this->assertGreaterThan(50, $dragon['spot'][0]);
+        $this->assertGreaterThan(50, $dragon['spot'][1]);
+        $this->assertLessThan(50, $baron['spot'][0]);
+        $this->assertLessThan(50, $baron['spot'][1]);
+        $this->assertNull($tower['spot']);
+    }
+
     public function test_the_moments_of_a_player_come_from_the_timeline(): void
     {
         $match = app(MatchService::class)->store($this->payload());

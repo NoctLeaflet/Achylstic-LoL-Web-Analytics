@@ -91,8 +91,9 @@ export function registerTimeline(Alpine) {
             return [centre[0] + Math.cos(angle) * radius, centre[1] + Math.sin(angle) * radius];
         },
 
+        // An object, not a string: a style string would replace the attribute and undo x-show.
         place(spot) {
-            return spot ? `left: ${spot[0]}%; top: ${spot[1]}%` : '';
+            return spot ? { left: `${spot[0]}%`, top: `${spot[1]}%` } : {};
         },
 
         go(minute) {
