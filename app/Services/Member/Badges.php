@@ -60,6 +60,20 @@ final class Badges
     }
 
     /**
+     * Every badge with whether it was earned, without awarding anything: for looking at somebody
+     * else, who should still get the "new badge" notice on their own dashboard.
+     *
+     * @return array{items: list<array<string, mixed>>, earned: int, total: int}
+     */
+    public function overview(Member $member): array
+    {
+        $owned = MemberBadge::where('member_id', $member->id)->pluck('badge')->all();
+        $items = collect(config('badges'))->map(fn (array $badge, string $key) => $badge + ['key' => $key, 'got' => in_array($key, $owned, true)])->values();
+
+        return ['items' => $items->all(), 'earned' => $items->where('got', true)->count(), 'total' => $items->count()];
+    }
+
+    /**
      * How many badges each of these members has.
      *
      * @param  iterable<int>  $memberIds

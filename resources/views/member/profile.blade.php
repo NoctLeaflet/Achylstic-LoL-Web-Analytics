@@ -39,6 +39,7 @@
             <div class="min-w-0 flex-1 pt-10">
                 <h1 class="truncate text-2xl font-bold tracking-tight text-white">{{ $member->display_name }}<x-member-title :item="$member->title_key" class="text-xs" /><x-debtor-tag :member="$member" class="text-xs" /></h1>
                 <p class="truncate text-sm text-slate-400">{{ '@'.$member->username }} · bergabung {{ $member->created_at->translatedFormat('j M Y') }}</p>
+                <p class="mt-0.5 flex flex-wrap gap-x-3 text-xs font-bold"><a href="{{ route('members.show', $member->username) }}" class="text-pink-300 hover:text-pink-200">👀 Lihat profilku seperti teman</a><a href="{{ route('members.index') }}" class="text-sky-300 hover:text-sky-200">👥 Profil teman</a></p>
                 @if ($member->extraPlayers->isNotEmpty())
                     <p class="mt-0.5 text-xs text-slate-400">Akun lain: @foreach ($member->extraPlayers as $alt)<a href="{{ route('players.show', $alt) }}" class="font-semibold text-sky-300 hover:text-sky-200">{{ $alt->riot_id }}</a>@unless ($loop->last), @endunless @endforeach</p>
                 @endif

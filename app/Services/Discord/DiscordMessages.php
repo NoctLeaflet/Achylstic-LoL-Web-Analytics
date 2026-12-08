@@ -13,6 +13,7 @@ use App\Models\MatchParticipant;
 use App\Models\Player;
 use App\Models\RankSnapshot;
 use App\Services\Achievements\AchievementCatalog;
+use App\Services\Betting\Bets;
 use App\Services\Challenges\ChallengeCatalog;
 use App\Services\Riot\DataDragonService;
 use App\Services\Stats\MatchScore;
@@ -42,6 +43,8 @@ final class DiscordMessages
     private const SKY = 0x38BDF8;
 
     private const AMBER = 0xF59E0B;
+
+    private const PURPLE = 0xA855F7;
 
     /** A win or loss streak of this length gets its own kind of joke. */
     private const QUIP_STREAK = 3;
@@ -264,7 +267,8 @@ final class DiscordMessages
     }
 
     /**
-     * Friends who just started the same game.
+     * Friends who just started the same game. The title, the joke and the call to bet are
+     * dealt from config/quips.php, so the messages do not all read the same.
      *
      * @param  Collection<int, LiveGame>  $rows  live games of one game id, with their player loaded
      * @return array<string, mixed>
@@ -272,15 +276,87 @@ final class DiscordMessages
     public function liveGame(Collection $rows): array
     {
         $names = $this->championNames();
-        $queue = MatchQueue::fromQueueId($rows->first()->queue_id)?->label();
+        $first = $rows->first();
+        $mode = MatchQueue::fromQueueId($first->queue_id);
+        $sides = $this->liveSides($rows);
+        $versus = count($sides) === 2;
+        $kind = $versus ? 'versus' : [1 => 'solo', 2 => 'duo', 3 => 'trio', 4 => 'quad'][$rows->count()] ?? 'full';
+        $solo = $kind === 'solo';
+
+        $values = [
+            'name' => $solo ? $this->escape($first->player->name) : null,
+            'champ' => $solo && $first->champion_id && isset($names[$first->champion_id]) ? $this->escape($names[$first->champion_id]) : null,
+            'left' => $versus ? $sides[0] : null,
+            'right' => $versus ? $sides[1] : null,
+        ];
+
+        $title = $this->quips->pick(["live_title_{$kind}"], $values) ?? '🎮 Sedang bermain';
+        $lines = $rows->map(fn (LiveGame $row) => '**'.$this->escape($row->player->name).'**'
+            .($row->champion_id && isset($names[$row->champion_id]) ? ' · '.$this->escape($names[$row->champion_id]) : ''))->implode("\n");
+        $quip = $this->quips->pick(["live_start_{$kind}"], $values);
 
         return $this->embed([
-            'title' => '🎮 Sedang bermain'.($queue ? " · {$queue}" : ''),
-            'description' => $rows->map(fn (LiveGame $row) => '**'.$this->escape($row->player->name).'**'
-                .($row->champion_id && isset($names[$row->champion_id]) ? ' · '.$this->escape($names[$row->champion_id]) : ''))->implode("\n"),
-            'color' => self::SKY,
-            'url' => $this->siteUrl('leaderboard', []),
+            'title' => $title.($mode ? " · {$mode->label()}" : ''),
+            'description' => $lines.($quip ? "\n💬 *{$quip}*" : '').$this->betInvite($first, $values),
+            'color' => match ($mode) {
+                MatchQueue::Solo => self::SKY,
+                MatchQueue::Flex => self::PURPLE,
+                MatchQueue::Normal => self::GREEN,
+                default => self::AMBER,
+            },
+            'url' => $this->siteUrl('live', []),
+            'thumbnail' => $this->championThumbnail($first->champion_id),
         ]);
+    }
+
+    /**
+     * The friends of one game by team, each as "A & B". Two entries mean they play against
+     * each other; teams that are unknown count as one side.
+     *
+     * @param  Collection<int, LiveGame>  $rows
+     * @return list<string>
+     */
+    private function liveSides(Collection $rows): array
+    {
+        return $rows
+            ->groupBy(fn (LiveGame $row) => collect($row->participants ?? [])->firstWhere('puuid', $row->player->puuid)['team_id'] ?? 0)
+            ->reject(fn (Collection $side, int $team) => $team === 0)
+            ->sortKeys()
+            ->map(fn (Collection $side) => $side->map(fn (LiveGame $row) => $this->escape($row->player->name))->implode(' & '))
+            ->values()->all();
+    }
+
+    /**
+     * "Place your bet" with the link and a countdown, only while this game still takes bets.
+     *
+     * @param  array<string, string|int|null>  $values
+     */
+    private function betInvite(LiveGame $live, array $values): string
+    {
+        $url = $this->siteUrl('live', []);
+        $closes = app(Bets::class)->closesAt($live);
+
+        if ($url === null || ! Bets::allowsQueue($live->queue_id) || now()->gte($closes)) {
+            return '';
+        }
+
+        $line = $this->quips->pick(['live_bet'], $values) ?? 'Jangan lupa pasang taruhan!';
+
+        // <t:...:R> is shown by Discord as a live "in 5 minutes".
+        return "\n\n🎯 **{$line}**\n{$url}\n⏳ Taruhan ditutup <t:{$closes->getTimestamp()}:R>";
+    }
+
+    /** @return array{url: string}|null */
+    private function championThumbnail(?int $championId): ?array
+    {
+        try {
+            $file = $championId ? ($this->ddragon->championFiles()[$championId] ?? null) : null;
+            $url = $file === null ? null : $this->ddragon->championIcon($file);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $url === null ? null : ['url' => $url];
     }
 
     /**

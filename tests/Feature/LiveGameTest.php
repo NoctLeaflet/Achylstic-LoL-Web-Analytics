@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Sleep;
 use Tests\Support\BuildsGames;
 use Tests\TestCase;
@@ -27,6 +28,9 @@ class LiveGameTest extends TestCase
         $this->withoutVite();
         Cache::put('ddragon.version', '16.1.1');
         Cache::put('ddragon.champion-names.16.1.1', [145 => "Kai'Sa", 222 => 'Jinx']);
+        config(['app.url' => 'https://achylstic.online']);
+        URL::forceRootUrl('https://achylstic.online');
+        URL::forceScheme('https');
     }
 
     protected function tearDown(): void
@@ -74,6 +78,7 @@ class LiveGameTest extends TestCase
                 return Http::response('', 404);
             },
             self::WEBHOOK => Http::response('', 204),
+            'ddragon.leagueoflegends.com/*' => Http::response('', 404),
         ]);
     }
 
@@ -121,9 +126,87 @@ class LiveGameTest extends TestCase
         $messages = $this->discordMessages();
         $this->assertCount(1, $messages);
         $embed = $messages[0]['embeds'][0];
-        $this->assertSame('🎮 Sedang bermain · Normal Draft', $embed['title']);
+        $this->assertStringEndsWith(' · Normal Draft', $embed['title']);
+        $this->assertContains(str_replace(' · Normal Draft', '', $embed['title']), config('quips.live_title_duo'));
+        $this->assertStringContainsString('https://achylstic.online/live', $embed['description']);
+        $this->assertMatchesRegularExpression('/Taruhan ditutup <t:\d+:R>/', $embed['description']);
         $this->assertStringContainsString('**Ayam** · Jinx', $embed['description']);
         $this->assertStringContainsString('**Beta** · Jinx', $embed['description']);
+    }
+
+    public function test_the_wording_changes_from_game_to_game(): void
+    {
+        config(['services.discord.webhook_url' => self::WEBHOOK]);
+        $this->makePlayer('Alpha', ['display_name' => 'Ayam']);
+
+        foreach (range(1, 4) as $gameId) {
+            $this->fakeSpectator(['puuid-alpha' => $this->activeGame(['puuid-alpha'], gameId: $gameId, queueId: 420)]);
+            $this->artisan('riot:sync-live')->assertSuccessful();
+        }
+
+        $embeds = array_map(fn (array $message) => $message['embeds'][0], $this->discordMessages());
+        $this->assertCount(4, $embeds);
+        // Dealt like a deck: no title comes back before the others had their turn.
+        $this->assertCount(4, array_unique(array_column($embeds, 'title')));
+        $this->assertStringContainsString('Ayam', $embeds[0]['title']);
+    }
+
+    public function test_the_lines_fit_the_size_of_the_party(): void
+    {
+        config(['services.discord.webhook_url' => self::WEBHOOK]);
+        $puuids = [];
+        foreach (['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon'] as $name) {
+            $this->makePlayer($name);
+            $puuids[] = 'puuid-'.strtolower($name);
+        }
+
+        foreach ([3 => 'trio', 4 => 'quad', 5 => 'full'] as $size => $kind) {
+            $party = array_slice($puuids, 0, $size);
+            $this->fakeSpectator(array_fill_keys($party, $this->activeGame($party, gameId: $size, queueId: 440)));
+            $this->artisan('riot:sync-live')->assertSuccessful();
+
+            $messages = $this->discordMessages();
+            $this->assertContains(str_replace(' · Flex', '', end($messages)['embeds'][0]['title']), config("quips.live_title_{$kind}"));
+        }
+    }
+
+    public function test_friends_on_opposite_teams_are_announced_as_a_duel(): void
+    {
+        config(['services.discord.webhook_url' => self::WEBHOOK]);
+        config(['quips.live_title_versus' => ['{left} vs {right}']]);
+        $this->makePlayer('Alpha');
+        $this->makePlayer('Beta');
+        $game = $this->activeGame(['puuid-alpha', 'puuid-beta']);
+        $game['participants'][1]['teamId'] = 200;
+        $this->fakeSpectator(['puuid-alpha' => $game, 'puuid-beta' => $game]);
+
+        $this->artisan('riot:sync-live')->assertSuccessful();
+
+        $this->assertSame('Alpha vs Beta · Normal Draft', $this->discordMessages()[0]['embeds'][0]['title']);
+    }
+
+    public function test_aram_mayhem_is_stored_but_not_announced(): void
+    {
+        config(['services.discord.webhook_url' => self::WEBHOOK]);
+        $this->makePlayer('Alpha');
+        $this->fakeSpectator(['puuid-alpha' => $this->activeGame(['puuid-alpha'], queueId: 2400)]);
+
+        $this->artisan('riot:sync-live')->expectsOutputToContain('0 pesan Discord')->assertSuccessful();
+
+        $this->assertCount(0, $this->discordMessages());
+        $this->assertNotNull(LiveGame::sole()->announced_at);
+    }
+
+    public function test_a_mode_without_bets_is_announced_without_the_invitation(): void
+    {
+        config(['services.discord.webhook_url' => self::WEBHOOK]);
+        $this->makePlayer('Alpha');
+        $this->fakeSpectator(['puuid-alpha' => $this->activeGame(['puuid-alpha'], queueId: 1700)]); // Arena
+
+        $this->artisan('riot:sync-live')->assertSuccessful();
+
+        $this->assertCount(1, $this->discordMessages());
+        $this->assertStringNotContainsString('/live', $this->discordMessages()[0]['embeds'][0]['description']);
     }
 
     public function test_a_game_that_was_already_running_for_a_while_is_not_news(): void

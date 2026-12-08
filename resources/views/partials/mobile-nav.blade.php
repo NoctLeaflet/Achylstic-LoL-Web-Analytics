@@ -18,13 +18,14 @@
         ],
         'Komunitas' => [
             ['matches.index', 'Matches', '📜', ['matches.index']],
+            ['members.index', 'Anggota', '👥', ['members.*']],
             ['regions', 'Wilayah', '🗺️', ['regions', 'regions.*']],
             ['ranking', 'Peringkat', '🏆', ['ranking']],
             ['challenges', 'Tantangan', '🎯', ['challenges']],
             ['monthly', 'Rekap bulanan', '📅', ['monthly']],
         ],
     ];
-    $inMore = request()->routeIs('matches.index', 'builds', 'builds.show', 'compare', 'summary', 'duel', 'duos', 'draft', 'formation', 'challenges', 'monthly', 'regions', 'regions.*', 'ranking', 'admin.*', 'member.*');
+    $inMore = request()->routeIs('matches.index', 'builds', 'builds.show', 'compare', 'summary', 'duel', 'duos', 'draft', 'formation', 'challenges', 'monthly', 'regions', 'regions.*', 'ranking', 'members.*', 'admin.*', 'member.*');
 @endphp
 
 <div class="sm:hidden" x-data="{ more: false }" @keydown.escape.window="more = false">

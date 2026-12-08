@@ -49,7 +49,7 @@
                 ])>
                     <p class="text-2xl" aria-hidden="true">{{ $medals[$i] }}</p>
                     <x-member-avatar :member="$row['member']" size="mx-auto size-10 rounded-xl text-base" />
-                    <b class="mt-1 block text-white">{{ $row['member']->display_name }}<x-member-title :item="$row['member']->title_key" /><x-debtor-tag :member="$row['member']" /></b>
+                    <b class="mt-1 block text-white">@auth('member')<a href="{{ route('members.show', $row['member']->username) }}" class="hover:underline">{{ $row['member']->display_name }}</a>@else{{ $row['member']->display_name }}@endauth<x-member-title :item="$row['member']->title_key" /><x-debtor-tag :member="$row['member']" /></b>
                     <span @class(['text-lg font-extrabold', 'text-amber-300' => $mode !== 'mingguan' || $row['week'] >= 0, 'text-rose-400' => $mode === 'mingguan' && $row['week'] < 0])>@if ($mode === 'kekayaan') <x-poro-coin size="size-4" /> @endif{{ $value($row) }}</span>
                 </div>
             @endforeach
@@ -61,7 +61,7 @@
                     <b class="w-5 text-slate-500">{{ $i + 1 }}</b>
                     <x-member-avatar :member="$row['member']" size="size-9 rounded-xl text-sm" />
                     <div class="min-w-0 flex-1">
-                        <p class="truncate font-semibold text-white">{{ $row['member']->display_name }}<x-member-title :item="$row['member']->title_key" /><x-debtor-tag :member="$row['member']" />@if ($row['member']->id === $meId) <span class="ml-1 text-[11px] font-bold text-sky-300">(kamu)</span> @endif</p>
+                        <p class="truncate font-semibold text-white">@auth('member')<a href="{{ route('members.show', $row['member']->username) }}" class="hover:underline">{{ $row['member']->display_name }}</a>@else{{ $row['member']->display_name }}@endauth<x-member-title :item="$row['member']->title_key" /><x-debtor-tag :member="$row['member']" />@if ($row['member']->id === $meId) <span class="ml-1 text-[11px] font-bold text-sky-300">(kamu)</span> @endif</p>
                         <div class="mt-0.5 flex flex-wrap gap-1.5 text-[11px] font-bold text-slate-400">
                             <span class="rounded-full bg-slate-800 px-2">🗺️ {{ $row['regions'] }} wilayah</span>
                             <span class="rounded-full bg-slate-800 px-2">🏅 {{ $row['badges'] }}</span>

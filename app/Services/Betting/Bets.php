@@ -36,6 +36,16 @@ final class Bets
         return strtoupper($player->platform).'_'.$gameId;
     }
 
+    /** Only a mode whose finished match gets stored can be paid out. */
+    public static function allowsQueue(?int $queueId): bool
+    {
+        $mode = MatchQueue::fromQueueId($queueId);
+
+        return $mode !== null
+            && in_array($mode, MatchQueue::tracked(), true)
+            && ! in_array($queueId, (array) config('betting.closed_queues'), true);
+    }
+
     public function closesAt(LiveGame $live): Carbon
     {
         return $live->started_at->copy()->addMinutes((int) config('betting.window_minutes'));
@@ -53,6 +63,10 @@ final class Bets
 
         if ($live === null) {
             $this->fail('Game ini sudah tidak berjalan.');
+        }
+
+        if (! self::allowsQueue($live->queue_id)) {
+            $this->fail('Mode game ini tidak bisa dipasangi taruhan.');
         }
 
         if (now()->gte($this->closesAt($live))) {
@@ -212,7 +226,8 @@ final class Bets
     public function panel(?Member $member): array
     {
         $this->lockDue();
-        $lives = LiveGame::current()->with('player')->orderBy('started_at')->get();
+        $lives = LiveGame::current()->with('player')->orderBy('started_at')->get()
+            ->filter(fn (LiveGame $live) => self::allowsQueue($live->queue_id))->values();
 
         $bets = Bet::with('member')->whereIn('match_id', $lives->map(fn (LiveGame $l) => $this->matchId($l->player, $l->game_id)))->get();
 

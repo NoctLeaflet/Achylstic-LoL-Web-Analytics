@@ -60,7 +60,7 @@
                         <h2 class="text-base font-bold text-white">{{ $r['name'] }}</h2>
                         <p class="text-xs text-slate-400">
                             @if ($r['holding'])
-                                <x-member-avatar :member="$r['owner']" size="size-5 rounded-md text-[10px]" class="mr-1 inline-grid align-middle" />{{ $r['mine'] ? 'Kamu' : $r['owner']->display_name }}<x-member-title :item="$r['owner']->title_key" /> · <span class="text-amber-300">{{ str_repeat('★', $r['holding']->level) }}{{ str_repeat('☆', $rules['max_level'] - $r['holding']->level) }}</span>
+                                <x-member-avatar :member="$r['owner']" size="size-5 rounded-md text-[10px]" class="mr-1 inline-grid align-middle" />@auth('member')<a href="{{ route('members.show', $r['owner']->username) }}" class="font-semibold text-slate-200 hover:underline">{{ $r['mine'] ? 'Kamu' : $r['owner']->display_name }}</a>@else{{ $r['owner']->display_name }}@endauth<x-member-title :item="$r['owner']->title_key" /> · <span class="text-amber-300">{{ str_repeat('★', $r['holding']->level) }}{{ str_repeat('☆', $rules['max_level'] - $r['holding']->level) }}</span>
                                 benteng <span class="text-amber-300">{{ str_repeat('▮', $r['holding']->fortress) }}{{ str_repeat('▯', $rules['max_fortress'] - $r['holding']->fortress) }}</span>
                             @else
                                 Belum ada pemilik

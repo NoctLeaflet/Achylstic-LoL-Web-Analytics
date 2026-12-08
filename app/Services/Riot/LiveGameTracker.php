@@ -75,8 +75,8 @@ class LiveGameTracker
         $pending = LiveGame::current()->whereNull('announced_at')->with('player')->get()->groupBy('game_id');
 
         foreach ($pending as $rows) {
-            if (! $this->notifier->enabled()) {
-                // Nobody to tell; do not keep them pending for a webhook that is added later.
+            if (! $this->notifier->enabled() || in_array($rows->first()->queue_id, (array) config('betting.closed_queues'), true)) {
+                // Nobody to tell, or a mode that is not announced; do not keep them pending.
                 LiveGame::whereIn('id', $rows->modelKeys())->update(['announced_at' => now()]);
 
                 continue;

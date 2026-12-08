@@ -107,7 +107,7 @@ final class Dashboard
     /**
      * @return array{items: list<array<string, mixed>>, weekly: int, accrued: int}
      */
-    private function regionsOf(Member $member): array
+    public function regionsOf(Member $member): array
     {
         $holdings = RegionHolding::where('member_id', $member->id)->get();
         $duels = RegionDuel::where('status', RegionDuel::ACTIVE)->whereIn('region', $holdings->pluck('region'))->get()->keyBy('region');

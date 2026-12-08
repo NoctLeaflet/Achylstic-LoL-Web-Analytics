@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // The only login on the site is the admin one: send visitors there, and send an
         // already logged-in admin who opens the login page on to the dashboard.
         // Member pages (/akun) send visitors to the member login instead.
-        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('akun*', 'dompet*', 'toko*', 'misi*', 'prediksi', 'taruhan', 'wilayah/*/beli', 'wilayah/*/upgrade', 'wilayah/*/benteng', 'wilayah/*/serang', 'wilayah/klaim', 'seru/roda/putar', 'seru/gacha/tarik') ? route('member.login') : route('admin.login'));
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('akun*', 'anggota*', 'dompet*', 'toko*', 'misi*', 'prediksi', 'taruhan', 'wilayah/*/beli', 'wilayah/*/upgrade', 'wilayah/*/benteng', 'wilayah/*/serang', 'wilayah/klaim', 'seru/roda/putar', 'seru/gacha/tarik') ? route('member.login') : route('admin.login'));
         $middleware->redirectUsersTo(fn (Request $request) => $request->is('masuk', 'daftar') ? route('member.profile') : route('admin.dashboard'));
 
         // Behind a tunnel or reverse proxy (VS Code port forwarding, ngrok, Nginx...) the browser talks

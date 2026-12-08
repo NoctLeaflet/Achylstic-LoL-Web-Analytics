@@ -34,6 +34,7 @@ use App\Http\Controllers\RankingController;
 use App\Http\Controllers\RecapController;
 use App\Http\Controllers\RegionController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\ShowcaseController;
 use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
@@ -102,6 +103,9 @@ Route::middleware('auth:member')->group(function () {
 Route::middleware('auth:member')->group(function () {
     Route::post('/keluar', [MemberAuthController::class, 'logout'])->name('member.logout');
     Route::get('/akun', [MemberProfileController::class, 'show'])->name('member.profile');
+    // Members looking at each other; "/admin/anggota" is the admin's list.
+    Route::get('/anggota', [ShowcaseController::class, 'index'])->name('members.index');
+    Route::get('/anggota/{member:username}', [ShowcaseController::class, 'show'])->name('members.show');
     Route::patch('/akun/profil', [MemberProfileController::class, 'updateProfile'])->name('member.profile.update');
     Route::patch('/akun/ikon', [MemberAvatarController::class, 'update'])->name('member.avatar.update');
     Route::patch('/akun/banner', [MemberAvatarController::class, 'banner'])->name('member.banner.update');

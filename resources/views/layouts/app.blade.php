@@ -69,10 +69,10 @@
 
                 {{-- The less used pages, in two groups --}}
                 @php
-                    $inOthers = request()->routeIs('draft', 'builds', 'builds.show', 'compare', 'duos', 'regions', 'regions.*', 'ranking');
+                    $inOthers = request()->routeIs('draft', 'builds', 'builds.show', 'compare', 'duos', 'regions', 'regions.*', 'ranking', 'members.*');
                     $otherGroups = [
                         'Alat' => [['draft', 'Tim Building', '🧩'], ['builds', 'Build', '🛠️'], ['compare', 'Compare', '📊'], ['duos', 'Synergy', '💞']],
-                        'Komunitas' => [['regions', 'Wilayah', '🗺️'], ['ranking', 'Peringkat', '🏆']],
+                        'Komunitas' => [['members.index', 'Anggota', '👥'], ['regions', 'Wilayah', '🗺️'], ['ranking', 'Peringkat', '🏆']],
                     ];
                 @endphp
                 <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">

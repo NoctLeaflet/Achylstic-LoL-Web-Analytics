@@ -191,6 +191,18 @@ class BetTest extends TestCase
         $this->assertSame(0, $member->fresh()->coins);
     }
 
+    public function test_aram_mayhem_takes_no_bets_and_is_not_offered(): void
+    {
+        $live = $this->live($this->makePlayer('Budi'));
+        $live->update(['queue_id' => 2400]);
+        $member = $this->member();
+
+        $this->bet($member, $live, 'win', 100)->assertSessionHasErrors('stake');
+
+        $this->assertSame(0, Bet::count());
+        $this->assertSame([], app(Bets::class)->panel($member)['games']);
+    }
+
     public function test_betting_needs_a_member_login(): void
     {
         $live = $this->live($this->makePlayer('Budi'));
