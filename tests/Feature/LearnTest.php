@@ -130,6 +130,8 @@ class LearnTest extends TestCase
         $this->fakeDragon();
 
         $this->get('/belajar/champion/103')->assertOk()
+            ->assertSee('Kembali')
+            ->assertSee('href="'.route('learn.champions').'"', false)
             ->assertSee('Esensi Pencuri')
             ->assertSee('Bola Tipuan')
             ->assertSee('Lempar bola. Kembali lagi.')
@@ -138,6 +140,19 @@ class LearnTest extends TestCase
             ->assertSee('Hindari garis lurus.')
             ->assertSee('Kesulitan 5/10')
             ->assertSee('Belum ada yang memainkan Ahri');
+    }
+
+    public function test_champion_page_has_a_video_for_the_passive_and_every_skill(): void
+    {
+        $this->fakeDragon();
+
+        $response = $this->get('/belajar/champion/103')->assertOk();
+
+        foreach (['P', 'Q', 'W', 'E', 'R'] as $key) {
+            $file = "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0103/ability_0103_{$key}1";
+
+            $response->assertSee("{$file}.webm", false)->assertSee("{$file}.mp4", false)->assertSee("{$file}.jpg", false);
+        }
     }
 
     public function test_champion_page_lists_friends_who_play_it(): void

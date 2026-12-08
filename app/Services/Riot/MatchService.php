@@ -28,6 +28,7 @@ class MatchService
     public function __construct(
         private readonly RiotClient $riot,
         private readonly TimelineParser $timelines,
+        private readonly DataDragonService $ddragon,
     ) {}
 
     /**
@@ -201,8 +202,11 @@ class MatchService
             return null;
         }
 
+        // Built before the transaction: the champion names may need a request to Data Dragon.
+        $rows = array_map(fn (array $participant) => $this->participantRow($participant, $playerIdsByPuuid), $info['participants']);
+
         try {
-            $match = DB::transaction(function () use ($matchId, $info, $playerIdsByPuuid) {
+            $match = DB::transaction(function () use ($matchId, $info, $rows) {
                 $match = GameMatch::create([
                     'match_id' => $matchId,
                     'queue_id' => (int) ($info['queueId'] ?? 0),
@@ -212,9 +216,7 @@ class MatchService
                     'game_start_at' => Carbon::createFromTimestampMs((int) ($info['gameStartTimestamp'] ?? 0)),
                 ]);
 
-                $match->participants()->createMany(
-                    array_map(fn (array $participant) => $this->participantRow($participant, $playerIdsByPuuid), $info['participants'])
-                );
+                $match->participants()->createMany($rows);
 
                 return $match;
             });
@@ -298,7 +300,8 @@ class MatchService
             'riot_id_name' => $p['riotIdGameName'] ?? $p['summonerName'] ?? null,
             'riot_id_tag' => $p['riotIdTagline'] ?? null,
             'champion_id' => (int) ($p['championId'] ?? 0),
-            'champion_name' => (string) ($p['championName'] ?? ''),
+            // match-v5 sends the internal name ("MonkeyKing", "Khazix"); keep the one players know.
+            'champion_name' => $this->ddragon->championNames()[(int) ($p['championId'] ?? 0)] ?? (string) ($p['championName'] ?? ''),
             'team_id' => (int) ($p['teamId'] ?? 0),
             'team_position' => ($p['teamPosition'] ?? '') ?: null,
             'win' => (bool) ($p['win'] ?? false),

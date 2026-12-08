@@ -60,6 +60,13 @@ Schedule::command('riot:backfill-details --limit=15')
     ->withoutOverlapping(60)
     ->appendOutputTo(storage_path('logs/riot-sync.log'));
 
+// Stored champion names that are still Riot's internal ones (older matches, or Data Dragon was down when
+// the match came in) get the name players know. Only touches rows that differ.
+Schedule::command('champions:fix-names')
+    ->hourlyAt(35)
+    ->withoutOverlapping(10)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
 // Winners of the weekly challenges. Daily, so a missed Monday is caught up; only finished weeks
 // without stored winners are filled in.
 Schedule::command('challenges:close')

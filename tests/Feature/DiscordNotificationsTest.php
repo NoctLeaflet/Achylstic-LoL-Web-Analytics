@@ -167,7 +167,8 @@ class DiscordNotificationsTest extends TestCase
         $match = $this->record($this->payload('SG2_9001', [$player->puuid]), $player);
 
         $this->assertNotNull($match);
-        Http::assertNothingSent();
+        // Storing a match may read Data Dragon (champion names); nothing may go to Discord.
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'discord'));
     }
 
     public function test_a_discord_outage_never_breaks_recording_a_match(): void

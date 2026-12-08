@@ -23,6 +23,23 @@ class DataDragonService
 
     private const LAST_KNOWN_KEY = 'ddragon.version.last-known';
 
+    private const ABILITY_VIDEOS = 'https://d28xe8vt774jo5.cloudfront.net/champion-abilities';
+
+    /**
+     * Short clip of one ability (key P, Q, W, E or R) from the CDN behind the champion pages of the
+     * official website. Data Dragon has no videos and this address is not a documented API, so a
+     * page must still work when a file is missing.
+     *
+     * @return array{webm: string, mp4: string, poster: string}
+     */
+    public function abilityVideo(int $championId, string $key): array
+    {
+        $id = sprintf('%04d', $championId);
+        $file = self::ABILITY_VIDEOS."/{$id}/ability_{$id}_{$key}1";
+
+        return ['webm' => "{$file}.webm", 'mp4' => "{$file}.mp4", 'poster' => "{$file}.jpg"];
+    }
+
     public function version(): ?string
     {
         $cached = Cache::memo()->get(self::VERSION_KEY);
