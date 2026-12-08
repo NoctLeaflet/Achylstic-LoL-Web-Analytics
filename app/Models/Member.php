@@ -47,6 +47,16 @@ class Member extends Authenticatable
         return $this->belongsTo(Player::class);
     }
 
+    /**
+     * Every account of this member (main and extra ones): what counts for game rewards and missions.
+     *
+     * @return list<int>
+     */
+    public function accountIds(): array
+    {
+        return $this->extraPlayers->pluck('id')->push($this->player_id)->filter()->unique()->values()->all();
+    }
+
     public function isApproved(): bool
     {
         return $this->status === self::APPROVED;

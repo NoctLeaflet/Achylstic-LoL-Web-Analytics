@@ -125,14 +125,21 @@
                             <span class="text-4xl" aria-hidden="true">{{ $event['icon'] }}</span>
                             <div><b class="block text-base text-white">{{ $event['title'] }}</b><small class="text-pink-100/80">Senin {{ $event['ends']->subDays(6)->translatedFormat('j M') }} sampai Minggu {{ $event['ends']->translatedFormat('j M') }} · sisa {{ $left }}</small></div>
                         </div>
-                        <p class="mt-2.5 text-xs text-slate-400">@if ($event['multiplier'] > 1) Selama event, hadiah semua misi harian dan mingguan <b class="text-pink-300">dikali {{ $event['multiplier'] }}</b>. @endif Misi khusus di bawah ini hanya ada minggu ini.</p>
+                        <p class="mt-2.5 text-xs text-slate-400">@if ($event['multiplier'] > 1) Selama event, hadiah semua misi harian dan mingguan <b class="text-pink-300">dikali {{ $event['multiplier'] }}</b>. @endif Misi champion dan role ada tiap minggu, misi lainnya ikut tema minggu ini.</p>
 
                         @forelse ($event['missions'] as $mission)
                             <div class="mt-2.5 rounded-xl border {{ $mission['claimed'] ? 'border-slate-800 bg-slate-950/40' : ($mission['done'] ? 'border-emerald-700/60 bg-emerald-950/20' : 'border-pink-900/60 bg-slate-950/60') }} px-3 py-2.5">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="text-xl" aria-hidden="true">{{ $mission['icon'] }}</span>
+                                    @if ($mission['image'] ?? null)
+                                        <img src="{{ $mission['image'] }}" alt="" class="size-9 shrink-0 rounded-lg border border-pink-800">
+                                    @else
+                                        <span class="text-xl" aria-hidden="true">{{ $mission['icon'] }}</span>
+                                    @endif
                                     <div class="min-w-0 flex-1">
                                         <b class="block text-white">{{ $mission['title'] }}</b>
+                                        @if (isset($mission['champion_id']) || isset($mission['lane']))
+                                            <small class="block text-[11.5px] text-slate-400">Khusus untukmu · Solo/Duo, Flex, atau Normal Draft</small>
+                                        @endif
                                         <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-800"><i class="block h-full {{ $mission['done'] ? 'bg-emerald-400' : 'bg-pink-400' }}" style="width: {{ round($mission['progress'] / $mission['target'] * 100) }}%"></i></div>
                                         <small class="text-[11.5px] text-slate-500">{{ $mission['progress'] }} / {{ $mission['target'] }}</small>
                                     </div>

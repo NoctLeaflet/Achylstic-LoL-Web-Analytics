@@ -11,7 +11,7 @@
 |
 | metric: what is counted
 |   daily_bonus  the daily wallet bonus claimed
-|   games, wins  finished games / won games of the linked player (queues below, remakes excluded)
+|   games, wins  finished games / won games of all accounts of the member (queues below, remakes excluded)
 |   guess, quiz  finished Tebak champion riddles / the group quiz of the linked player
 |   bets         bets placed         bet_wins   bets won
 |   region_claim claims of region income

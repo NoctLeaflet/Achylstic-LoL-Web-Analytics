@@ -25,9 +25,9 @@ final class MatchRewards
             ->with('extraPlayers:id,owner_member_id')
             ->get()
             ->each(function (Member $member) use (&$paid, $since) {
-                $playerIds = $member->extraPlayers->pluck('id')->when($member->player_id, fn ($ids) => $ids->push($member->player_id))->unique()->values();
+                $playerIds = $member->accountIds();
 
-                if ($playerIds->isEmpty()) {
+                if ($playerIds === []) {
                     return;
                 }
 

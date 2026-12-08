@@ -36,6 +36,7 @@ class EventTest extends TestCase
             ],
             'missions.weekly' => [],
             'missions.chest' => ['daily' => 50, 'weekly' => 200],
+            'events.always' => [],
             'events.events' => [
                 'aram' => [
                     'icon' => '🌀', 'title' => 'Minggu ARAM Mayhem', 'text' => 'Main ARAM.', 'multiplier' => 2, 'needs_player' => true,
@@ -102,6 +103,110 @@ class EventTest extends TestCase
         $this->assertSame($coins + 120, $member->fresh()->coins);
         $this->claim($member, 'event', 'ev:play')->assertSessionHasErrors('mission');
         $this->assertSame($coins + 120, $member->fresh()->coins);
+    }
+
+    /** The real champion and lane missions of config/events.php. */
+    private function usePersonalMissions(): void
+    {
+        // The theme of the week brings no missions of its own here.
+        config(['events.always' => (require config_path('events.php'))['always'], 'events.events.aram.missions' => []]);
+    }
+
+    /** What Data Dragon would say, so the draw has champions to pick from. */
+    private function knowChampions(array $names): void
+    {
+        Cache::put('ddragon.champion-names.16.1.1', $names);
+    }
+
+    public function test_the_champion_and_lane_missions_count_only_wins_with_that_champion_or_lane(): void
+    {
+        $this->usePersonalMissions();
+        $member = $this->member('dewi', true);
+        $this->knowChampions([62 => 'Wukong']);
+
+        [$champion, $role] = app(Missions::class)->event($member)['missions'];
+        $this->assertSame('Menangkan 2 game dengan Wukong', $champion['title']);
+        $lane = $role['lane'];
+        $other = $lane === 'TOP' ? 'JUNGLE' : 'TOP';
+
+        $this->addGame($member->player, ['champion_id' => 103, 'team_position' => $other, 'win' => true], startedAt: now()->utc());
+        $this->addGame($member->player, ['champion_id' => 62, 'team_position' => $lane, 'win' => false], startedAt: now()->utc());
+        $this->addGame($member->player, ['champion_id' => 62, 'team_position' => $lane, 'win' => true], queueId: 450, startedAt: now()->utc()); // ARAM does not count
+        $this->assertSame([0, 0], array_column(app(Missions::class)->event($member)['missions'], 'progress'));
+
+        foreach ([62, 62, 103, 103] as $championId) {
+            $this->addGame($member->player, ['champion_id' => $championId, 'team_position' => $lane, 'win' => true], startedAt: now()->utc());
+        }
+        $this->assertSame([2, 4], array_column(app(Missions::class)->event($member)['missions'], 'progress'));
+        $this->claim($member, 'event', 'ev:role')->assertSessionHasErrors('mission');
+
+        $this->addGame($member->player, ['champion_id' => 103, 'team_position' => $lane, 'win' => true], startedAt: now()->utc());
+
+        $coins = $member->coins;
+        $this->claim($member, 'event', 'ev:champion')->assertSessionHasNoErrors();
+        $this->claim($member, 'event', 'ev:role')->assertSessionHasNoErrors();
+        $this->assertSame($coins + 400, $member->fresh()->coins);
+    }
+
+    public function test_members_get_different_tasks_and_the_champion_stays_for_the_whole_week(): void
+    {
+        $this->usePersonalMissions();
+        $this->knowChampions(array_combine(range(1, 150), array_map(fn (int $i) => "Champion {$i}", range(1, 150))));
+        $dewi = $this->member('dewi', true);
+        $budi = $this->member('budi', true);
+
+        $first = app(Missions::class)->event($dewi)['missions'];
+        $second = app(Missions::class)->event($budi)['missions'];
+        $this->assertNotSame($first[0]['title'], $second[0]['title']);
+        $this->assertNotSame($first[1]['lane'], $second[1]['lane']);
+
+        // A new champion during the week must not swap the one asked for.
+        $this->knowChampions(array_combine(range(1, 151), array_map(fn (int $i) => "Champion {$i}", range(1, 151))));
+        $this->travelTo(Carbon::parse('2026-12-12 20:00', self::TZ));
+        $this->assertSame($first[0]['champion_id'], app(Missions::class)->event($dewi)['missions'][0]['champion_id']);
+
+        $this->actingAs($dewi, 'member')->get('/akun')->assertOk()->assertSee('Minggu ARAM Mayhem')->assertSee($first[0]['title'])->assertSee('Khusus untukmu');
+    }
+
+    public function test_without_champion_data_only_the_lane_mission_is_offered(): void
+    {
+        $this->usePersonalMissions();
+        $member = $this->member('dewi', true); // Data Dragon is down
+
+        $this->assertSame(['ev:role'], array_column(app(Missions::class)->event($member)['missions'], 'key'));
+    }
+
+    public function test_game_missions_count_the_second_account_too_and_a_shared_game_once(): void
+    {
+        $member = $this->member('dewi', true);
+        $smurf = $this->makePlayer('Smurf');
+        $smurf->update(['owner_member_id' => $member->id]);
+
+        $this->addGame($smurf, ['win' => true], startedAt: now()->utc());
+        $this->assertSame(1, app(Missions::class)->panel($member->fresh())['daily']['missions'][0]['progress']);
+
+        // Both accounts in one match is still one game.
+        config(['missions.daily' => ['play' => ['icon' => '🎮', 'title' => 'Mainkan 5 game', 'metric' => 'games', 'target' => 5, 'reward' => 10, 'needs_player' => true]]]);
+        $this->addTeamGame([$member->player, $smurf], [], true, startedAt: now()->utc());
+        $this->assertSame(2, app(Missions::class)->panel($member->fresh())['daily']['missions'][0]['progress']);
+    }
+
+    public function test_the_champion_and_lane_missions_stay_while_the_theme_rotates(): void
+    {
+        config(['events' => require config_path('events.php')]);
+        $this->knowChampions([62 => 'Wukong']);
+        $member = $this->member('dewi', true);
+
+        $thisWeek = app(Missions::class)->event($member);
+        $this->travelTo(Carbon::parse('2026-12-14 10:00', self::TZ));
+        $nextWeek = app(Missions::class)->event($member);
+
+        $this->assertSame('Minggu Tebak', $thisWeek['title']);
+        $this->assertSame('Minggu Penaruh', $nextWeek['title']);
+        $this->assertSame(['ev:champion', 'ev:role', 'ev:days', 'ev:quiz'], array_column($thisWeek['missions'], 'key'));
+        $this->assertSame(['ev:champion', 'ev:role', 'ev:bet', 'ev:win'], array_column($nextWeek['missions'], 'key'));
+        // A new week brings a new lane.
+        $this->assertNotSame($thisWeek['missions'][1]['lane'], $nextWeek['missions'][1]['lane']);
     }
 
     public function test_an_unknown_event_mission_is_refused(): void

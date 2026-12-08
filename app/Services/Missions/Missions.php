@@ -12,9 +12,12 @@ use App\Models\MissionClaim;
 use App\Models\WeeklyPrediction;
 use App\Services\Fun\DailyGuess;
 use App\Services\Fun\GroupQuiz;
+use App\Services\Riot\DataDragonService;
+use App\Services\Stats\Lanes;
 use App\Services\Wallet\Wallet;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -24,7 +27,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class Missions
 {
-    public function __construct(private readonly Wallet $wallet) {}
+    public function __construct(private readonly Wallet $wallet, private readonly DataDragonService $ddragon) {}
 
     /**
      * Both lists with progress and claim state, plus how many rewards wait to be claimed.
@@ -41,7 +44,7 @@ final class Missions
     }
 
     /**
-     * The event of this week with its own missions, or null when no event is set up.
+     * The event of this week, with the missions of every week first, or null when no event is set up.
      *
      * @return array{key: string, icon: string, title: string, text: string, multiplier: int, period: string, missions: list<array<string, mixed>>, ready: int, ends: CarbonImmutable, next: string|null}|null
      */
@@ -59,12 +62,17 @@ final class Missions
         $claimed = MissionClaim::where(['member_id' => $member->id, 'period' => $period])->pluck('mission')->all();
         $linked = $member->player_id !== null;
 
-        $missions = $current['needs_player'] && ! $linked ? [] : collect($current['missions'])->map(function (array $mission, string $key) use ($member, $from, $to, $claimed) {
-            $progress = min($this->progress($member, $mission['metric'], $from, $to, $mission['queues'] ?? null), $mission['target']);
-            $id = 'ev:'.$key;
+        // The personal missions of every week drop out by themselves for an unlinked member.
+        $missions = collect((array) config('events.always'))
+            ->merge($current['needs_player'] && ! $linked ? [] : $current['missions'])
+            ->map(fn (array $mission) => $this->personalize($member, $mission, $from))
+            ->filter()
+            ->map(function (array $mission, string $key) use ($member, $from, $to, $claimed) {
+                $progress = min($this->progress($member, $mission['metric'], $from, $to, $mission), $mission['target']);
+                $id = 'ev:'.$key;
 
-            return $mission + ['key' => $id, 'progress' => $progress, 'done' => $progress >= $mission['target'], 'claimed' => in_array($id, $claimed, true)];
-        })->values()->all();
+                return $mission + ['key' => $id, 'progress' => $progress, 'done' => $progress >= $mission['target'], 'claimed' => in_array($id, $claimed, true)];
+            })->values()->all();
 
         return [
             'key' => $current['key'], 'icon' => $current['icon'], 'title' => $current['title'], 'text' => $current['text'],
@@ -193,17 +201,89 @@ final class Missions
         return $events[$key] + ['key' => $key, 'next' => $nextKey === $key ? null : $events[$nextKey]['icon'].' '.$events[$nextKey]['title'], 'multiplier' => 1, 'needs_player' => false];
     }
 
-    /** @param  list<int>|null  $queues */
-    private function progress(Member $member, string $metric, CarbonImmutable $from, CarbonImmutable $to, ?array $queues = null): int
+    /**
+     * Fill in the member's own champion or lane for the personal event missions.
+     * Null when there is nothing to give (no linked player, or no champion known).
+     *
+     * @param  array<string, mixed>  $mission
+     * @return array<string, mixed>|null
+     */
+    private function personalize(Member $member, array $mission, CarbonImmutable $weekStart): ?array
     {
+        if (! in_array($mission['metric'], ['champion_wins', 'role_wins'], true)) {
+            return $mission;
+        }
+
+        if ($member->player_id === null) {
+            return null;
+        }
+
+        $week = intdiv($weekStart->getTimestamp() + 7 * 3600, 7 * 86400);
+
+        if ($mission['metric'] === 'role_wins') {
+            // Members with neighbouring ids get different lanes, and everyone moves on each week.
+            $lanes = array_keys(Lanes::LABELS);
+            $mission['lane'] = $lanes[($member->id + $week) % count($lanes)];
+            $mission['title'] = str_replace(':role', Lanes::LABELS[$mission['lane']], $mission['title']);
+
+            return $mission;
+        }
+
+        $championId = $this->championOfTheWeek($member, $weekStart, $week);
+        $name = $championId === null ? null : ($this->ddragon->championNames()[$championId]
+            ?? MatchParticipant::where('champion_id', $championId)->value('champion_name'));
+
+        if ($name === null) {
+            return null;
+        }
+
+        $mission['champion_id'] = $championId;
+        $mission['image'] = $this->ddragon->championIcon($name, $championId);
+        $mission['title'] = str_replace(':champion', $name, $mission['title']);
+
+        return $mission;
+    }
+
+    /**
+     * Any champion of the game, drawn per member and week. Kept in the cache so it does not
+     * change when Data Dragon adds a champion during the week.
+     */
+    private function championOfTheWeek(Member $member, CarbonImmutable $weekStart, int $week): ?int
+    {
+        $key = "missions.champion.{$member->id}.{$weekStart->toDateString()}";
+
+        if ($cached = Cache::get($key)) {
+            return (int) $cached;
+        }
+
+        $pool = array_keys($this->ddragon->championNames());
+
+        if ($pool === []) {
+            return null;
+        }
+
+        sort($pool);
+        // A hash, so that neighbouring members and weeks do not get neighbouring champions.
+        $championId = (int) $pool[hexdec(substr(md5("{$member->id}:{$week}"), 0, 7)) % count($pool)];
+        Cache::put($key, $championId, $weekStart->addDays(8));
+
+        return $championId;
+    }
+
+    /** @param  array<string, mixed>  $mission  only the event missions pass it (queues, champion, lane) */
+    private function progress(Member $member, string $metric, CarbonImmutable $from, CarbonImmutable $to, array $mission = []): int
+    {
+        $queues = $mission['queues'] ?? null;
         $start = $from->utc();
         $end = $to->utc();
         $playerId = $member->player_id;
 
         return match ($metric) {
             'daily_bonus' => CoinTransaction::where('member_id', $member->id)->where('type', 'daily')->whereBetween('created_at', [$start, $end])->count(),
-            'games' => $this->games($playerId, $start, $end, false, $queues),
-            'wins' => $this->games($playerId, $start, $end, true, $queues),
+            'games' => $this->games($member, $start, $end, false, $queues),
+            'wins' => $this->games($member, $start, $end, true, $queues),
+            'champion_wins' => $this->games($member, $start, $end, true, $queues, ['match_participants.champion_id' => $mission['champion_id']]),
+            'role_wins' => $this->games($member, $start, $end, true, $queues, ['match_participants.team_position' => $mission['lane']]),
             'guess' => $playerId === null ? 0 : GuessPlay::where('player_id', $playerId)->where('mode', '!=', GroupQuiz::MODE)->where('finished', true)->whereBetween('play_date', [$from->toDateString(), $to->toDateString()])->count(),
             'guess_days' => $playerId === null ? 0 : GuessPlay::where('player_id', $playerId)->where('mode', '!=', GroupQuiz::MODE)->where('finished', true)->whereBetween('play_date', [$from->toDateString(), $to->toDateString()])->distinct()->count('play_date'),
             'quiz' => $playerId === null ? 0 : GuessPlay::where(['player_id' => $playerId, 'mode' => GroupQuiz::MODE, 'finished' => true])->whereBetween('play_date', [$from->toDateString(), $to->toDateString()])->count(),
@@ -216,21 +296,30 @@ final class Missions
         };
     }
 
-    /** @param  list<int>|null  $queues */
-    private function games(?int $playerId, CarbonImmutable $start, CarbonImmutable $end, bool $onlyWins, ?array $queues = null): int
+    /**
+     * Games of every account of the member. A match two of those accounts were in counts once.
+     *
+     * @param  list<int>|null  $queues
+     * @param  array<string, int|string>  $only  extra participant columns the game must match
+     */
+    private function games(Member $member, CarbonImmutable $start, CarbonImmutable $end, bool $onlyWins, ?array $queues = null, array $only = []): int
     {
-        if ($playerId === null) {
+        $playerIds = $member->accountIds();
+
+        if ($playerIds === []) {
             return 0;
         }
 
         return MatchParticipant::query()
             ->join('matches', 'matches.id', '=', 'match_participants.match_id')
-            ->where('match_participants.player_id', $playerId)
+            ->whereIn('match_participants.player_id', $playerIds)
+            ->where($only)
             ->whereBetween('matches.game_start_at', [$start, $end])
             ->whereIn('matches.queue_id', $queues ?? config('missions.queues'))
             ->where('matches.game_duration', '>=', GameMatch::REMAKE_MAX_DURATION_SECONDS)
             ->when($onlyWins, fn ($query) => $query->where('match_participants.win', true))
-            ->count();
+            ->distinct()
+            ->count('match_participants.match_id');
     }
 
     private function fail(string $message): never
