@@ -61,6 +61,10 @@ class LearnController extends Controller
         return view('learn.champion', [
             'champion' => $champion,
             'players' => $group->players($championId),
+            'skins' => array_map(fn (array $skin) => [
+                'name' => $skin['num'] === 0 ? $champion['name'].' klasik' : $skin['name'],
+                'splash' => $this->ddragon->championSplashSkin($champion['file'], $skin['num']),
+            ], $this->ddragon->championSkins($champion['file'])),
         ]);
     }
 

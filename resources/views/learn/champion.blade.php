@@ -42,8 +42,20 @@
         </div>
     </div>
 
-    <div class="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div class="space-y-5" x-data="{ skill: 1, video: false }">
+    {{-- "#skin" in the address opens the skin menu; replaceState keeps the Kembali button one step. --}}
+    <div x-data="{ view: location.hash === '#skin' ? 'skin' : 'info', skill: 1, video: false }">
+    @if ($skins !== [])
+        <div class="mt-4 inline-flex rounded-lg border border-slate-800 bg-slate-900 p-1 text-sm font-bold">
+            <button type="button" @click="view = 'info'; history.replaceState(null, '', location.pathname)" :aria-pressed="view === 'info'"
+                    :class="view === 'info' ? 'bg-sky-900 text-white' : 'text-slate-400 hover:text-white'" class="rounded-md px-4 py-1.5">Info</button>
+            <button type="button" @click="view = 'skin'; video = false; history.replaceState(null, '', '#skin')" :aria-pressed="view === 'skin'"
+                    :class="view === 'skin' ? 'bg-sky-900 text-white' : 'text-slate-400 hover:text-white'" class="rounded-md px-4 py-1.5">Skin ({{ count($skins) }})</button>
+        </div>
+        @include('learn._skins')
+    @endif
+
+    <div x-show="view === 'info'" class="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div class="space-y-5">
             <section>
                 <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
                     <h2 class="text-lg font-semibold text-white">Kemampuan</h2>
@@ -148,6 +160,7 @@
                 <a href="{{ route('builds.show', $champion['id']) }}" class="mt-3 block text-sm font-bold text-sky-400 hover:text-sky-300">Lihat build grup →</a>
             </section>
         </div>
+    </div>
     </div>
 
     <p class="mt-5"><a href="{{ route('learn.champions') }}" class="text-sm font-bold text-sky-400 hover:text-sky-300">← Semua champion</a></p>

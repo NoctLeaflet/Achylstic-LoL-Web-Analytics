@@ -261,7 +261,8 @@ class DataDragonService
     }
 
     /**
-     * The skins of one champion (file name such as "Ahri"), skin 0 first.
+     * The skins of one champion (file name such as "Ahri"), skin 0 first. Chromas (colour variants,
+     * marked with "parentSkin") are left out: they have no artwork of their own.
      * Empty when the champion is unknown or Data Dragon cannot be reached.
      *
      * @return list<array{num: int, name: string}>
@@ -272,13 +273,13 @@ class DataDragonService
             return [];
         }
 
-        return $this->staticData("skins-{$file}", function (string $version) use ($file) {
+        return $this->staticData("skins-v2-{$file}", function (string $version) use ($file) {
             $skins = Http::timeout(10)->get($this->baseUrl()."/cdn/{$version}/data/en_US/champion/{$file}.json")->json("data.{$file}.skins") ?? [];
 
             return array_map(fn (array $skin) => [
                 'num' => (int) $skin['num'],
                 'name' => (int) $skin['num'] === 0 ? 'Klasik' : (string) $skin['name'],
-            ], $skins);
+            ], array_values(array_filter($skins, fn (array $skin) => ! isset($skin['parentSkin']))));
         });
     }
 

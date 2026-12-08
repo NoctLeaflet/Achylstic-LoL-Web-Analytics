@@ -155,6 +155,28 @@ class LearnTest extends TestCase
         }
     }
 
+    public function test_champion_page_has_a_skin_menu_without_chromas(): void
+    {
+        // Registered first: the catch-all of fakeDragon() would answer these otherwise.
+        Http::fake([
+            self::DRAGON.'en_US/champion.json' => Http::response(['data' => ['Ahri' => ['id' => 'Ahri', 'key' => '103', 'name' => 'Ahri']]]),
+            self::DRAGON.'en_US/champion/Ahri.json' => Http::response(['data' => ['Ahri' => ['skins' => [
+                ['num' => 0, 'name' => 'default'],
+                ['num' => 1, 'name' => 'Dynasty Ahri'],
+                ['num' => 8, 'name' => 'Dynasty Ahri (Ruby)', 'parentSkin' => 1],
+            ]]]]),
+        ]);
+        $this->fakeDragon();
+
+        $response = $this->get('/belajar/champion/103')->assertOk()
+            ->assertSee('Skin (2)')
+            ->assertSee('Ahri klasik')
+            ->assertSee('Dynasty Ahri')
+            ->assertDontSee('Ruby');
+
+        $this->assertSame(['Ahri_0.jpg', 'Ahri_1.jpg'], array_map(fn (array $skin) => basename($skin['splash']), $response->viewData('skins')));
+    }
+
     public function test_champion_page_lists_friends_who_play_it(): void
     {
         $this->fakeDragon();
