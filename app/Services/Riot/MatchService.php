@@ -249,6 +249,7 @@ class MatchService
         }
 
         return [
+            'damage_to_objectives' => (int) ($p['damageDealtToObjectives'] ?? 0),
             'wards_killed' => (int) ($p['wardsKilled'] ?? 0),
             'control_wards_bought' => (int) ($p['visionWardsBoughtInGame'] ?? 0),
             'spell_casts' => [

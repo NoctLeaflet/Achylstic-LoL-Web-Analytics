@@ -20,7 +20,7 @@ final class LaneOverview
 
     /**
      * @param  list<array<string, mixed>>  $matchups  result of LaneMatchups::build()
-     * @return list<array{position: string, label: string, blue: array<string, mixed>, red: array<string, mixed>, diff: int, leader: string|null, width: int, blue_wins: list<string>, red_wins: list<string>}>
+     * @return list<array{position: string, label: string, blue: array<string, mixed>, red: array<string, mixed>, diff: int, leader: string|null, width: int, blue_wins: list<string>, red_wins: list<string>, rows: list<array<string, mixed>>}>
      */
     public function build(array $matchups): array
     {
@@ -44,6 +44,11 @@ final class LaneOverview
                 'width' => (int) min(100, round(abs($diff) / self::FULL_BAR_AT * 100)),
                 'blue_wins' => $wins['blue'],
                 'red_wins' => $wins['red'],
+                // The six numbers with their share of the better one, for the unfolded lane.
+                'rows' => array_map(fn (array $row, int $i) => $row + [
+                    'blue_pct' => $lane['radar']['datasets'][0]['values'][$i] ?? 0,
+                    'red_pct' => $lane['radar']['datasets'][1]['values'][$i] ?? 0,
+                ], $lane['rows'], array_keys($lane['rows'])),
             ];
         }, $matchups);
     }

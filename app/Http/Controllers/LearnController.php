@@ -68,6 +68,8 @@ class LearnController extends Controller
     {
         $items = $this->ddragon->learnItems();
         $explained = config('belajar.items');
+        // A stage that shares another item's explanation (Archangel's Staff and Seraph's Embrace, for example).
+        $how = fn (int $id) => $explained[config('belajar.item_aliases')[$id] ?? $id] ?? null;
 
         $selected = $items[$itemId ?? 0] ?? null;
 
@@ -81,8 +83,9 @@ class LearnController extends Controller
             ->sortBy('id')
             ->unique('name')
             ->map(fn (array $item) => $item + [
-                'filters' => $classes->for($item),
-                'explained' => isset($explained[$item['id']]),
+                // Boots have their own category instead of a champion class.
+                'filters' => $item['boots'] ? ['shoes'] : $classes->for($item),
+                'explained' => $how($item['id']) !== null,
             ])
             ->sortBy('name')
             ->values()
@@ -90,13 +93,13 @@ class LearnController extends Controller
 
         return view('learn.items', [
             'list' => $list,
-            'filters' => array_combine(ItemClasses::CLASSES, array_map('ucfirst', ItemClasses::CLASSES)),
+            'filters' => array_combine(ItemClasses::CLASSES, array_map('ucfirst', ItemClasses::CLASSES)) + ['shoes' => 'Shoes'],
             'selected' => $selected,
             'parts' => $selected ? array_map(fn (int $id) => $items[$id] ?? null, array_values(array_unique($selected['from']))) : [],
             'upgrades' => $selected ? array_values(array_filter(array_map(fn (int $id) => $items[$id] ?? null, $selected['into']))) : [],
             'partCounts' => $selected ? array_count_values($selected['from']) : [],
             'text' => $selected ? $text->parse($selected['description']) : null,
-            'how' => $selected ? ($explained[$selected['id']] ?? null) : null,
+            'how' => $selected ? $how($selected['id']) : null,
             'usage' => $selected ? $usage->forItem($selected['id']) : null,
             'usageGames' => $usage->games(),
             'minUses' => ItemUsage::MIN_USES,

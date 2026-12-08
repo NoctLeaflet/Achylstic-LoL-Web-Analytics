@@ -94,7 +94,7 @@ final class TimelineParser
      * in "players" (participant id - 1, so 0-4 is the blue team and 5-9 the red team).
      *
      * @param  array<string, mixed>  $timeline  raw timeline response
-     * @return array{players: list<string>, kills: list<array<int, mixed>>, objectives: list<array<int, mixed>>}
+     * @return array{players: list<string>, kills: list<array<int, mixed>>, objectives: list<array<int, mixed>>, positions: list<list<array{0: int, 1: int}|null>>}
      */
     public function events(array $timeline): array
     {
@@ -110,8 +110,19 @@ final class TimelineParser
 
         $kills = [];
         $objectives = [];
+        $positions = [];
 
         foreach ($timeline['info']['frames'] ?? [] as $frame) {
+            // Where every champion stood at this minute, in the same order as "players".
+            $spots = [];
+
+            foreach (array_keys($players) as $index) {
+                $spot = $frame['participantFrames'][(string) ($index + 1)]['position'] ?? null;
+                $spots[] = $spot === null ? null : [(int) ($spot['x'] ?? 0), (int) ($spot['y'] ?? 0)];
+            }
+
+            $positions[] = $spots;
+
             foreach ($frame['events'] ?? [] as $event) {
                 $seconds = (int) round(((int) ($event['timestamp'] ?? 0)) / 1000);
 
@@ -126,20 +137,26 @@ final class TimelineParser
                         break;
 
                     case 'ELITE_MONSTER_KILL':
-                        // [seconds, team that took it, kind, detail]
-                        $objectives[] = [$seconds, (int) ($event['killerTeamId'] ?? 0), (string) ($event['monsterType'] ?? ''), (string) ($event['monsterSubType'] ?? '')];
+                        // [seconds, team that took it, kind, detail, killer, x, y, lane]
+                        $objectives[] = [
+                            $seconds, (int) ($event['killerTeamId'] ?? 0), (string) ($event['monsterType'] ?? ''), (string) ($event['monsterSubType'] ?? ''),
+                            (int) ($event['killerId'] ?? 0), (int) ($event['position']['x'] ?? 0), (int) ($event['position']['y'] ?? 0), '',
+                        ];
                         break;
 
                     case 'BUILDING_KILL':
                         // teamId is the team that LOST the building.
                         $lost = (int) ($event['teamId'] ?? 0);
-                        $objectives[] = [$seconds, $lost === 100 ? 200 : 100, (string) ($event['buildingType'] ?? ''), (string) ($event['towerType'] ?? $event['laneType'] ?? '')];
+                        $objectives[] = [
+                            $seconds, $lost === 100 ? 200 : 100, (string) ($event['buildingType'] ?? ''), (string) ($event['towerType'] ?? $event['laneType'] ?? ''),
+                            (int) ($event['killerId'] ?? 0), (int) ($event['position']['x'] ?? 0), (int) ($event['position']['y'] ?? 0), (string) ($event['laneType'] ?? ''),
+                        ];
                         break;
                 }
             }
         }
 
-        return ['players' => array_values($players), 'kills' => $kills, 'objectives' => $objectives];
+        return ['players' => array_values($players), 'kills' => $kills, 'objectives' => $objectives, 'positions' => $positions];
     }
 
     /**

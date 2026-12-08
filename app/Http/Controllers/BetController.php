@@ -26,6 +26,6 @@ class BetController extends Controller
         $bet = $bets->place($member, (int) $data['live_game'], $data['side'], (int) $data['stake']);
 
         return redirect()->route('live')
-            ->with('bet_status', 'Taruhan dipasang: '.$bet->player->name.($bet->side === 'win' ? ' menang' : ' kalah').' · '.number_format($bet->stake, 0, ',', '.').' Poro Coin.');
+            ->with('bet_status', 'Taruhan dipasang: '.$bet->player->name.($bet->side === 'win' ? ' menang' : ' kalah').' · '.number_format($bet->stake, 0, ',', '.').' Poro Coin di odds '.number_format($bet->odds, 2, ',', '.').'x.');
     }
 }

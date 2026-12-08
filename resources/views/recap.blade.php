@@ -103,14 +103,10 @@
                     </a>
                 </section>
 
-                @if (count($recap['achievements']) > 0)
-                    <section class="mt-5" aria-label="Pencapaian">
-                        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500">Pencapaian baru</h2>
-                        <p class="mt-2 flex flex-wrap gap-2">
-                            @foreach ($recap['achievements'] as $achievement)
-                                <span class="rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200">{{ $achievement['icon'] }} {{ $achievement['name'] }}</span>
-                            @endforeach
-                        </p>
+                @if ($tags !== [])
+                    <section class="mt-5" aria-label="Tag">
+                        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500">Tag pemain <span class="font-medium normal-case tracking-normal">· {{ config('player-tags.games') }} game Summoner's Rift terakhir</span></h2>
+                        <x-player-tags :tags="$tags" plain class="mt-2" />
                     </section>
                 @endif
 

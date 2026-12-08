@@ -25,7 +25,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h2 id="metrics-title" class="text-lg font-semibold text-white">Metrics</h2>
-                            <p class="text-xs text-slate-500">Perkembangan semua pemain tiap menit. Klik ikon champion untuk menampilkan atau menyembunyikan garisnya.</p>
+                            <p class="text-xs text-slate-500">Arahkan kursor ke ikon champion untuk menyorot garisnya, klik untuk menyembunyikan. Pilih lane untuk adu satu lawan satu.</p>
                         </div>
                         <button type="button" @click="metricsOpen = false" aria-label="Tutup"
                                 class="shrink-0 rounded-lg border border-slate-700 p-1.5 text-slate-400 outline-none transition hover:border-slate-500 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-400">
@@ -45,12 +45,21 @@
                 </div>
 
                 <div class="overflow-y-auto px-4 py-4 sm:px-6">
+                    <div class="mb-3 flex flex-wrap gap-1.5" role="group" aria-label="Tampilkan garis">
+                        @foreach (['all' => 'Semua', 'blue' => 'Tim Biru', 'red' => 'Tim Merah', 'TOP' => 'Top', 'JUNGLE' => 'Jungle', 'MIDDLE' => 'Mid', 'BOTTOM' => 'Bot', 'UTILITY' => 'Support'] as $key => $label)
+                            @continue($key !== 'all' && ! collect($metrics['players'])->contains(fn (array $p) => $p['team'] === $key || $p['position'] === $key))
+                            <button type="button" @click="only('{{ $key }}')" :aria-pressed="group === '{{ $key }}'"
+                                    :class="group === '{{ $key }}' ? 'border-indigo-400 bg-indigo-500/20 text-white' : 'border-slate-700 text-slate-400 hover:text-white'"
+                                    class="rounded-full border px-2.5 py-1 text-xs font-medium transition">{{ $label }}</button>
+                        @endforeach
+                    </div>
+
                     {{-- Champion toggles: blue team left, red team right --}}
                     <div class="flex flex-wrap justify-between gap-x-6 gap-y-2">
                         @foreach (['blue', 'red'] as $side)
                             <div @class(['flex flex-wrap gap-1.5', 'justify-end' => $side === 'red'])>
                                 @foreach (collect($metrics['players'])->where('team', $side) as $player)
-                                    <button type="button" @click="toggle({{ $player['id'] }})"
+                                    <button type="button" @click="toggle({{ $player['id'] }})" @mouseenter="highlight({{ $player['id'] }})" @mouseleave="highlight(null)" @focus="highlight({{ $player['id'] }})" @blur="highlight(null)"
                                             :aria-pressed="! hidden.includes({{ $player['id'] }})"
                                             :class="hidden.includes({{ $player['id'] }}) ? 'opacity-30 grayscale' : ''"
                                             title="{{ $player['name'] }} ({{ $player['champion_name'] }})"

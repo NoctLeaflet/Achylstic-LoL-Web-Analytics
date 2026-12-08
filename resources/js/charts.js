@@ -519,7 +519,24 @@ export function registerCharts(Alpine) {
         let chart = null;
         const compact = (value) => (Math.abs(value) >= 1000 ? `${(value / 1000).toFixed(1)}k` : value);
 
+        const moments = data.moments ?? [];
+        // How each kind of moment is drawn on the line; the first kind present in a minute wins.
+        const marks = { death: ['#f43f5e', 'crossRot'], objective: ['#fbbf24', 'rectRot'], kill: ['#34d399', 'circle'], assist: ['#a78bfa', 'triangle'] };
+        const shown = { kill: true, death: true, assist: true, objective: true };
+        const at = (index) => moments.filter((moment) => Math.min(moment.minute, data.minutes.length - 1) === index && shown[moment.type]);
+        const kindAt = (index) => Object.keys(marks).find((kind) => at(index).some((moment) => moment.type === kind));
+        const markers = () => data.minutes.map((minute, index) => (kindAt(index) ? data.diff[index] : null));
+
         return {
+            show: { ...shown },
+
+            toggle(type) {
+                shown[type] = !shown[type];
+                this.show[type] = shown[type];
+                chart.data.datasets[1].data = markers();
+                chart.update('none');
+            },
+
             init() {
                 chart = new Chart(this.$refs.canvas, {
                     type: 'line',
@@ -539,6 +556,17 @@ export function registerCharts(Alpine) {
                                     borderColor: (ctx) => ((ctx.p0.parsed.y + ctx.p1.parsed.y) / 2 >= 0 ? '#38bdf8' : '#fb7185'),
                                 },
                             },
+                            {
+                                label: 'Aksi',
+                                data: markers(),
+                                showLine: false,
+                                pointRadius: 6,
+                                pointHoverRadius: 8,
+                                pointBorderWidth: 2,
+                                pointStyle: (ctx) => marks[kindAt(ctx.dataIndex)]?.[1] ?? 'circle',
+                                pointBackgroundColor: (ctx) => marks[kindAt(ctx.dataIndex)]?.[0] ?? 'transparent',
+                                pointBorderColor: (ctx) => marks[kindAt(ctx.dataIndex)]?.[0] ?? 'transparent',
+                            },
                         ],
                     },
                     options: {
@@ -552,7 +580,12 @@ export function registerCharts(Alpine) {
                             tooltip: {
                                 callbacks: {
                                     title: (items) => items[0].label,
+                                    afterBody: (items) => at(items[0].dataIndex).map((moment) => moment.text),
                                     label: (item) => {
+                                        if (item.datasetIndex !== 0) {
+                                            return null;
+                                        }
+
                                         const value = Number(item.raw);
                                         const leader = value >= 0 ? data.name : data.opponent;
 
@@ -582,6 +615,26 @@ export function registerCharts(Alpine) {
         metric: Object.keys(data.metrics)[0],
         metrics: data.metrics,
         hidden: [],
+        group: 'all',
+
+        // Show only a team or the two players of one lane.
+        only(group) {
+            this.group = group;
+            this.hidden = data.players.filter((player) => group !== 'all' && player.team !== group && player.position !== group).map((player) => player.id);
+            this.visibility();
+        },
+
+        // The line of the champion under the mouse stands out, the others fade.
+        highlight(playerId) {
+            chart.data.datasets.forEach((dataset, index) => {
+                const color = data.players[index].color;
+                const faded = playerId !== null && dataset.playerId !== playerId;
+
+                dataset.borderColor = faded ? `${color}26` : color;
+                dataset.borderWidth = playerId === dataset.playerId ? 4 : 2;
+            });
+            chart.update('none');
+        },
 
         init() {
             const compact = (value) => (value >= 1000 ? `${(value / 1000).toFixed(value % 1000 === 0 ? 0 : 1)}k` : value);
@@ -623,6 +676,8 @@ export function registerCharts(Alpine) {
                     plugins: {
                         legend: { display: false },
                         tooltip: {
+                            itemSort: (a, b) => b.raw - a.raw,
+                            usePointStyle: true,
                             callbacks: {
                                 label: (item) => {
                                     const level = this.metric === 'xp' ? ` · Lv ${data.players[item.datasetIndex].levels[item.dataIndex]}` : '';
@@ -647,6 +702,11 @@ export function registerCharts(Alpine) {
 
         toggle(playerId) {
             this.hidden = this.hidden.includes(playerId) ? this.hidden.filter((id) => id !== playerId) : [...this.hidden, playerId];
+            this.group = null;
+            this.visibility();
+        },
+
+        visibility() {
             chart.data.datasets.forEach((dataset, index) => {
                 chart.setDatasetVisibility(index, ! this.hidden.includes(dataset.playerId));
             });

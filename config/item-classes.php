@@ -23,6 +23,9 @@ return [
     3190 => ['support', 'tank'], 3109 => ['support', 'tank'], 3050 => ['support', 'tank'],
     2524 => ['support', 'tank'],
 
+    // Items that grow out of a bought one (and Whispering Circlet before Diadem of Songs)
+    3040 => ['mage'], 3042 => ['fighter', 'marksman'], 3121 => ['tank'], 2526 => ['support'], 2530 => ['support'],
+
     // Tank
     2502 => ['tank'], 2504 => ['tank'], 2525 => ['tank'], 3068 => ['tank'], 3075 => ['tank'],
     3083 => ['tank'], 3084 => ['tank'], 3065 => ['tank'], 3110 => ['tank'], 3143 => ['tank'],

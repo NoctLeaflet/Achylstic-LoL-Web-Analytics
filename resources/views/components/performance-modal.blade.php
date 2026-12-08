@@ -21,7 +21,7 @@
         <div class="flex items-start justify-between gap-3 border-b border-slate-800 px-4 pb-3 pt-4 sm:px-6">
             <div>
                 <h2 id="performance-title" class="text-lg font-semibold text-white">Performance</h2>
-                <p class="text-xs text-slate-500">Pemain melawan lawan di lane yang sama. Ganti pemain lewat ikon di bawah.</p>
+                <p class="text-xs text-slate-500">Pemain melawan lawan di lane yang sama. Ganti pemain lewat nama di bawah judul.</p>
             </div>
             <button type="button" @click="performanceOpen = false" aria-label="Tutup"
                     class="shrink-0 rounded-lg border border-slate-700 p-1.5 text-slate-400 outline-none transition hover:border-slate-500 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-400">
@@ -29,6 +29,21 @@
             </button>
         </div>
 
+        {{-- Tracked players of this game, always in view --}}
+        @if (count($performance) > 1)
+            <div class="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-slate-800 px-4 py-2.5 sm:px-6">
+                <span class="sr-only">Also in this game</span>
+                @foreach ($performance as $p)
+                    <button type="button" @click="perfId = {{ $p['id'] }}"
+                            :aria-pressed="perfId === {{ $p['id'] }}"
+                            :class="perfId === {{ $p['id'] }} ? 'border-violet-400 bg-violet-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-800'"
+                            class="inline-flex shrink-0 items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-violet-400">
+                        <x-champion-icon :name="$p['champion_name']" :id="$p['champion_id']" size="size-6" class="!rounded-full" />
+                        {{ $p['name'] }}
+                    </button>
+                @endforeach
+            </div>
+        @endif
         <div class="overflow-y-auto px-4 py-5 sm:px-6">
             @foreach ($performance as $p)
                 @php
@@ -69,19 +84,34 @@
                             <p class="mt-3 text-xl font-semibold text-white sm:text-2xl">
                                 {{ $p['name'] }}
                                 {{ ['won' => 'won lane,', 'lost' => 'lost lane,', 'even' => 'had an even lane,'][$lane['outcome']] }}
-                                <span class="text-sky-300">{{ $lane['gold'] >= 0 ? '+' : '-' }}{{ number_format(abs($lane['gold']), 0, '.', ',') }} gold at {{ $lane['minute'] }} minutes</span>
+                                <span class="{{ $lane['gold'] >= 0 ? 'text-sky-300' : 'text-rose-300' }}">{{ $lane['gold'] >= 0 ? '+' : '-' }}{{ number_format(abs($lane['gold']), 0, '.', ',') }} gold at {{ $lane['minute'] }} minutes</span>
                             </p>
                             @if ($lane['swing'])
                                 <p class="text-sm text-slate-400">Biggest swing {{ $lane['swing'] }}.</p>
                             @endif
 
                             <template x-if="performanceOpen && perfId === {{ $p['id'] }}">
-                                <div x-data="goldDiffChart(@js(['minutes' => $lane['minutes'], 'diff' => $lane['diff'], 'name' => $p['name'], 'opponent' => $p['opponent']['name']]))"
-                                     class="relative mt-3 h-56 rounded-xl bg-slate-950/60 p-2 sm:h-64">
-                                    <canvas x-ref="canvas" role="img" aria-label="Selisih gold {{ $p['name'] }} dan {{ $p['opponent']['name'] }} tiap menit"></canvas>
+                                <div x-data="goldDiffChart(@js(['minutes' => $lane['minutes'], 'diff' => $lane['diff'], 'name' => $p['name'], 'opponent' => $p['opponent']['name'], 'moments' => $p['moments']]))" class="mt-3">
+                                    @if ($p['moments'] !== [])
+                                        <div class="mb-2 flex flex-wrap gap-1.5">
+                                            @foreach (['kill' => ['Kill', 'bg-emerald-400'], 'death' => ['Mati', 'bg-rose-500'], 'assist' => ['Assist', 'bg-violet-400'], 'objective' => ['Objektif', 'bg-amber-400']] as $type => [$label, $dot])
+                                                <button type="button" @click="toggle('{{ $type }}')" :aria-pressed="show.{{ $type }}" :class="show.{{ $type }} ? 'border-slate-500 text-white' : 'border-slate-800 text-slate-500 opacity-60'"
+                                                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition">
+                                                    <span class="size-2 rounded-full {{ $dot }}" aria-hidden="true"></span>
+                                                    {{ $label }} {{ count(array_filter($p['moments'], fn (array $m) => $m['type'] === $type)) }}
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                    <div class="relative h-56 rounded-xl bg-slate-950/60 p-2 sm:h-64">
+                                        <canvas x-ref="canvas" role="img" aria-label="Selisih gold {{ $p['name'] }} dan {{ $p['opponent']['name'] }} tiap menit"></canvas>
+                                    </div>
                                 </div>
                             </template>
-                            <p class="mt-1 text-xs text-slate-500">Di atas garis nol = {{ $p['name'] }} unggul gold, di bawah = {{ $p['opponent']['name'] }} unggul. Data kill dan objektif tidak disimpan, jadi grafik hanya menampilkan selisih gold.</p>
+                            <p class="mt-1 text-xs text-slate-500">
+                                Di atas garis nol = {{ $p['name'] }} unggul gold, di bawah = {{ $p['opponent']['name'] }} unggul.
+                                {{ $p['moments'] !== [] ? 'Titik di garis adalah aksi '.$p['name'].'; sentuh untuk detailnya.' : 'Kill dan objektif belum tersimpan untuk match ini.' }}
+                            </p>
                         @else
                             <p class="mt-3 text-sm text-slate-400">Selisih gold per menit belum tersedia (timeline match ini belum diambil).</p>
                         @endif
@@ -121,22 +151,6 @@
                     </div>
                 </div>
             @endforeach
-
-            {{-- Other tracked players of this game --}}
-            @if (count($performance) > 1)
-                <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-4">
-                    <span class="text-xs font-bold uppercase tracking-widest text-slate-500">Also in this game</span>
-                    @foreach ($performance as $p)
-                        <button type="button" @click="perfId = {{ $p['id'] }}"
-                                :aria-pressed="perfId === {{ $p['id'] }}"
-                                :class="perfId === {{ $p['id'] }} ? 'border-violet-400 bg-violet-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-800'"
-                                class="inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-violet-400">
-                            <x-champion-icon :name="$p['champion_name']" :id="$p['champion_id']" size="size-6" class="!rounded-full" />
-                            {{ $p['name'] }}
-                        </button>
-                    @endforeach
-                </div>
-            @endif
         </div>
     </div>
 </div>

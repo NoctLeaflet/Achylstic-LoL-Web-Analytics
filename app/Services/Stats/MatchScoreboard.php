@@ -71,6 +71,13 @@ final class MatchScoreboard
 
         $mvp = collect($teams)->pluck('participants')->flatten(1)->firstWhere('badge', MatchScore::MVP);
 
+        // Gold lead, objectives and kills for the Timeline tab (null until the events are stored).
+        $timeline = $this->timeline->build($match, $participants);
+        $performance = array_map(
+            fn (array $entry) => $entry + ['moments' => MatchTimeline::moments($timeline, $entry['id'])],
+            $this->performance->build($teams, $participants, $match),
+        );
+
         return [
             'mvp' => $mvp,
             // Lane against lane for the radar pop-up (empty for ARAM and remakes).
@@ -79,9 +86,8 @@ final class MatchScoreboard
             'metrics' => $match->isRemake() ? null : $this->metrics->build($teams, $participants),
             // The "Lanes" and "Performance" pop-ups.
             'lanes' => $this->laneOverview->build($this->lanes->build($teams, $match->game_duration)),
-            'performance' => $this->performance->build($teams, $participants, $match),
-            // Gold lead, objectives and kills for the Timeline pop-up (null until the events are stored).
-            'timeline' => $this->timeline->build($match, $participants),
+            'performance' => $performance,
+            'timeline' => $timeline,
             'match' => [
                 'match_id' => $match->match_id,
                 'queue' => MatchQueue::fromQueueId($match->queue_id)?->label() ?? "Queue {$match->queue_id}",

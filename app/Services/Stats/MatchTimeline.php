@@ -7,26 +7,42 @@ use App\Models\MatchParticipant;
 use Illuminate\Support\Collection;
 
 /**
- * The "Timeline" pop-up of a match: the gold lead of the blue team per minute, the objectives that were
- * taken and the kills (with where they happened). Needs the timeline events stored with the match
- * (riot:backfill-details fills them for older matches); returns null until then.
+ * The Timeline tab of a match: the gold lead per minute, every kill and objective (with who did it
+ * and where) and where the champions stood each minute. Needs the timeline events stored with the
+ * match (riot:backfill-details fills them for older matches); returns null until then.
  */
 final class MatchTimeline
 {
     private const TEAM_BLUE = 100;
 
-    /** The map picture and the kill positions only fit Summoner's Rift. */
+    private const TEAM_RED = 200;
+
+    /** The map picture and the positions only fit Summoner's Rift. */
     private const RIFT_MODE = 'CLASSIC';
 
-    /** monsterType / buildingType => [emoji, label]. */
+    /** Width and height of Summoner's Rift in game units. */
+    private const MAP_SIZE = 14870;
+
+    /** monsterType / buildingType => [filter group, icon file, label]. */
     private const OBJECTIVES = [
-        'DRAGON' => ['🐉', 'Dragon'],
-        'BARON_NASHOR' => ['👹', 'Baron'],
-        'RIFTHERALD' => ['👁️', 'Herald'],
-        'HORDE' => ['🪲', 'Void Grub'],
-        'ATAKHAN' => ['🩸', 'Atakhan'],
-        'TOWER_BUILDING' => ['🗼', 'Turret'],
-        'INHIBITOR_BUILDING' => ['💎', 'Inhibitor'],
+        'DRAGON' => ['monster', 'dragon', 'Dragon'],
+        'BARON_NASHOR' => ['monster', 'baron', 'Baron Nashor'],
+        'RIFTHERALD' => ['monster', 'herald', 'Rift Herald'],
+        'HORDE' => ['monster', 'grub', 'Void Grub'],
+        'ATAKHAN' => ['monster', 'baron', 'Atakhan'],
+        'TOWER_BUILDING' => ['tower', 'turret', 'Turret'],
+        'INHIBITOR_BUILDING' => ['tower', 'inhibitor', 'Inhibitor'],
+    ];
+
+    /** monsterSubType => [icon file, label]. Drakes without an own picture keep the plain dragon. */
+    private const DRAGONS = [
+        'FIRE_DRAGON' => ['infernal', 'Infernal Drake'],
+        'AIR_DRAGON' => ['cloud', 'Cloud Drake'],
+        'EARTH_DRAGON' => ['mountain', 'Mountain Drake'],
+        'WATER_DRAGON' => ['ocean', 'Ocean Drake'],
+        'HEXTECH_DRAGON' => ['dragon', 'Hextech Drake'],
+        'CHEMTECH_DRAGON' => ['dragon', 'Chemtech Drake'],
+        'ELDER_DRAGON' => ['elder', 'Elder Dragon'],
     ];
 
     /**
@@ -35,39 +51,119 @@ final class MatchTimeline
      */
     public function build(GameMatch $match, Collection $participants): ?array
     {
-        $events = $match->timeline_events;
+        $stored = $match->timeline_events;
 
-        if ($match->isRemake() || ! is_array($events) || empty($events['players'])) {
+        if ($match->isRemake() || ! is_array($stored) || empty($stored['players'])) {
             return null;
         }
 
-        $byPuuid = $participants->keyBy('puuid');
-        $players = [];
+        $players = $this->players($stored['players'], $participants);
 
-        foreach ($events['players'] as $index => $puuid) {
-            /** @var MatchParticipant|null $participant */
-            $participant = $byPuuid->get($puuid);
+        $events = [
+            ...array_map(fn (array $event) => $this->kill($event, $players), $stored['kills'] ?? []),
+            ...array_map(fn (array $event) => $this->objective($event, $players), $stored['objectives'] ?? []),
+        ];
+        usort($events, fn (array $a, array $b) => $a['seconds'] <=> $b['seconds']);
 
-            $players[$index + 1] = $participant === null ? null : [
-                'name' => $participant->player?->name ?? ($participant->riot_id_name ?: 'Pemain'),
-                'champion_name' => $participant->champion_name,
-                'champion_id' => $participant->champion_id,
-                'team' => $participant->team_id,
-            ];
+        $events = $this->markFirstBlood($events);
+        $winner = (int) ($participants->firstWhere('win', true)?->team_id ?? 0);
+
+        if ($winner !== 0) {
+            $events[] = $this->event($match->game_duration, $winner, 'tower', self::icon('nexus', $winner), 'Nexus hancur');
         }
 
-        $objectives = array_map(fn (array $event) => $this->objective($event), $events['objectives'] ?? []);
-        $kills = array_map(fn (array $event) => $this->kill($event, $players), $events['kills'] ?? []);
+        $positions = array_map(
+            fn (array $frame) => array_map(fn (?array $spot) => $spot === null ? null : $this->spot($spot[0], $spot[1]), $frame),
+            $stored['positions'] ?? [],
+        );
+
+        $goldDiff = $this->goldDiff($participants);
 
         return [
             'duration' => $match->game_duration,
-            'gold_diff' => $this->goldDiff($participants),
-            'objectives' => $objectives,
-            'kills' => $kills,
+            // The last minute the slider can reach.
+            'last_minute' => max(intdiv($match->game_duration, 60), count($goldDiff) - 1, 1),
+            'players' => $players,
+            'events' => $events,
+            'positions' => $positions,
+            'gold_diff' => $goldDiff,
             'has_map' => $match->game_mode === self::RIFT_MODE,
-            'blue_kills' => count(array_filter($kills, fn (array $kill) => $kill['team'] === self::TEAM_BLUE)),
-            'red_kills' => count(array_filter($kills, fn (array $kill) => $kill['team'] !== self::TEAM_BLUE)),
+            'totals' => [self::TEAM_BLUE => $this->totals($events, self::TEAM_BLUE), self::TEAM_RED => $this->totals($events, self::TEAM_RED)],
         ];
+    }
+
+    /**
+     * Kills, deaths, assists and objectives of one participant, for the gold chart of the Performance pop-up.
+     *
+     * @param  array<string, mixed>|null  $timeline  result of build()
+     * @return list<array{minute: int, type: string, text: string}>
+     */
+    public static function moments(?array $timeline, int $participantId): array
+    {
+        $players = $timeline['players'] ?? [];
+        $me = collect($players)->firstWhere('participant_id', $participantId)['id'] ?? null;
+
+        if ($me === null) {
+            return [];
+        }
+
+        $moments = [];
+
+        foreach ($timeline['events'] as $event) {
+            [$type, $text] = match (true) {
+                $event['type'] === 'kill' && $event['actor'] === $me => ['kill', 'Membunuh '.($players[$event['victim']]['name'] ?? 'lawan')],
+                $event['type'] === 'kill' && $event['victim'] === $me => ['death', 'Dibunuh '.($players[$event['actor']]['name'] ?? 'turret')],
+                $event['type'] === 'kill' && in_array($me, $event['assists'], false) => ['assist', 'Assist kill '.($players[$event['victim']]['name'] ?? 'lawan')],
+                $event['type'] !== 'kill' && $event['actor'] === $me => ['objective', $event['label']],
+                default => [null, ''],
+            };
+
+            if ($type !== null) {
+                $moments[] = [
+                    // The nearest point of the per-minute gold line.
+                    'minute' => (int) round($event['seconds'] / 60),
+                    'type' => $type,
+                    'text' => sprintf('%d:%02d %s', intdiv($event['seconds'], 60), $event['seconds'] % 60, $text),
+                ];
+            }
+        }
+
+        return $moments;
+    }
+
+    /** The logo of an objective in the colour of the team that took it. */
+    public static function icon(string $name, int $team): string
+    {
+        return asset('images/timeline/'.$name.'-'.($team === self::TEAM_BLUE ? 'blue' : 'red').'.png');
+    }
+
+    /**
+     * @param  list<string>  $puuids  in participant id order
+     * @param  Collection<int, MatchParticipant>  $participants
+     * @return array<int, array<string, mixed>> keyed by participant id (1-10)
+     */
+    private function players(array $puuids, Collection $participants): array
+    {
+        $byPuuid = $participants->keyBy('puuid');
+        $players = [];
+
+        foreach ($puuids as $index => $puuid) {
+            /** @var MatchParticipant|null $participant */
+            $participant = $byPuuid->get($puuid);
+
+            if ($participant !== null) {
+                $players[$index + 1] = [
+                    'id' => $index + 1,
+                    'participant_id' => $participant->id,
+                    'name' => $participant->player?->name ?? ($participant->riot_id_name ?: 'Pemain'),
+                    'champion_name' => $participant->champion_name,
+                    'champion_id' => $participant->champion_id,
+                    'team' => $participant->team_id,
+                ];
+            }
+        }
+
+        return $players;
     }
 
     /**
@@ -95,23 +191,117 @@ final class MatchTimeline
     }
 
     /**
-     * @param  array<int, mixed>  $event  [seconds, team, kind, detail]
-     * @return array{seconds: int, team: int, emoji: string, label: string, detail: string}
+     * @param  array<int, mixed>  $event  [seconds, killer, victim, [assisters], x, y]
+     * @param  array<int, array<string, mixed>>  $players
+     * @return array<string, mixed>
      */
-    private function objective(array $event): array
+    private function kill(array $event, array $players): array
     {
-        [$seconds, $team, $kind, $detail] = $event + [0, 0, '', ''];
-        [$emoji, $label] = self::OBJECTIVES[$kind] ?? ['⭐', ucfirst(strtolower(str_replace('_', ' ', (string) $kind)))];
+        [$seconds, $killer, $victim, $assists, $x, $y] = $event + [0, 0, 0, [], 0, 0];
 
-        if ($kind === 'DRAGON' && $detail !== '') {
-            $label = ucfirst(strtolower(str_replace(['_DRAGON', '_'], ['', ' '], (string) $detail))).' Dragon';
-        } elseif ($kind === 'TOWER_BUILDING') {
-            $label = $this->lane($detail).' Turret';
-        } elseif ($kind === 'INHIBITOR_BUILDING') {
-            $label = $this->lane($detail).' Inhibitor';
+        // The team of the killer; an execution (no killer) counts for the other team of the victim.
+        $team = $players[$killer]['team']
+            ?? (($players[$victim]['team'] ?? 0) === self::TEAM_BLUE ? self::TEAM_RED : self::TEAM_BLUE);
+
+        return $this->event((int) $seconds, (int) $team, 'kill', null, 'Kill', [
+            'actor' => isset($players[$killer]) ? (int) $killer : 0,
+            'victim' => isset($players[$victim]) ? (int) $victim : 0,
+            'assists' => array_values(array_filter($assists, fn ($id) => isset($players[$id]))),
+            'spot' => $x > 0 || $y > 0 ? $this->spot((int) $x, (int) $y) : null,
+        ]);
+    }
+
+    /**
+     * @param  array<int, mixed>  $event  [seconds, team, kind, detail, killer, x, y, lane]; old matches stop after detail
+     * @param  array<int, array<string, mixed>>  $players
+     * @return array<string, mixed>
+     */
+    private function objective(array $event, array $players): array
+    {
+        [$seconds, $team, $kind, $detail, $killer, $x, $y, $lane] = $event + [0, 0, '', '', 0, 0, 0, ''];
+        [$type, $icon, $label] = self::OBJECTIVES[$kind] ?? ['monster', 'grub', ucfirst(strtolower(str_replace('_', ' ', (string) $kind)))];
+
+        if ($kind === 'DRAGON') {
+            [$icon, $label] = self::DRAGONS[$detail] ?? [$icon, $label];
+        } elseif ($type === 'tower') {
+            $label = trim($this->lane($lane ?: $detail).' '.$label);
         }
 
-        return ['seconds' => (int) $seconds, 'team' => (int) $team, 'emoji' => $emoji, 'label' => trim($label), 'detail' => (string) $detail];
+        return $this->event((int) $seconds, (int) $team, $type, self::icon($icon, (int) $team), $label, [
+            'kind' => (string) $kind,
+            'actor' => isset($players[$killer]) ? (int) $killer : 0,
+            'spot' => $x > 0 || $y > 0 ? $this->spot((int) $x, (int) $y) : null,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $extra
+     * @return array<string, mixed>
+     */
+    private function event(int $seconds, int $team, string $type, ?string $icon, string $label, array $extra = []): array
+    {
+        return array_merge([
+            'seconds' => $seconds,
+            'minute' => intdiv($seconds, 60),
+            'team' => $team,
+            'type' => $type,
+            'kind' => '',
+            'icon' => $icon,
+            'label' => $label,
+            'actor' => 0,
+            'victim' => 0,
+            'assists' => [],
+            'spot' => null,
+            'first' => false,
+        ], $extra);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $events  sorted by time
+     * @return list<array<string, mixed>>
+     */
+    private function markFirstBlood(array $events): array
+    {
+        foreach ($events as $index => $event) {
+            if ($event['type'] === 'kill' && $event['actor'] !== 0) {
+                $events[$index]['first'] = true;
+                break;
+            }
+        }
+
+        return $events;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $events
+     * @return array<string, int>
+     */
+    private function totals(array $events, int $team): array
+    {
+        $mine = array_filter($events, fn (array $event) => $event['team'] === $team);
+        $count = fn (string $kind) => count(array_filter($mine, fn (array $event) => $event['kind'] === $kind));
+
+        return [
+            'turret' => $count('TOWER_BUILDING'),
+            'inhibitor' => $count('INHIBITOR_BUILDING'),
+            'dragon' => $count('DRAGON'),
+            'baron' => $count('BARON_NASHOR'),
+            'herald' => $count('RIFTHERALD'),
+            'grub' => $count('HORDE'),
+        ];
+    }
+
+    /**
+     * Game units to percentages of the map picture (the picture has its origin top left, the game bottom left).
+     *
+     * @return array{0: float, 1: float}
+     */
+    private function spot(int $x, int $y): array
+    {
+        return [
+            round(min(max($x, 0), self::MAP_SIZE) / self::MAP_SIZE * 100, 1),
+            round((1 - min(max($y, 0), self::MAP_SIZE) / self::MAP_SIZE) * 100, 1),
+        ];
     }
 
     private function lane(string $detail): string
@@ -122,28 +312,5 @@ final class MatchTimeline
             str_contains($detail, 'BOT') => 'Bot',
             default => '',
         };
-    }
-
-    /**
-     * @param  array<int, mixed>  $event  [seconds, killer, victim, [assisters], x, y]
-     * @param  array<int, array<string, mixed>|null>  $players  by participant id
-     * @return array<string, mixed>
-     */
-    private function kill(array $event, array $players): array
-    {
-        [$seconds, $killer, $victim, $assists, $x, $y] = $event + [0, 0, 0, [], 0, 0];
-        $victimInfo = $players[$victim] ?? null;
-        $killerInfo = $players[$killer] ?? null;
-
-        return [
-            'seconds' => (int) $seconds,
-            // The team of the killer; an execution (no killer) counts for the other team of the victim.
-            'team' => $killerInfo['team'] ?? (($victimInfo['team'] ?? 0) === self::TEAM_BLUE ? 200 : 100),
-            'killer' => $killerInfo,
-            'victim' => $victimInfo,
-            'assists' => count($assists),
-            'x' => (int) $x,
-            'y' => (int) $y,
-        ];
     }
 }

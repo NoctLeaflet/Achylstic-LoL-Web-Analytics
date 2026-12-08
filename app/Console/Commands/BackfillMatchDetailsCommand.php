@@ -38,7 +38,7 @@ class BackfillMatchDetailsCommand extends Command
         foreach ($pending as $match) {
             try {
                 // The extra numbers come from the match itself, the events from its timeline.
-                if ($match->participants()->whereNull('spell_casts')->exists()) {
+                if ($match->participants()->where(fn ($query) => $query->whereNull('spell_casts')->orWhereNull('damage_to_objectives'))->exists()) {
                     $payload = $matches->fetchMatch($match->match_id);
 
                     if ($payload !== null) {
@@ -46,7 +46,8 @@ class BackfillMatchDetailsCommand extends Command
                     }
                 }
 
-                if ($match->timeline_events === null) {
+                // Events stored before the champion positions were kept are fetched once more.
+                if (! isset($match->timeline_events['positions'])) {
                     $matches->syncTimeline($match);
                 }
 
@@ -66,13 +67,14 @@ class BackfillMatchDetailsCommand extends Command
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
     }
 
-    /** Matches (no remakes) that miss the extra numbers or the timeline events. */
+    /** Matches (no remakes) that miss the extra numbers, the timeline events or the champion positions. */
     private function pending()
     {
         return GameMatch::query()
             ->where('game_duration', '>=', GameMatch::REMAKE_MAX_DURATION_SECONDS)
             ->where(fn ($query) => $query
                 ->whereNull('timeline_events')
-                ->orWhereHas('participants', fn ($participants) => $participants->whereNull('spell_casts')));
+                ->orWhereNull('timeline_events->positions')
+                ->orWhereHas('participants', fn ($participants) => $participants->where(fn ($missing) => $missing->whereNull('spell_casts')->orWhereNull('damage_to_objectives'))));
     }
 }

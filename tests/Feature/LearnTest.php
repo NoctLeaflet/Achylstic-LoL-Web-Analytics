@@ -63,6 +63,12 @@ class LearnTest extends TestCase
                     'gold' => ['base' => 800, 'total' => 3200, 'sell' => 2240, 'purchasable' => true],
                     'from' => [1038, 1038], 'into' => [], 'tags' => ['Damage', 'OnHit'], 'maps' => ['11' => true],
                 ],
+                // Not sold in the shop: Terminus turns into it, like Manamune into Muramana.
+                '3399' => [
+                    'name' => 'Terminus Awakened', 'description' => '', 'specialRecipe' => 3302,
+                    'gold' => ['base' => 3000, 'total' => 3000, 'sell' => 2100, 'purchasable' => false],
+                    'tags' => ['Damage'], 'maps' => ['11' => true],
+                ],
                 '1038' => [
                     'name' => 'B. F. Sword', 'depth' => 1, 'description' => '', 'gold' => ['base' => 1300, 'total' => 1300, 'sell' => 910, 'purchasable' => true],
                     'from' => [], 'into' => [3302], 'tags' => ['Damage'], 'maps' => ['11' => true],
@@ -177,8 +183,26 @@ class LearnTest extends TestCase
 
         $this->assertNull($response->viewData('selected'));
         // The repeated Terminus (id 323302) is dropped; the base one stays.
-        $this->assertSame(['Terminus'], array_column($response->viewData('list'), 'name'));
-        $this->assertSame([3302], array_column($response->viewData('list'), 'id'));
+        $this->assertSame(['Terminus', 'Terminus Awakened'], array_column($response->viewData('list'), 'name'));
+        $this->assertSame([3302, 3399], array_column($response->viewData('list'), 'id'));
+    }
+
+    public function test_a_stage_shares_the_explanation_and_boots_have_their_own_filter(): void
+    {
+        $this->fakeDragon();
+        config(['belajar.item_aliases' => [3399 => 3302]]);
+
+        $this->get('/belajar/item/3399')->assertOk()->assertSee('Cara kerjanya')->assertSee('Light');
+
+        $response = $this->get('/belajar/item')->assertOk()->assertSee('Shoes');
+        $this->assertSame([true, true], array_column($response->viewData('list'), 'explained'));
+    }
+
+    public function test_every_alias_points_at_an_explanation(): void
+    {
+        foreach (config('belajar.item_aliases') as $id => $target) {
+            $this->assertArrayHasKey($target, config('belajar.items'), "Alias $id has no explanation");
+        }
     }
 
     public function test_unknown_item_is_not_found(): void

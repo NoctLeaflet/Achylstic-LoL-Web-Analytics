@@ -16,8 +16,8 @@ use Illuminate\Support\Collection;
  *  - the game score and the place in the lobby.
  *
  * Modes without lanes (ARAM) and remakes have no lane opponent: then only the
- * score and the player's own numbers are shown. Kill and objective timelines are
- * not stored, so the chart only shows the gold difference.
+ * score and the player's own numbers are shown. The kills and objectives marked
+ * on the chart come from MatchTimeline::moments().
  */
 final class MatchPerformance
 {

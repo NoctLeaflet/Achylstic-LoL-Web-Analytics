@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\GameMatch;
 use App\Services\Riot\MatchService;
 use App\Services\Riot\TimelineParser;
+use App\Services\Stats\MatchTimeline;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -78,11 +79,64 @@ class MatchDetailsTest extends TestCase
         $this->assertCount(10, $events['players']);
         $this->assertSame([[300, 1, 6, [2, 3], 7000, 7000]], $events['kills']);
         $this->assertSame([
-            [600, 100, 'DRAGON', 'FIRE_DRAGON'],
+            [600, 100, 'DRAGON', 'FIRE_DRAGON', 0, 0, 0, ''],
             // The red team lost the turret, so the blue team took it.
-            [900, 100, 'TOWER_BUILDING', 'OUTER_TURRET'],
-            [1500, 200, 'BARON_NASHOR', ''],
+            [900, 100, 'TOWER_BUILDING', 'OUTER_TURRET', 0, 0, 0, 'MID_LANE'],
+            [1500, 200, 'BARON_NASHOR', '', 0, 0, 0, ''],
         ], $events['objectives']);
+    }
+
+    public function test_the_parser_keeps_where_every_champion_stood_each_minute(): void
+    {
+        $timeline = $this->timelineWithEvents();
+        $timeline['info']['frames'][0]['participantFrames']['1']['position'] = ['x' => 600, 'y' => 700];
+
+        $positions = (new TimelineParser)->events($timeline)['positions'];
+
+        $this->assertCount(count($timeline['info']['frames']), $positions);
+        $this->assertSame([600, 700], $positions[0][0]);
+        $this->assertNull($positions[0][1]);
+    }
+
+    public function test_the_backfill_fetches_events_without_positions_once_more(): void
+    {
+        $match = app(MatchService::class)->store($this->payload());
+        $match->update(['timeline_fetched_at' => now(), 'timeline_events' => ['players' => ['a'], 'kills' => [], 'objectives' => []]]);
+
+        Http::fake(fn () => Http::response($this->timelineWithEvents()));
+
+        $this->artisan('riot:backfill-details')->expectsOutputToContain('1 match dilengkapi')->assertSuccessful();
+        $this->artisan('riot:backfill-details')->expectsOutputToContain('Semua match sudah lengkap.')->assertSuccessful();
+        $this->assertArrayHasKey('positions', GameMatch::sole()->timeline_events);
+    }
+
+    public function test_the_timeline_shows_team_logos_and_the_summary_counts_objectives(): void
+    {
+        $match = app(MatchService::class)->store($this->payload());
+        app(MatchService::class)->storeTimeline($match, $this->timelineWithEvents());
+
+        $this->get('/matches/SG2_1001')->assertOk()
+            ->assertSee('images/timeline/infernal-blue.png', false)
+            ->assertSee('images/timeline/baron-red.png', false)
+            ->assertSee('Mid Turret')
+            ->assertSee('First Blood')
+            ->assertSee('matchTimeline(', false)
+            ->assertSee('Damage vs Gold');
+    }
+
+    public function test_the_moments_of_a_player_come_from_the_timeline(): void
+    {
+        $match = app(MatchService::class)->store($this->payload());
+        app(MatchService::class)->storeTimeline($match, $this->timelineWithEvents());
+        $participants = $match->participants()->with('player')->get();
+        $timeline = app(MatchTimeline::class)->build($match->fresh(), $participants);
+
+        $killer = $participants->firstWhere('puuid', 'puuid-SG2_1001-0')->id;
+        $victim = $participants->firstWhere('puuid', 'puuid-SG2_1001-5')->id;
+
+        $this->assertSame(['minute' => 5, 'type' => 'kill'], array_slice(MatchTimeline::moments($timeline, $killer)[0], 0, 2));
+        $this->assertSame('death', MatchTimeline::moments($timeline, $victim)[0]['type']);
+        $this->assertSame([], MatchTimeline::moments(null, $killer));
     }
 
     public function test_storing_a_timeline_keeps_its_events(): void
@@ -129,10 +183,10 @@ class MatchDetailsTest extends TestCase
         $this->get('/matches/SG2_1001')->assertOk()
             ->assertSee('Laning phase')->assertSee('+30', false)->assertSee('+600', false)->assertSee('+300', false)
             ->assertSee('Spell casted')->assertSee('172')
-            ->assertSee('Pings')->assertSee('Mundur')
+            ->assertSee('Pings')->assertSee('Mundur')->assertSee('Enemy vision')->assertSee('images/pings/caution.png', false)
             ->assertSee('control ward')
-            ->assertSee('timelineOpen = true', false)->assertSee('id="timeline-title"', false)
-            ->assertSee('Selisih gold')->assertSee('Dragon')->assertSee('Baron');
+            ->assertSee("tab = 'timeline'", false)->assertSee('id="timeline-title"', false)
+            ->assertSee('Selisih gold')->assertSee('Infernal Drake')->assertSee('Baron Nashor');
     }
 
     public function test_without_events_there_is_no_timeline_button_and_the_blocks_say_so(): void

@@ -21,6 +21,7 @@ use App\Services\Stats\PerformanceStats;
 use App\Services\Stats\PerformanceTrend;
 use App\Services\Stats\PlayerCoach;
 use App\Services\Stats\PlayerQuips;
+use App\Services\Stats\PlayerTags;
 use App\Services\Stats\RankGoal;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
@@ -82,6 +83,8 @@ class PlayerController extends Controller
             // "Saran Pelatih" pop-up; follows the mode filter.
             'coach' => app(PlayerCoach::class)->for($player, $queue),
             'challengeBadges' => app(WeeklyChallenges::class)->badges($player),
+            // Header tags; always from the latest Summoner's Rift games, whatever the mode filter says.
+            'tags' => app(PlayerTags::class)->for($player),
             // "Champion vs level sendiri" pop-up; has its own mode choice, so it ignores the page filter.
             'championForm' => app(ChampionForm::class)->forPlayer($player),
             // "Cari Champion" pop-up; follows the mode filter.

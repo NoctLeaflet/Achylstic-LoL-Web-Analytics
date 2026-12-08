@@ -19,36 +19,17 @@ use Illuminate\Validation\ValidationException;
 /**
  * Bets on the running game of a friend ("will they win or lose?").
  *
- * The stake is taken from the wallet when the bet is placed. When betting closes
- * (BET_WINDOW minutes into the game) bets of the two sides are matched against each
- * other, the system playing the opponent for up to `system_cover` coins; the part
- * of a stake without an opponent goes straight back. Once the finished match is
- * stored, a won bet pays twice its matched part. A remake, or a game that never
- * shows up, refunds the matched part.
+ * There is one market per match, not per friend: when several friends play the same game, every bet
+ * is stored against one "anchor" friend, and its side means "the anchor's team wins or loses".
+ *
+ * The stake is taken from the wallet when the bet is placed. Every bet is against the system at
+ * the odds shown (see Odds), locked at that moment. Betting closes BET_WINDOW minutes into the game.
+ * Once the finished match is stored, a won bet pays stake x odds. A remake, or a game that never
+ * shows up, refunds the stake. (The `matched` column holds the stake that is in play.)
  */
 final class Bets
 {
-    public function __construct(private readonly Wallet $wallet) {}
-
-    /**
-     * How a game's bets pair up. Pure arithmetic, also used for the preview in the popup.
-     *
-     * @return array{matched: int, system: int, win_ratio: float, lose_ratio: float}
-     */
-    public static function match(int $win, int $lose, int $cover): array
-    {
-        $big = max($win, $lose);
-        $small = min($win, $lose);
-        $system = $big > $small ? min($cover, $big - $small) : 0;
-        $matched = $small + $system;
-
-        return [
-            'matched' => $matched,
-            'system' => $system,
-            'win_ratio' => $win > 0 ? min(1.0, $matched / $win) : 0.0,
-            'lose_ratio' => $lose > 0 ? min(1.0, $matched / $lose) : 0.0,
-        ];
-    }
+    public function __construct(private readonly Wallet $wallet, private readonly Odds $odds) {}
 
     public function matchId(Player $player, int $gameId): string
     {
@@ -92,6 +73,18 @@ final class Bets
 
         $matchId = $this->matchId($live->player, $live->game_id);
 
+        // Several friends in one game share the market: store the bet from the anchor's point of view.
+        $group = LiveGame::current()->with('player')->where('game_id', $live->game_id)->get();
+        $anchor = $this->anchor($matchId, $group);
+
+        if ($anchor !== null && $anchor->id !== $live->id) {
+            if ($this->opposes($anchor, $live->player)) {
+                $side = $side === 'win' ? 'lose' : 'win';
+            }
+
+            $live = $anchor;
+        }
+
         if (Bet::where('member_id', $member->id)->where('match_id', $matchId)->exists()) {
             $this->fail('Kamu sudah bertaruh di game ini.');
         }
@@ -100,16 +93,18 @@ final class Bets
             $this->fail('Kamu tidak boleh menebak kekalahan timmu sendiri.');
         }
 
+        $odds = $this->prices($live, $group)[$side];
+
         try {
-            return DB::transaction(function () use ($member, $live, $side, $stake, $matchId) {
+            return DB::transaction(function () use ($member, $live, $side, $stake, $matchId, $odds) {
                 $bet = Bet::create([
                     'member_id' => $member->id, 'player_id' => $live->player_id, 'game_id' => $live->game_id,
                     'match_id' => $matchId, 'queue_id' => $live->queue_id, 'champion_id' => $live->champion_id,
-                    'side' => $side, 'stake' => $stake, 'status' => Bet::OPEN,
+                    'side' => $side, 'odds' => $odds, 'stake' => $stake, 'status' => Bet::OPEN,
                     'game_started_at' => $live->started_at, 'closes_at' => $this->closesAt($live),
                 ]);
 
-                $this->wallet->add($member, -$stake, 'bet', 'Taruhan: '.$live->player->name.($side === 'win' ? ' menang' : ' kalah'), 'bet:'.$bet->id);
+                $this->wallet->add($member, -$stake, 'bet', 'Taruhan: '.$live->player->name.($side === 'win' ? ' menang' : ' kalah').' · '.number_format($odds, 2, ',', '.').'x', 'bet:'.$bet->id);
 
                 return $bet;
             });
@@ -143,8 +138,7 @@ final class Bets
     }
 
     /**
-     * Closes the betting of games that passed their closing time: pairs the bets and refunds
-     * the part without an opponent.
+     * Closes the betting of games that passed their closing time.
      *
      * @return int bets locked
      */
@@ -152,29 +146,10 @@ final class Bets
     {
         $locked = 0;
 
-        Bet::where('status', Bet::OPEN)->where('closes_at', '<=', now())
-            ->get()->groupBy(fn (Bet $bet) => $bet->match_id.'|'.$bet->player_id)
-            ->each(function (Collection $group) use (&$locked) {
-                DB::transaction(function () use ($group, &$locked) {
-                    $win = (int) $group->where('side', 'win')->sum('stake');
-                    $lose = (int) $group->where('side', 'lose')->sum('stake');
-                    $pairing = self::match($win, $lose, (int) config('betting.system_cover'));
-
-                    foreach ($group as $bet) {
-                        $ratio = $bet->side === 'win' ? $pairing['win_ratio'] : $pairing['lose_ratio'];
-                        $matched = $ratio >= 1.0 ? $bet->stake : (int) floor($bet->stake * $ratio);
-                        $back = $bet->stake - $matched;
-
-                        $bet->forceFill(['matched' => $matched, 'status' => Bet::LOCKED, 'locked_at' => now()])->save();
-
-                        if ($back > 0) {
-                            $this->wallet->add($bet->member, $back, 'bet_refund', 'Taruhan tanpa lawan dikembalikan', 'bet-unmatched:'.$bet->id);
-                        }
-
-                        $locked++;
-                    }
-                });
-            });
+        foreach (Bet::where('status', Bet::OPEN)->where('closes_at', '<=', now())->get() as $bet) {
+            $bet->forceFill(['matched' => $bet->stake, 'status' => Bet::LOCKED, 'locked_at' => now()])->save();
+            $locked++;
+        }
 
         return $locked;
     }
@@ -207,7 +182,7 @@ final class Bets
             if ($participant === null || $match->isRemake()) {
                 $this->finish($bet, 'refunded', $bet->matched, 'Taruhan dikembalikan (game remake)');
             } elseif (($bet->side === 'win') === (bool) $participant->win) {
-                $this->finish($bet, 'won', $bet->matched * 2, 'Taruhan menang: '.$bet->player->name);
+                $this->finish($bet, 'won', self::payout($bet->matched, $bet->odds), 'Taruhan menang: '.$bet->player->name);
             } else {
                 $this->finish($bet, 'lost', 0, '');
             }
@@ -232,48 +207,60 @@ final class Bets
     /**
      * Everything the betting popup on the Live page shows.
      *
-     * @return array{games: list<array<string, mixed>>, mine: Collection<int, Bet>, ranking: list<array{name: string, net: int, me: bool}>, cover: int, min: int}
+     * @return array{games: list<array<string, mixed>>, mine: Collection<int, Bet>, ranking: list<array{name: string, net: int, me: bool}>, min: int}
      */
     public function panel(?Member $member): array
     {
         $this->lockDue();
-        $cover = (int) config('betting.system_cover');
         $lives = LiveGame::current()->with('player')->orderBy('started_at')->get();
 
         $bets = Bet::with('member')->whereIn('match_id', $lives->map(fn (LiveGame $l) => $this->matchId($l->player, $l->game_id)))->get();
 
-        $games = $lives->map(function (LiveGame $live) use ($bets, $member, $cover) {
-            $matchId = $this->matchId($live->player, $live->game_id);
-            $forFriend = $bets->where('match_id', $matchId)->where('player_id', $live->player_id);
-            $win = (int) $forFriend->where('side', 'win')->sum('stake');
-            $lose = (int) $forFriend->where('side', 'lose')->sum('stake');
-            $closes = $this->closesAt($live);
-            $mine = $member === null ? null : $bets->where('match_id', $matchId)->firstWhere('member_id', $member->id);
+        $games = $lives->groupBy(fn (LiveGame $l) => $this->matchId($l->player, $l->game_id))
+            ->map(function (Collection $group, string $matchId) use ($bets, $member) {
+                $live = $this->anchor($matchId, $group);
+                [$rivals, $allies] = $group->sortBy(fn (LiveGame $l) => $l->id === $live->id ? 0 : 1)
+                    ->partition(fn (LiveGame $l) => $this->opposes($live, $l->player));
 
-            return [
-                'live' => $live,
-                'friend' => $live->player,
-                'queue' => MatchQueue::fromQueueId($live->queue_id)?->label() ?? 'Game',
-                'elapsed' => max((int) $live->started_at->diffInSeconds(now(), true), 0),
-                'closes_in' => max((int) now()->diffInSeconds($closes, false), 0),
-                'open' => now()->lt($closes),
-                'win' => $win,
-                'lose' => $lose,
-                'win_count' => $forFriend->where('side', 'win')->count(),
-                'lose_count' => $forFriend->where('side', 'lose')->count(),
-                'pairing' => self::match($win, $lose, $cover),
-                'bettors' => $forFriend->sortBy('id')->map(fn (Bet $b) => ['name' => $b->member->display_name, 'title' => $b->member->title_key, 'side' => $b->side, 'stake' => $b->stake])->values()->all(),
-                'mine' => $mine,
-                'no_win' => $member !== null && $this->againstOwnTeam($member, $live, 'win'),
-                'no_lose' => $member !== null && $this->againstOwnTeam($member, $live, 'lose'),
-            ];
-        })->values()->all();
+                $forMatch = $bets->where('match_id', $matchId);
+                // A bet stored against a friend of the other team counts for the opposite side here.
+                $sideOf = fn (Bet $bet) => $rivals->contains('player_id', $bet->player_id)
+                    ? ($bet->side === 'win' ? 'lose' : 'win')
+                    : $bet->side;
+
+                $win = (int) $forMatch->filter(fn (Bet $b) => $sideOf($b) === 'win')->sum('stake');
+                $lose = (int) $forMatch->filter(fn (Bet $b) => $sideOf($b) === 'lose')->sum('stake');
+                $closes = $this->closesAt($live);
+                $prices = $this->prices($live, $group);
+                $mine = $member === null ? null : $forMatch->firstWhere('member_id', $member->id);
+
+                return [
+                    'live' => $live,
+                    'friend' => $live->player,
+                    'allies' => $allies->values()->all(),
+                    'rivals' => $rivals->values()->all(),
+                    'queue' => MatchQueue::fromQueueId($live->queue_id)?->label() ?? 'Game',
+                    'elapsed' => max((int) $live->started_at->diffInSeconds(now(), true), 0),
+                    'closes_in' => max((int) now()->diffInSeconds($closes, false), 0),
+                    'open' => now()->lt($closes),
+                    'win' => $win,
+                    'lose' => $lose,
+                    'win_count' => $forMatch->filter(fn (Bet $b) => $sideOf($b) === 'win')->count(),
+                    'lose_count' => $forMatch->filter(fn (Bet $b) => $sideOf($b) === 'lose')->count(),
+                    'odds_win' => $prices['win'],
+                    'odds_lose' => $prices['lose'],
+                    'bettors' => $forMatch->sortBy('id')->map(fn (Bet $b) => ['name' => $b->member->display_name, 'title' => $b->member->title_key, 'side' => $sideOf($b), 'stake' => $b->stake])->values()->all(),
+                    'mine' => $mine,
+                    'mine_side' => $mine === null ? null : $sideOf($mine),
+                    'no_win' => $member !== null && $this->againstOwnTeam($member, $live, 'win'),
+                    'no_lose' => $member !== null && $this->againstOwnTeam($member, $live, 'lose'),
+                ];
+            })->values()->all();
 
         return [
             'games' => $games,
             'mine' => $member === null ? collect() : Bet::with('player')->where('member_id', $member->id)->orderByDesc('id')->limit(15)->get(),
             'ranking' => $this->ranking($member),
-            'cover' => $cover,
             'min' => (int) config('betting.min_stake'),
         ];
     }
@@ -292,10 +279,52 @@ final class Bets
             ->groupBy('member_id')
             ->map(fn (Collection $bets) => [
                 'name' => $bets->first()->member->display_name,
-                'net' => (int) $bets->sum(fn (Bet $b) => $b->outcome === 'won' ? $b->matched : -$b->matched),
+                'net' => (int) $bets->sum(fn (Bet $b) => $b->outcome === 'won' ? $b->payout - $b->matched : -$b->matched),
                 'me' => $member !== null && $bets->first()->member_id === $member->id,
             ])
             ->sortByDesc('net')->values()->take(10)->all();
+    }
+
+    /** Coins paid for a won bet, counted in cents of the odds so float rounding never costs a coin. */
+    public static function payout(int $stake, float $odds): int
+    {
+        return intdiv($stake * (int) round($odds * 100), 100);
+    }
+
+    /**
+     * The odds of both sides, seen from the anchor's team.
+     *
+     * @param  Collection<int, LiveGame>  $lives  the running games (one per friend) of this match
+     * @return array{win: float, lose: float}
+     */
+    private function prices(LiveGame $anchor, Collection $lives): array
+    {
+        [$rivals, $allies] = $lives->partition(fn (LiveGame $l) => $this->opposes($anchor, $l->player));
+        $chance = $this->odds->chance($allies->pluck('player_id')->all(), $rivals->pluck('player_id')->all());
+
+        return ['win' => Odds::price($chance), 'lose' => Odds::price(1 - $chance)];
+    }
+
+    /**
+     * The friend all bets of a match are stored against: the one already bet on, else the lowest id.
+     *
+     * @param  Collection<int, LiveGame>  $lives  the running games (one per friend) of this match
+     */
+    private function anchor(string $matchId, Collection $lives): ?LiveGame
+    {
+        $betOn = Bet::where('match_id', $matchId)->orderBy('id')->value('player_id');
+
+        return $lives->firstWhere('player_id', $betOn) ?? $lives->sortBy('player_id')->first();
+    }
+
+    /** True when $player is on the other team than the friend of $anchor. */
+    private function opposes(LiveGame $anchor, Player $player): bool
+    {
+        $participants = collect($anchor->participants ?? []);
+        $mine = $participants->firstWhere('puuid', $anchor->player->puuid)['team_id'] ?? null;
+        $theirs = $participants->firstWhere('puuid', $player->puuid)['team_id'] ?? null;
+
+        return $mine !== null && $theirs !== null && $mine !== $theirs;
     }
 
     private function fail(string $message): never

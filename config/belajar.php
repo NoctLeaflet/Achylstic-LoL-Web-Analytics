@@ -86,7 +86,145 @@ return [
             'unfit' => 'Champion yang jarang bertarung jarak dekat.',
         ],
 
+        // Seraph's Embrace (grows out of Archangel's Staff)
+        3040 => [
+            'intro' => 'Seraph\'s Embrace tidak dijual di toko. Kamu membeli Archangel\'s Staff, lalu item itu berubah sendiri.',
+            'legend' => [
+                ['Tahap 1: setiap skill yang mengenai target menambah Mana maksimum (dua kali lipat dari champion).', '#38bdf8'],
+                ['Tahap 2: setelah tambahan Mana mencapai 360, item berubah menjadi Seraph\'s Embrace.', '#a78bfa'],
+            ],
+            'example' => 'Kamu membeli Archangel\'s Staff di menit 12 dan terus memukul dengan skill. Beberapa menit kemudian item berubah sendiri. Setelah itu, kalau serangan lawan akan menurunkan darahmu di bawah 30%, kamu mendapat shield selama beberapa detik.',
+            'extra' => 'Mana tambahanmu juga diubah menjadi Ability Power, jadi makin banyak Mana, makin sakit skill-mu. Beli lebih awal supaya cepat berubah.',
+            'fit' => 'Mage yang sering memakai skill dan boros Mana.',
+            'unfit' => 'Champion tanpa Mana, atau game yang sudah terlalu larut untuk menumpuk.',
+        ],
+
+        // Muramana (grows out of Manamune)
+        3042 => [
+            'intro' => 'Muramana tidak dijual di toko. Kamu membeli Manamune, lalu item itu berubah sendiri.',
+            'legend' => [
+                ['Tahap 1: serangan biasa dan skill yang mengenai target menambah Mana maksimum.', '#38bdf8'],
+                ['Tahap 2: setelah tambahan Mana mencapai 360, item berubah menjadi Muramana.', '#a78bfa'],
+            ],
+            'example' => 'Setelah berubah, setiap pukulan dan skill-mu ke champion musuh membawa damage fisik tambahan yang dihitung dari Mana maksimummu.',
+            'extra' => 'Sebagian Mana juga menjadi Attack Damage. Beli Manamune (atau Tear) sedini mungkin karena menumpuknya butuh waktu.',
+            'fit' => 'Champion yang memakai skill terus-menerus, seperti Ezreal atau Jayce.',
+            'unfit' => 'Champion tanpa Mana atau yang jarang memakai skill.',
+        ],
+
+        // Winter's Approach (turns into Fimbulwinter)
+        3119 => [
+            'intro' => 'Winter\'s Approach adalah tahap awal. Ia berubah sendiri menjadi Fimbulwinter yang tidak dijual di toko.',
+            'legend' => [
+                ['Tahap 1: serangan dan skill yang mengenai target menambah Mana maksimum.', '#38bdf8'],
+                ['Tahap 2: setelah tambahan Mana mencapai 360, menjadi Fimbulwinter.', '#a78bfa'],
+            ],
+            'example' => 'Sebagai Fimbulwinter, setiap kali kamu menghentikan gerak champion musuh (stun, knock up, dan sejenisnya; untuk champion jarak dekat, slow juga dihitung) kamu mendapat shield. Shield-nya jauh lebih besar kalau ada lebih dari satu musuh di dekatmu.',
+            'extra' => 'Item ini juga menambah darah dari Mana yang kamu punya.',
+            'fit' => 'Tank ber-Mana yang punya skill untuk menahan musuh.',
+            'unfit' => 'Champion tanpa Mana atau tanpa efek stun dan slow.',
+        ],
+
+        // Diadem of Songs (grows out of Whispering Circlet)
+        2530 => [
+            'intro' => 'Diadem of Songs tidak dijual di toko. Kamu membeli Whispering Circlet, lalu item itu berubah sendiri.',
+            'legend' => [
+                ['Tahap 1: skill yang mengenai target menambah Mana maksimum.', '#38bdf8'],
+                ['Tahap 2: setelah tambahan Mana mencapai 360, menjadi Diadem of Songs.', '#a78bfa'],
+            ],
+            'example' => 'Saat war, selama kamu (atau teman yang baru kamu heal atau shield) sedang bertarung melawan champion, item ini tiap detik menyembuhkan teman di dekatmu yang darahnya paling sedikit.',
+            'extra' => 'Kekuatan heal dan shield-mu juga naik.',
+            'fit' => 'Support yang rajin heal atau shield dan selalu dekat tim.',
+            'unfit' => 'Support yang tugasnya membuka war dan menyerang.',
+        ],
+
+        // Rod of Ages
+        6657 => [
+            'intro' => 'Rod of Ages makin kuat hanya karena waktu berjalan, tanpa perlu dipukulkan ke siapa pun.',
+            'example' => 'Tiap menit item ini menambah darah, Mana, dan Ability Power, sampai 10 kali. Begitu penuh, kamu langsung naik satu level.',
+            'extra' => 'Sebagian damage dari champion kembali menjadi Mana, dan Mana yang kamu pakai memulihkan darah.',
+            'fit' => 'Mage tahan lama yang bisa menunggu sampai item ini matang.',
+            'unfit' => 'Dibeli terlalu larut, atau kalau tim butuh damage besar sekarang juga.',
+        ],
+
+        // Death's Dance
+        6333 => [
+            'intro' => 'Death\'s Dance tidak mengurangi damage seketika, tetapi menundanya.',
+            'example' => 'Kamu kena pukulan besar. Sebagian damage-nya tidak langsung hilang dari darahmu, melainkan dicicil selama 3 detik. Kalau champion yang kamu lukai mati dalam waktu itu, sisa cicilannya dihapus dan kamu malah pulih.',
+            'fit' => 'Fighter yang bertarung lama dan sering ikut menghabisi musuh.',
+            'unfit' => 'Champion yang jarang kena damage.',
+        ],
+
+        // Trinity Force (the "Spellblade" family)
+        3078 => [
+            'intro' => 'Trinity Force punya efek Spellblade: pakai skill dulu, lalu pukulan biasa berikutnya jadi lebih sakit.',
+            'sequence' => [['Skill', '#38bdf8'], ['Pukul', '#fbbf24'], ['Skill', '#38bdf8'], ['Pukul', '#fbbf24']],
+            'example' => 'Jangan menghamburkan semua skill sekaligus. Selipkan satu pukulan biasa di antara tiap skill supaya efeknya terpakai berkali-kali.',
+            'extra' => 'Lich Bane, Essence Reaver, Iceborn Gauntlet, dan Dusk and Dawn memakai Spellblade juga, dengan bonus yang berbeda. Membeli dua sekaligus tidak ada gunanya.',
+            'fit' => 'Champion yang menggabungkan skill dan serangan biasa.',
+            'unfit' => 'Champion yang hampir tidak pernah memukul biasa.',
+        ],
+
+        // Guinsoo's Rageblade
+        3124 => [
+            'intro' => 'Guinsoo\'s Rageblade menggandakan efek on-hit setelah kamu cukup banyak memukul.',
+            'sequence' => [['1', '#64748b'], ['2', '#64748b'], ['3', '#64748b'], ['4 penuh', '#fbbf24'], ['tiap pukulan ke-3 dobel', '#a78bfa']],
+            'example' => 'Empat pukulan pertama menaikkan Attack Speed. Setelah penuh, setiap pukulan ketiga menjalankan efek on-hit dua kali.',
+            'fit' => 'Champion on-hit yang banyak memukul.',
+            'unfit' => 'Champion yang mengandalkan crit atau skill.',
+        ],
+
+        // Stormrazor (the "Energized" family)
+        3095 => [
+            'intro' => 'Stormrazor punya serangan Energized: muatannya terisi saat kamu bergerak dan memukul.',
+            'example' => 'Jalan-jalan sebentar sebelum war sampai muatannya penuh. Pukulan pertamamu memberi damage sihir tambahan dan membuatmu lari lebih cepat sesaat.',
+            'extra' => 'Rapid Firecannon dan Voltaic Cyclosword memakai muatan yang sama: yang satu menambah jarak serang, yang lain menambah lethality.',
+            'fit' => 'Marksman yang sering membuka serangan dari jarak aman.',
+            'unfit' => 'Champion yang jarang memukul biasa.',
+        ],
+
+        // Morellonomicon (the "Grievous Wounds" family)
+        3165 => [
+            'intro' => 'Morellonomicon memasang Grievous Wounds: penyembuhan musuh berkurang 40%.',
+            'example' => 'Lawan punya champion yang terus menyembuhkan diri. Kenai dia dengan damage sihir, lalu selama 3 detik heal-nya jauh berkurang sehingga timmu bisa menghabisinya.',
+            'extra' => 'Versi untuk champion lain: Mortal Reminder (marksman), Chempunk Chainsword (fighter), dan Thornmail (tank, saat dipukul).',
+            'fit' => 'Mage yang melawan tim dengan banyak heal atau lifesteal.',
+            'unfit' => 'Kalau lawan hampir tidak punya penyembuhan.',
+        ],
+
+        // Banshee's Veil (spell shield)
+        3102 => [
+            'intro' => 'Banshee\'s Veil memberi Spell Shield yang menangkis satu skill musuh.',
+            'example' => 'Lawan melempar skill penahan ke arahmu. Skill itu hangus mengenai tameng, kamu tidak terkena apa pun. Tameng muncul lagi setelah beberapa waktu tanpa kena damage champion.',
+            'extra' => 'Edge of Night melakukan hal yang sama untuk champion Attack Damage.',
+            'fit' => 'Carry yang bisa mati karena satu skill kunci.',
+            'unfit' => 'Kalau lawan lebih banyak serangan biasa daripada skill.',
+        ],
+
+        // Knight's Vow
+        3109 => [
+            'intro' => 'Knight\'s Vow mengikatmu dengan satu teman.',
+            'example' => 'Tekan item untuk memilih teman (biasanya carry). Selama kalian berdekatan, kamu menanggung sebagian damage yang dia terima, dan kamu pulih dari sebagian damage yang dia berikan ke champion.',
+            'fit' => 'Tank support yang selalu menempel carry.',
+            'unfit' => 'Kalau darahmu tipis atau kamu sering jauh dari tim.',
+        ],
+
+        // Actualizer
+        2522 => [
+            'intro' => 'Actualizer punya tombol aktif yang menukar Mana dengan tenaga ekstra.',
+            'legend' => [
+                ['Selama 8 detik damage, shield, dan heal skill-mu naik, dan cooldown skill biasa lebih cepat.', '#38bdf8'],
+                ['Tapi biaya Mana tiap skill menjadi dua kali lipat.', '#fb7185'],
+            ],
+            'example' => 'Nyalakan tepat saat war dimulai, bukan saat farming, supaya Mana-mu tidak habis sia-sia.',
+            'fit' => 'Mage dengan Mana banyak yang bisa memakai skill berulang dalam war.',
+            'unfit' => 'Champion yang sering kehabisan Mana.',
+        ],
+
     ],
+
+    // Items that share an explanation above: the stage before or after, so no second chip is needed.
+    'item_aliases' => [3003 => 3040, 3004 => 3042, 3121 => 3119, 2526 => 2530],
 
     'terms' => [
         'farming' => ['label' => 'Farming', 'icon' => '🌾', 'color' => '#4ade80', 'hint' => 'cari gold dari minion', 'items' => [

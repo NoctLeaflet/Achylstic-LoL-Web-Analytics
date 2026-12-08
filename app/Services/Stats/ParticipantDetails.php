@@ -16,14 +16,16 @@ final class ParticipantDetails
     /** Minute of the laning phase comparison. */
     public const LANING_MINUTE = 15;
 
-    /** Pings shown, in order: key => [emoji, label]. */
+    /** Pings shown, in order: key => [icon in public/images/pings, label]. */
     private const PINGS = [
-        'getBackPings' => ['↩️', 'Mundur'],
-        'onMyWayPings' => ['🏃', 'Menuju'],
-        'assistMePings' => ['🆘', 'Bantu aku'],
-        'enemyMissingPings' => ['❓', 'Musuh hilang'],
-        'needVisionPings' => ['👁️', 'Butuh vision'],
-        'commandPings' => ['🚩', 'Perintah'],
+        'getBackPings' => ['get-back.webp', 'Mundur'],
+        'onMyWayPings' => ['on-my-way.webp', 'Menuju'],
+        'assistMePings' => ['assist-me.webp', 'Bantu aku'],
+        'enemyMissingPings' => ['enemy-missing.webp', 'Musuh hilang'],
+        'needVisionPings' => ['need-vision.webp', 'Butuh vision'],
+        'commandPings' => ['caution.png', 'Caution'],
+        'pushPings' => ['push.png', 'Push'],
+        'enemyVisionPings' => ['enemy-vision.png', 'Enemy vision'],
     ];
 
     public function __construct(private readonly DataDragonService $ddragon) {}
@@ -122,7 +124,7 @@ final class ParticipantDetails
         }
 
         return array_map(
-            fn (string $key, array $meta) => ['emoji' => $meta[0], 'label' => $meta[1], 'count' => (int) ($p->pings[$key] ?? 0)],
+            fn (string $key, array $meta) => ['icon' => asset('images/pings/'.$meta[0]), 'label' => $meta[1], 'count' => (int) ($p->pings[$key] ?? 0)],
             array_keys(self::PINGS),
             array_values(self::PINGS),
         );

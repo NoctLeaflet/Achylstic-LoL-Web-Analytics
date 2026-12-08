@@ -440,7 +440,8 @@ class DataDragonService
     }
 
     /**
-     * Items bought on Summoner's Rift, by id. "description" is Riot's own markup
+     * Items bought on Summoner's Rift, by id, plus the ones such an item turns into by itself
+     * (Muramana, Seraph's Embrace, ...): those have "from" = the item that was bought. "description" is Riot's own markup
      * (see ItemText); "finished" is a big item with nothing left to buy from it.
      * Empty when Data Dragon cannot be reached.
      *
@@ -448,12 +449,17 @@ class DataDragonService
      */
     public function learnItems(): array
     {
-        return $this->staticData('learn-items', function () {
+        return $this->staticData('learn-items-v2', function () {
             $items = $this->localized('item')['data'] ?? [];
             $result = [];
 
             foreach ($items as $id => $item) {
-                if (! ($item['gold']['purchasable'] ?? false) || ! ($item['maps']['11'] ?? false) || ($item['name'] ?? '') === '') {
+                // The bought item an upgrade comes from; transforming items are never in the shop themselves.
+                $source = ! ($item['gold']['purchasable'] ?? false) ? ($items[$item['specialRecipe'] ?? 0] ?? null) : null;
+                $transforms = $source !== null && ($source['gold']['purchasable'] ?? false) && ($source['maps']['11'] ?? false)
+                    && (int) ($source['depth'] ?? 1) >= 2;
+
+                if ((! ($item['gold']['purchasable'] ?? false) && ! $transforms) || ! ($item['maps']['11'] ?? false) || ($item['name'] ?? '') === '') {
                     continue;
                 }
 
@@ -471,11 +477,11 @@ class DataDragonService
                     'gold' => $gold,
                     'base' => (int) ($item['gold']['base'] ?? 0),
                     'sell' => (int) ($item['gold']['sell'] ?? 0),
-                    'from' => array_map('intval', $item['from'] ?? []),
+                    'from' => array_map('intval', $transforms ? [$item['specialRecipe']] : ($item['from'] ?? [])),
                     'into' => array_map('intval', $item['into'] ?? []),
                     'tags' => $tags,
                     'boots' => $boots && $upgraded,
-                    'finished' => ! $boots && $upgraded && $gold >= 2000 && $buyable === [] && ! in_array('Consumable', $tags, true),
+                    'finished' => ! $boots && ($upgraded || $transforms) && $gold >= 2000 && $buyable === [] && ! in_array('Consumable', $tags, true),
                 ];
             }
 

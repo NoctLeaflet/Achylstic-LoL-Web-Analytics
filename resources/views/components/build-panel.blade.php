@@ -29,6 +29,10 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
+            @if ($participant['player'])
+                <a href="{{ route('players.show', $participant['player']) }}"
+                   class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white">Profil</a>
+            @endif
             @if ($hasMatchup)
                 <button type="button" @click="openMatchup('{{ $participant['position'] }}', $event)"
                         class="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-300 hover:bg-sky-500/20">
@@ -51,45 +55,53 @@
         $signed = fn (int $n) => ($n > 0 ? '+' : '').number_format($n, 0, ',', '.');
         $tone = fn (int $n) => $n > 0 ? 'text-emerald-300' : ($n < 0 ? 'text-rose-300' : 'text-slate-300');
     @endphp
-    <div class="mt-5 grid gap-2.5 sm:grid-cols-3">
-        <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Laning phase">
-            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">⚔️ Laning phase <span class="font-medium normal-case text-slate-500">(menit {{ \App\Services\Stats\ParticipantDetails::LANING_MINUTE }})</span></h3>
-            @if ($laning)
+    @php
+        $card = 'rounded-xl border border-slate-800 bg-slate-950/50 p-3';
+        $title = 'text-xs font-bold uppercase tracking-wide text-slate-300';
+        $missing = array_keys(array_filter(['Laning phase' => ! $laning, 'Wards' => ! $details['wards']]));
+    @endphp
+    {{-- Only the blocks that have data, stretched over the full width. --}}
+    <div class="mt-4 flex flex-wrap gap-2.5">
+        @if ($laning)
+            <section class="{{ $card }} min-w-64 flex-[4]" aria-label="Laning phase">
+                <h3 class="{{ $title }}">⚔️ Laning phase <span class="font-medium normal-case text-slate-500">(menit {{ \App\Services\Stats\ParticipantDetails::LANING_MINUTE }}, lawan {{ $laning['opponent'] }})</span></h3>
                 <div class="mt-2 grid grid-cols-4 gap-1 text-center">
                     @foreach ([['cs', 'CS diff'], ['gold', 'Gold diff'], ['xp', 'XP diff'], ['level', 'Level diff']] as [$key, $label])
                         <div><b class="block text-base tabular-nums {{ $tone($laning[$key]) }}">{{ $signed($laning[$key]) }}</b><small class="text-[10.5px] text-slate-500">{{ $label }}</small></div>
                     @endforeach
                 </div>
-                <p class="mt-1.5 text-[11px] text-slate-500">Lawan: {{ $laning['opponent'] }}</p>
-            @else
-                <p class="mt-2 text-xs text-slate-500">Tidak ada lawan lane atau timeline belum tersedia.</p>
-            @endif
-        </section>
+            </section>
+        @endif
 
-        <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Wards">
-            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">👁️ Wards</h3>
-            @if ($details['wards'])
-                <div class="mt-2 grid grid-cols-3 gap-1 text-center">
-                    @foreach ([['placed', 'dipasang'], ['killed', 'dihancurkan'], ['control', 'control ward']] as [$key, $label])
-                        <div><b class="block text-base tabular-nums text-white">{{ $details['wards'][$key] }}</b><small class="text-[10.5px] text-slate-500">{{ $label }}</small></div>
-                    @endforeach
-                </div>
-            @else
-                <p class="mt-2 text-xs text-slate-500">Belum tersedia untuk match ini.</p>
-            @endif
-        </section>
-
-        <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Statistik per menit">
-            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">📊 Per menit</h3>
+        <section class="{{ $card }} min-w-64 flex-[4]" aria-label="Statistik per menit">
+            <h3 class="{{ $title }}">📊 Per menit</h3>
             <div class="mt-2 grid grid-cols-4 gap-1 text-center">
                 @foreach ([['cs', 'CS/m'], ['vision', 'VS/m'], ['damage', 'DMG/m'], ['gold', 'Gold/m']] as [$key, $label])
                     <div><b class="block text-base tabular-nums text-white">{{ number_format($details['global'][$key], $details['global'][$key] >= 100 ? 0 : 1, ',', '.') }}</b><small class="text-[10.5px] text-slate-500">{{ $label }}</small></div>
                 @endforeach
             </div>
         </section>
+
+        @if ($details['wards'])
+            <section class="{{ $card }} min-w-52 flex-[3]" aria-label="Wards">
+                <h3 class="{{ $title }}">👁️ Wards</h3>
+                <div class="mt-2 grid grid-cols-3 gap-1 text-center">
+                    @foreach ([['placed', 'dipasang'], ['killed', 'dihancurkan'], ['control', 'control ward']] as [$key, $label])
+                        <div><b class="block text-base tabular-nums text-white">{{ $details['wards'][$key] }}</b><small class="text-[10.5px] text-slate-500">{{ $label }}</small></div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </div>
+    @if ($missing !== [])
+        <p class="mt-1.5 text-[11px] text-slate-500">Belum tersedia untuk match ini. <span class="text-slate-600">({{ implode(', ', $missing) }})</span></p>
+    @endif
+
+    {{-- Left: what was bought, levelled and cast. Right: the runes and pings. --}}
+    <div class="mt-3 grid items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+    <div class="min-w-0 space-y-2.5">
     {{-- Items --}}
-    <section class="mt-5" aria-label="Urutan item">
+    <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Urutan item">
         <h3 class="mb-2 text-sm font-semibold text-white">Item</h3>
 
         @if (! $build['has_timeline'])
@@ -121,7 +133,7 @@
 
     {{-- Skill order --}}
     @if ($skills)
-        <section class="mt-6" aria-label="Urutan skill">
+        <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Urutan skill">
             <h3 class="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
                 Urutan skill
                 <span class="flex items-center gap-1 text-xs font-medium text-slate-500">
@@ -135,16 +147,16 @@
             </h3>
 
             <div class="overflow-x-auto">
-                <table class="border-separate border-spacing-0.5 text-[11px]">
+                <table class="w-full border-separate border-spacing-0.5 text-[11px]">
                     @foreach ($skillColors as $key => $color)
                         <tr>
-                            <th scope="row" class="pr-2 text-left font-semibold {{ $skillText[$key] }}">{{ $key }}</th>
+                            <th scope="row" class="w-4 pr-2 text-left font-semibold {{ $skillText[$key] }}">{{ $key }}</th>
                             @for ($level = 1; $level <= $skills['levels']; $level++)
                                 @php
                                     $taken = in_array($level, $skills['grid'][$key], true);
                                 @endphp
                                 <td @class([
-                                    'size-5 rounded text-center font-semibold tabular-nums',
+                                    'h-5 min-w-5 rounded text-center font-semibold tabular-nums',
                                     $color.' text-white' => $taken,
                                     'bg-slate-800/70' => ! $taken,
                                 ])>{{ $taken ? $level : '' }}</td>
@@ -156,64 +168,52 @@
         </section>
     @endif
 
-    {{-- Casts per ability and pings --}}
-    @if ($details['spells'] || $details['pings'])
-        <div class="mt-6 grid gap-2.5 sm:grid-cols-[1.3fr_1fr]">
-            @if ($details['spells'])
-                <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Spell casted">
-                    <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">✨ Spell casted</h3>
-                    <div class="mt-2 grid grid-cols-6 gap-1.5">
-                        @foreach ($details['spells'] as $spell)
-                            <div @class(['text-center', 'border-l border-slate-800 pl-1.5' => $spell['key'] === 'D'])>
-                                @if ($spell['icon'])
-                                    <img src="{{ $spell['icon'] }}" alt="{{ $spell['name'] }}" title="{{ $spell['name'] }}" loading="lazy" class="mx-auto size-9 rounded-md bg-slate-800">
-                                @else
-                                    <span class="mx-auto grid size-9 place-items-center rounded-md bg-slate-800 text-xs font-bold text-slate-300">{{ $spell['key'] }}</span>
-                                @endif
-                                <b class="mt-1 block text-sm tabular-nums text-white">{{ $spell['count'] }}</b>
-                                <small class="text-[10.5px] text-slate-500">{{ $spell['key'] }}</small>
-                            </div>
-                        @endforeach
+    {{-- Casts per ability --}}
+    @if ($details['spells'])
+        <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Spell casted">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">✨ Spell casted</h3>
+            <div class="mt-2 grid grid-cols-6 gap-1.5">
+                @foreach ($details['spells'] as $spell)
+                    <div @class(['text-center', 'border-l border-slate-800 pl-1.5' => $spell['key'] === 'D'])>
+                        @if ($spell['icon'])
+                            <img src="{{ $spell['icon'] }}" alt="{{ $spell['name'] }}" title="{{ $spell['name'] }}" loading="lazy" class="mx-auto size-9 rounded-md bg-slate-800">
+                        @else
+                            <span class="mx-auto grid size-9 place-items-center rounded-md bg-slate-800 text-xs font-bold text-slate-300">{{ $spell['key'] }}</span>
+                        @endif
+                        <b class="mt-1 block text-sm tabular-nums text-white">{{ $spell['count'] }}</b>
+                        <small class="text-[10.5px] text-slate-500">{{ $spell['key'] }}</small>
                     </div>
-                </section>
-            @endif
-            @if ($details['pings'])
-                <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Pings">
-                    <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">📍 Pings</h3>
-                    <div class="mt-2 grid grid-cols-3 gap-x-1 gap-y-2 text-center">
-                        @foreach ($details['pings'] as $ping)
-                            <div title="{{ $ping['label'] }}"><span class="text-lg" aria-hidden="true">{{ $ping['emoji'] }}</span><b class="block text-sm tabular-nums text-white">{{ $ping['count'] }}</b><small class="block truncate text-[10.5px] text-slate-500">{{ $ping['label'] }}</small></div>
-                        @endforeach
-                    </div>
-                </section>
-            @endif
-        </div>
+                @endforeach
+            </div>
+        </section>
     @endif
+    </div>
+
+    <div class="min-w-0 space-y-2.5">
     {{-- Runes --}}
-    <section class="mt-6" aria-label="Rune">
+    <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Rune">
         <h3 class="mb-2 text-sm font-semibold text-white">Rune</h3>
 
         @if ($runes === null)
             <p class="text-sm text-slate-500">Data rune tidak tersedia untuk match ini.</p>
         @else
-            <div class="grid gap-6 sm:grid-cols-3">
+            <div class="grid grid-cols-2 gap-2">
                 @foreach (['primary' => 'Utama', 'secondary' => 'Sekunder'] as $slot => $label)
                     <div>
                         @if ($runes[$slot])
-                            <p class="mb-2 flex items-center justify-center gap-2 text-sm font-medium text-slate-300">
-                                <img src="{{ $runes[$slot]['icon'] }}" alt="" class="size-5" loading="lazy">
+                            <p class="mb-2 flex items-center justify-center gap-1.5 text-xs font-medium text-slate-300" title="Rune {{ strtolower($label) }}">
+                                <img src="{{ $runes[$slot]['icon'] }}" alt="" class="size-4" loading="lazy">
                                 {{ $runes[$slot]['name'] }}
-                                <span class="text-xs text-slate-500">({{ $label }})</span>
                             </p>
                             <div class="space-y-1.5">
                                 @foreach ($runes[$slot]['rows'] as $row)
-                                    <div class="flex items-center justify-center gap-2">
+                                    <div class="flex items-center justify-center gap-1.5">
                                         @foreach ($row as $rune)
                                             <img src="{{ $rune['icon'] }}" alt="{{ $rune['name'] }}" title="{{ $rune['name'] }}" loading="lazy"
                                                  @class([
                                                      'rounded-full bg-slate-800',
-                                                     'size-11' => $slot === 'primary' && $loop->parent->first,
-                                                     'size-8' => ! ($slot === 'primary' && $loop->parent->first),
+                                                     'size-9' => $slot === 'primary' && $loop->parent->first,
+                                                     'size-7' => ! ($slot === 'primary' && $loop->parent->first),
                                                      'ring-2 ring-amber-400' => $rune['selected'],
                                                      'opacity-30 grayscale' => ! $rune['selected'],
                                                  ])>
@@ -226,21 +226,31 @@
                         @endif
                     </div>
                 @endforeach
-
-                <div>
-                    <p class="mb-2 text-center text-sm font-medium text-slate-300">Rune shard</p>
-                    <ul class="space-y-1.5">
-                        @foreach ($runes['shards'] as $shard)
-                            <li class="flex items-center justify-center gap-2 text-sm text-slate-300">
-                                @if ($shard['icon'])
-                                    <img src="{{ $shard['icon'] }}" alt="" class="size-6 rounded-full bg-slate-800 ring-2 ring-amber-400" loading="lazy">
-                                @endif
-                                {{ $shard['name'] }}
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
             </div>
+
+            <p class="sr-only">Rune shard</p>
+            <ul class="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1.5 border-t border-slate-800 pt-2.5">
+                @foreach ($runes['shards'] as $shard)
+                    <li class="flex items-center gap-1.5 text-xs text-slate-300">
+                        @if ($shard['icon'])
+                            <img src="{{ $shard['icon'] }}" alt="" class="size-5 rounded-full bg-slate-800 ring-2 ring-amber-400" loading="lazy">
+                        @endif
+                        {{ $shard['name'] }}
+                    </li>
+                @endforeach
+            </ul>
         @endif
     </section>
+    @if ($details['pings'])
+        <section class="rounded-xl border border-slate-800 bg-slate-950/50 p-3" aria-label="Pings">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">📍 Pings</h3>
+            <div class="mt-2 grid grid-cols-4 gap-x-1 gap-y-2 text-center">
+                @foreach ($details['pings'] as $ping)
+                    <div title="{{ $ping['label'] }}"><img src="{{ $ping['icon'] }}" alt="" loading="lazy" class="mx-auto size-7 object-contain"><b class="block text-sm tabular-nums text-white">{{ $ping['count'] }}</b><small class="block truncate text-[10.5px] text-slate-500">{{ $ping['label'] }}</small></div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+    </div>
+    </div>
 </div>

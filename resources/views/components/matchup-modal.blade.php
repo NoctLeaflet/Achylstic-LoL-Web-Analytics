@@ -14,6 +14,8 @@
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
      @keydown.escape.window="if (matchup !== null) closeMatchup()"
+     @keydown.arrow-right.window="if (matchup !== null) { const all = @js(array_column($matchups, 'position')); matchup = all[(all.indexOf(matchup) + 1) % all.length] }"
+     @keydown.arrow-left.window="if (matchup !== null) { const all = @js(array_column($matchups, 'position')); matchup = all[(all.indexOf(matchup) + all.length - 1) % all.length] }"
      @click.self="closeMatchup()"
      class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/80 backdrop-blur-sm sm:items-center sm:p-6"
      role="dialog" aria-modal="true" aria-labelledby="matchup-title">
@@ -43,7 +45,11 @@
                             @click="matchup = '{{ $matchup['position'] }}'"
                             :aria-selected="matchup === '{{ $matchup['position'] }}'"
                             :class="matchup === '{{ $matchup['position'] }}' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'"
-                            class="shrink-0 rounded-md px-3 py-1.5 text-sm font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-sky-400">
+                            class="flex shrink-0 flex-col items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-sky-400">
+                        <span class="flex -space-x-1.5" aria-hidden="true">
+                            <x-champion-icon :name="$matchup['blue']['champion_name']" :id="$matchup['blue']['champion_id']" size="size-6" class="!rounded-full !ring-sky-400" />
+                            <x-champion-icon :name="$matchup['red']['champion_name']" :id="$matchup['red']['champion_id']" size="size-6" class="!rounded-full !ring-rose-400" />
+                        </span>
                         {{ $matchup['label'] }}
                     </button>
                 @endforeach
@@ -66,7 +72,7 @@
                             <div @class(['flex min-w-0 items-center gap-3', 'flex-row-reverse text-right' => $side === 'red'])>
                                 <x-champion-icon :name="$player['champion_name']" :id="$player['champion_id']" size="size-12 sm:size-14" />
                                 <div class="min-w-0">
-                                    <p class="truncate text-sm font-semibold text-white sm:text-base">{{ $player['name'] }}</p>
+                                    <p class="break-words text-sm font-semibold leading-tight text-white sm:text-base">{{ $player['name'] }}</p>
                                     <p class="truncate text-xs text-slate-400">{{ $player['champion_name'] }}</p>
                                     <p @class(['mt-0.5 flex flex-wrap items-center gap-1 text-xs', 'justify-end' => $side === 'red'])>
                                         <span @class([
@@ -108,7 +114,10 @@
                     {{-- The real numbers, the better value of each pair highlighted --}}
                     <div class="mt-4 overflow-hidden rounded-xl border border-slate-800">
                         @foreach ($matchup['rows'] as $row)
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-slate-800/70 px-4 py-2 text-sm last:border-0">
+                            <div class="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-slate-800/70 px-4 py-2 text-sm last:border-0">
+                                {{-- Bars grow from the middle: each side against the better of the two. --}}
+                                <span class="absolute bottom-0 right-1/2 h-0.5 bg-sky-400/70" style="width: {{ ($matchup['radar']['datasets'][0]['values'][$loop->index] ?? 0) / 2 }}%" aria-hidden="true"></span>
+                                <span class="absolute bottom-0 left-1/2 h-0.5 bg-rose-400/70" style="width: {{ ($matchup['radar']['datasets'][1]['values'][$loop->index] ?? 0) / 2 }}%" aria-hidden="true"></span>
                                 <span @class([
                                     'text-right tabular-nums',
                                     'font-semibold text-sky-300' => $row['winner'] === 'blue',

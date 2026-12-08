@@ -8,6 +8,7 @@ use App\Models\LiveGame;
 use App\Models\Member;
 use App\Models\Player;
 use App\Services\Betting\Bets;
+use App\Services\Betting\Odds;
 use App\Services\Wallet\Wallet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -65,20 +66,92 @@ class BetTest extends TestCase
         return $match;
     }
 
-    public function test_the_pairing_arithmetic(): void
+    /** Gives the friend a recent record, which the odds are made from. */
+    private function record(Player $friend, int $wins, int $losses): void
     {
-        // Nobody on the other side: the system plays opponent up to the cover, the rest is unmatched.
-        $this->assertSame(['matched' => 500, 'system' => 500, 'win_ratio' => 0.5, 'lose_ratio' => 0.0], Bets::match(1000, 0, 500));
-        // Both sides, the lighter one is topped up by the system.
-        $pairing = Bets::match(1200, 480, 500);
-        $this->assertSame(980, $pairing['matched']);
-        $this->assertSame(500, $pairing['system']);
-        $this->assertEqualsWithDelta(980 / 1200, $pairing['win_ratio'], 0.0001);
-        $this->assertSame(1.0, $pairing['lose_ratio']);
-        // Equal sides need no system; a small lone bet is fully covered.
-        $this->assertSame(0, Bets::match(300, 300, 500)['system']);
-        $this->assertSame(1.0, Bets::match(100, 0, 500)['win_ratio']);
-        $this->assertSame(0, Bets::match(0, 0, 500)['matched']);
+        foreach (range(1, $wins + $losses) as $i) {
+            $this->addGame($friend, ['win' => $i <= $wins], startedAt: now()->subDays($i));
+        }
+    }
+
+    public function test_odds_follow_the_recent_winrate_within_their_limits(): void
+    {
+        $this->assertSame(1.9, Odds::price(0.5));
+        $this->assertSame(1.2, Odds::price(0.9));
+        $this->assertSame(4.0, Odds::price(0.1));
+
+        // 13 wins in 20: (13 + 5) / 30 = 60%.
+        $friend = $this->makePlayer('Budi');
+        $this->record($friend, 13, 7);
+        $chance = app(Odds::class)->chance([$friend->id]);
+
+        $this->assertEqualsWithDelta(0.6, $chance, 0.0001);
+        $this->assertSame([1.58, 2.38], [Odds::price($chance), Odds::price(1 - $chance)]);
+        // A friend without games is a coin flip; against Budi the other side is the underdog.
+        $new = $this->makePlayer('Baru');
+        $this->assertEqualsWithDelta(0.5, app(Odds::class)->chance([$new->id]), 0.0001);
+        $this->assertGreaterThan(0.5, app(Odds::class)->chance([$friend->id], [$new->id]));
+    }
+
+    public function test_the_odds_are_locked_when_the_bet_is_placed(): void
+    {
+        $friend = $this->makePlayer('Budi');
+        $this->record($friend, 13, 7);
+        $live = $this->live($friend);
+        $member = $this->member();
+
+        $this->bet($member, $live, 'lose', 100);
+        $this->assertSame(2.38, Bet::first()->odds);
+
+        $this->travel(7)->minutes();
+        $this->finish($friend, win: false);
+        app(Bets::class)->settle();
+
+        $this->assertSame(238, Bet::first()->payout);
+        $this->assertSame(1138, $member->fresh()->coins);
+    }
+
+    public function test_friends_in_the_same_game_share_one_market(): void
+    {
+        $ridho = $this->makePlayer('Ridho');
+        $viktor = $this->makePlayer('Viktor');
+        $team = [['puuid' => $ridho->puuid, 'team_id' => 100, 'champion_id' => 1, 'riot_id' => 'Teman#SG2', 'spells' => [], 'perks' => []], ['puuid' => $viktor->puuid, 'team_id' => 100, 'champion_id' => 1, 'riot_id' => 'Teman#SG2', 'spells' => [], 'perks' => []]];
+        $first = $this->live($ridho, participants: $team);
+        $second = $this->live($viktor, participants: $team);
+
+        $this->bet($this->member('satu'), $first, 'win', 300)->assertSessionHas('bet_status');
+        $this->bet($this->member('dua'), $second, 'lose', 100)->assertSessionHas('bet_status');
+
+        // Both bets sit in one pool, stored against the same friend.
+        $this->assertSame([$ridho->id, $ridho->id], Bet::orderBy('id')->pluck('player_id')->all());
+
+        $games = app(Bets::class)->panel(null)['games'];
+        $this->assertCount(1, $games);
+        $this->assertSame([300, 100], [$games[0]['win'], $games[0]['lose']]);
+
+        $this->actingAs($this->member('tiga'), 'member')->get('/live')->assertOk()
+            ->assertSeeInOrder(['Ridho', 'Viktor', 'Tebak MENANG']);
+    }
+
+    public function test_friends_on_opposite_teams_share_one_market_with_mirrored_sides(): void
+    {
+        $ridho = $this->makePlayer('Ridho');
+        $viktor = $this->makePlayer('Viktor');
+        $teams = [['puuid' => $ridho->puuid, 'team_id' => 100, 'champion_id' => 1, 'riot_id' => 'Teman#SG2', 'spells' => [], 'perks' => []], ['puuid' => $viktor->puuid, 'team_id' => 200, 'champion_id' => 1, 'riot_id' => 'Teman#SG2', 'spells' => [], 'perks' => []]];
+        $this->live($ridho, participants: $teams);
+        $other = $this->live($viktor, participants: $teams);
+
+        // "Viktor wins" is the same as "Ridho loses".
+        $this->bet($this->member('satu'), $other, 'win', 200)->assertSessionHas('bet_status');
+
+        $this->assertSame([$ridho->id, 'lose'], [Bet::first()->player_id, Bet::first()->side]);
+
+        $games = app(Bets::class)->panel(null)['games'];
+        $this->assertCount(1, $games);
+        $this->assertSame(200, $games[0]['lose']);
+
+        $this->actingAs($this->member('dua'), 'member')->get('/live')->assertOk()
+            ->assertSee('Tebak Ridho MENANG')->assertSee('Tebak Viktor MENANG');
     }
 
     public function test_placing_a_bet_takes_the_stake_and_records_the_ledger(): void
@@ -125,29 +198,23 @@ class BetTest extends TestCase
         $this->post('/taruhan', ['live_game' => $live->id, 'side' => 'win', 'stake' => 100])->assertRedirect(route('member.login'));
     }
 
-    public function test_a_lone_bettor_is_matched_by_the_system_and_the_rest_comes_back(): void
+    public function test_a_lone_bettor_plays_the_system_with_the_whole_stake_and_no_limit(): void
     {
         $friend = $this->makePlayer('Budi');
         $live = $this->live($friend);
-        $member = $this->member(coins: 1500);
+        $member = $this->member(coins: 90000);
 
-        $this->bet($member, $live, 'win', 1000);
-        $this->assertSame(500, $member->fresh()->coins);
-
+        $this->bet($member, $live, 'win', 90000)->assertSessionHasNoErrors();
         $this->travel(7)->minutes();
         app(Bets::class)->lockDue();
 
         $bet = Bet::first();
         $this->assertSame(Bet::LOCKED, $bet->status);
-        $this->assertSame(500, $bet->matched);
-        $this->assertSame(1000, $member->fresh()->coins);
-
-        // Locking twice changes nothing.
-        app(Bets::class)->lockDue();
-        $this->assertSame(1000, $member->fresh()->coins);
+        $this->assertSame(90000, $bet->matched);
+        $this->assertSame(0, $member->fresh()->coins);
     }
 
-    public function test_a_won_bet_pays_twice_the_matched_part(): void
+    public function test_a_won_bet_pays_stake_times_odds_once(): void
     {
         $friend = $this->makePlayer('Budi');
         $live = $this->live($friend);
@@ -160,15 +227,14 @@ class BetTest extends TestCase
 
         $bet = Bet::first();
         $this->assertSame('won', $bet->outcome);
-        $this->assertSame(1000, $bet->payout);
-        // 1500 - 1000 stake + 500 unmatched back + 1000 payout = 2000: a profit of 500.
-        $this->assertSame(2000, $member->fresh()->coins);
+        $this->assertSame(1900, $bet->payout);
+        $this->assertSame(2400, $member->fresh()->coins);
 
         $this->artisan('bets:settle');
-        $this->assertSame(2000, $member->fresh()->coins);
+        $this->assertSame(2400, $member->fresh()->coins);
     }
 
-    public function test_a_lost_bet_keeps_only_the_unmatched_part(): void
+    public function test_a_lost_bet_loses_the_stake(): void
     {
         $friend = $this->makePlayer('Budi');
         $live = $this->live($friend);
@@ -180,25 +246,25 @@ class BetTest extends TestCase
         app(Bets::class)->settle();
 
         $this->assertSame('lost', Bet::first()->outcome);
-        $this->assertSame(1000, $member->fresh()->coins);
+        $this->assertSame(500, $member->fresh()->coins);
     }
 
-    public function test_two_sides_are_paired_and_the_winner_side_is_paid_by_the_loser_side(): void
+    public function test_one_side_does_not_change_what_the_other_side_gets(): void
     {
         $friend = $this->makePlayer('Budi');
         $live = $this->live($friend);
-        $dewi = $this->member('dewi', coins: 1000);
+        $dewi = $this->member('dewi', coins: 3000);
         $siti = $this->member('siti', coins: 1000);
-        $this->bet($dewi, $live, 'win', 800);
-        $this->bet($siti, $live, 'lose', 300);
+        $this->bet($dewi, $live, 'win', 3000);
+        $this->bet($siti, $live, 'lose', 100);
         $this->travel(7)->minutes();
 
-        $this->finish($friend, win: true);
+        $this->finish($friend, win: false);
         app(Bets::class)->settle();
 
-        // lose side 300 + system 500 = 800 matched on both sides.
-        $this->assertSame(1000 + 800, $dewi->fresh()->coins);
-        $this->assertSame(700, $siti->fresh()->coins);
+        // Siti gets 1.9x of 100, not Dewi's 3000.
+        $this->assertSame(1090, $siti->fresh()->coins);
+        $this->assertSame(0, $dewi->fresh()->coins);
     }
 
     public function test_a_remake_and_a_missing_match_refund_the_matched_part(): void
@@ -286,6 +352,19 @@ class BetTest extends TestCase
         $this->get('/live')->assertSee('Taruhanmu: Budi menang');
     }
 
+    public function test_the_popup_explains_odds_and_rules_even_without_running_games(): void
+    {
+        $this->actingAs($this->member(), 'member');
+
+        $this->get('/live')->assertOk()
+            ->assertSee('Cara main')
+            ->assertSee('Apa itu odds?')
+            ->assertSee('1,90x')
+            ->assertSee('Odds paling kecil 1,20x, paling besar 4,00x')
+            ->assertSee('menit ke-<b>8</b>', false)
+            ->assertSee('menang <b>+300</b>, kalah <b>+100</b>', false);
+    }
+
     public function test_the_button_is_grey_without_running_games(): void
     {
         $this->actingAs($this->member(), 'member');
@@ -305,6 +384,6 @@ class BetTest extends TestCase
 
         $ranking = app(Bets::class)->ranking($dewi);
 
-        $this->assertSame([['name' => 'Dewi', 'net' => 100, 'me' => true]], $ranking);
+        $this->assertSame([['name' => 'Dewi', 'net' => 90, 'me' => true]], $ranking);
     }
 }

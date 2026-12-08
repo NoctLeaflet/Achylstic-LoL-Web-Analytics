@@ -118,7 +118,11 @@
                         @endif
                     </button>
                 </div>
-                <x-queue-toggle :queue="$queue" :options="$queueOptions" all />
+                {{-- Mode filter on the left, the player's tags on the right --}}
+                <div class="flex w-full flex-wrap items-center justify-between gap-3">
+                    <x-queue-toggle :queue="$queue" :options="$queueOptions" all />
+                    <x-player-tags :tags="$tags" />
+                </div>
             </div>
         </div>
     </div>

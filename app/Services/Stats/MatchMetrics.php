@@ -55,6 +55,7 @@ final class MatchMetrics
                     'champion_id' => $entry['champion_id'],
                     'champion_name' => $entry['champion_name'],
                     'team' => $team['team_id'] === 100 ? 'blue' : 'red',
+                    'position' => $entry['position'] ?? '',
                     'color' => $colors[$index % count($colors)],
                     'series' => array_map(fn (string $key) => $series[$key] ?? [], array_keys(self::METRICS)),
                     'levels' => $this->levels($series, $entry['id'], $byId),
