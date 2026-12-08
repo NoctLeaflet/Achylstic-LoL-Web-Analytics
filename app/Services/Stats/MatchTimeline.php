@@ -226,6 +226,9 @@ final class MatchTimeline
      */
     private function objective(array $event, array $players): array
     {
+        // Killer 0 on a building means the minions took it; the short old form has no killer at all.
+        $minions = isset($event[4]) && (int) $event[4] === 0 && str_ends_with((string) ($event[2] ?? ''), '_BUILDING');
+
         [$seconds, $team, $kind, $detail, $killer, $x, $y, $lane] = $event + [0, 0, '', '', 0, 0, 0, ''];
         [$type, $icon, $label] = self::OBJECTIVES[$kind] ?? ['monster', 'grub', ucfirst(strtolower(str_replace('_', ' ', (string) $kind)))];
 
@@ -242,6 +245,7 @@ final class MatchTimeline
         return $this->event((int) $seconds, (int) $team, $type, self::icon($icon, (int) $team), $label, [
             'kind' => (string) $kind,
             'actor' => isset($players[$killer]) ? (int) $killer : 0,
+            'minions' => $minions,
             'spot' => $x > 0 || $y > 0 ? $this->spot((int) $x, (int) $y) : null,
         ]);
     }
@@ -265,6 +269,7 @@ final class MatchTimeline
             'assists' => [],
             'spot' => null,
             'first' => false,
+            'minions' => false,
         ], $extra);
     }
 

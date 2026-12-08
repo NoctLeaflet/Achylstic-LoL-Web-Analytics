@@ -124,6 +124,23 @@ class MatchDetailsTest extends TestCase
             ->assertSee('Damage vs Gold');
     }
 
+    public function test_the_timeline_says_who_took_each_objective(): void
+    {
+        $match = app(MatchService::class)->store($this->payload());
+        app(MatchService::class)->storeTimeline($match, RiotFixtures::timeline('SG2_1001', [], [
+            ['type' => 'ELITE_MONSTER_KILL', 'timestamp' => 600000, 'killerTeamId' => 100, 'killerId' => 2, 'monsterType' => 'DRAGON', 'monsterSubType' => 'FIRE_DRAGON'],
+            ['type' => 'BUILDING_KILL', 'timestamp' => 700000, 'teamId' => 200, 'killerId' => 3, 'buildingType' => 'TOWER_BUILDING', 'laneType' => 'MID_LANE'],
+            ['type' => 'BUILDING_KILL', 'timestamp' => 900000, 'teamId' => 200, 'killerId' => 0, 'buildingType' => 'TOWER_BUILDING', 'laneType' => 'TOP_LANE'],
+        ]));
+
+        $this->get('/matches/SG2_1001')->assertOk()
+            ->assertSee('di-kill')
+            ->assertSee('Infernal Drake oleh ')
+            ->assertSee('Mid Turret oleh ')
+            ->assertSee('dihancurkan minion')
+            ->assertSee('Top Turret oleh minion');
+    }
+
     public function test_monsters_stored_without_a_location_are_drawn_at_their_pit(): void
     {
         $match = app(MatchService::class)->store($this->payload());

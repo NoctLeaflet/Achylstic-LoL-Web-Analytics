@@ -86,7 +86,8 @@ export function registerTimeline(Alpine) {
             }
 
             const angle = (index / event.ids.length) * 2 * Math.PI;
-            const radius = event.ids.length > 1 ? 4.5 : 3;
+            // Objectives have a logo of their own, so whoever took it stands clear of it.
+            const radius = event.type !== 'kill' ? 8 : event.ids.length > 1 ? 4.5 : 3;
 
             return [centre[0] + Math.cos(angle) * radius, centre[1] + Math.sin(angle) * radius];
         },

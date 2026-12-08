@@ -43,6 +43,13 @@
     }
     $stripHeight = max(1, ...array_values($stacks ?: [1])) * 1.25;
 
+    // "Infernal Drake oleh Raka", for the tooltips on the map and under the chart.
+    $by = fn (array $event) => $event['label'].match (true) {
+        isset($players[$event['actor']]) => ' oleh '.$players[$event['actor']]['name'],
+        $event['minions'] => ' oleh minion',
+        default => '',
+    };
+
     $ring = [100 => '!ring-sky-400', 200 => '!ring-rose-400'];
     $text = [100 => 'text-sky-300', 200 => 'text-rose-300'];
 @endphp
@@ -94,7 +101,7 @@
                         @continue($event['spot'] === null)
                         <button type="button" x-show="onMap({{ $index }})" x-cloak @click="pick({{ $index }})"
                                 class="absolute z-10 -translate-x-1/2 -translate-y-1/2" style="left: {{ $event['spot'][0] }}%; top: {{ $event['spot'][1] }}%"
-                                title="{{ $mmss($event['seconds']) }} · {{ $event['type'] === 'kill' ? ($players[$event['actor']]['name'] ?? 'Eksekusi').' membunuh '.($players[$event['victim']]['name'] ?? '') : $event['label'] }}">
+                                title="{{ $mmss($event['seconds']) }} · {{ $event['type'] === 'kill' ? ($players[$event['actor']]['name'] ?? 'Eksekusi').' membunuh '.($players[$event['victim']]['name'] ?? '') : $by($event) }}">
                             @if ($event['icon'])
                                 <img src="{{ $event['icon'] }}" alt="{{ $event['label'] }}" class="size-7 object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]">
                             @else
@@ -111,7 +118,7 @@
                     @endforeach
                 </div>
                 @if ($timeline['positions'] === [])
-                    <p class="mt-1 text-center text-[11px] text-slate-500">Posisi champion per menit belum tersimpan untuk match ini, jadi champion hanya muncul di lokasi kejadian yang diketahui. Datanya dilengkapi otomatis.</p>
+                    <p class="mt-1 text-center text-[11px] text-slate-500">Posisi champion per menit dan pelaku objektif belum tersimpan untuk match ini, jadi champion hanya muncul di lokasi kejadian yang diketahui. Datanya dilengkapi otomatis.</p>
                 @endif
             </div>
         @endif
@@ -166,14 +173,24 @@
                             @endif
                         @else
                             <img src="{{ $event['icon'] }}" alt="" class="size-7 object-contain">
-                            <span class="min-w-0 flex-1 truncate">
-                                <span class="font-semibold text-slate-100">{{ $event['label'] }}</span>
-                                <span class="{{ $text[$event['team']] ?? 'text-slate-400' }}">· {{ $event['team'] === 100 ? 'Biru' : 'Merah' }}</span>
+                            <span class="min-w-0 flex-1 leading-tight">
+                                <span class="block truncate">
+                                    <span class="font-semibold text-slate-100">{{ $event['label'] }}</span>
+                                    <span class="{{ $text[$event['team']] ?? 'text-slate-400' }}">· {{ $event['team'] === 100 ? 'Biru' : 'Merah' }}</span>
+                                </span>
+                                {{-- Who took it --}}
                                 @if ($actor)
-                                    <span class="text-slate-500">oleh</span>
-                                    <button type="button" @click.stop="select({{ $actor['id'] }})" class="hover:underline {{ $text[$actor['team']] ?? '' }}">{{ $actor['name'] }}</button>
+                                    <span class="mt-0.5 flex items-center gap-1">
+                                        <span class="text-[10px] text-slate-500">{{ $event['type'] === 'tower' ? 'dihancurkan' : 'di-kill' }}</span>
+                                        <button type="button" @click.stop="select({{ $actor['id'] }})" class="truncate font-semibold hover:underline {{ $text[$actor['team']] ?? '' }}">{{ $actor['name'] }}</button>
+                                    </span>
+                                @elseif ($event['minions'])
+                                    <span class="mt-0.5 block text-[10px] text-slate-500">dihancurkan minion</span>
                                 @endif
                             </span>
+                            @if ($actor)
+                                <x-champion-icon :name="$actor['champion_name']" :id="$actor['champion_id']" size="size-7" class="!rounded-full" />
+                            @endif
                         @endif
                     </div>
                 </li>
@@ -219,7 +236,7 @@
                 <button type="button" @click="pick({{ $mark['index'] }}); scrollFeed({{ $mark['index'] }})"
                         class="absolute -translate-x-1/2 rounded outline-none transition hover:scale-150 focus-visible:ring-2 focus-visible:ring-amber-300"
                         style="left: {{ $at($mark['minute']) }}%; top: {{ $mark['level'] * 1.25 }}rem"
-                        title="{{ $mmss($mark['seconds']) }} · {{ $mark['label'] }} ({{ $mark['team'] === 100 ? 'Biru' : 'Merah' }})">
+                        title="{{ $mmss($mark['seconds']) }} · {{ $by($mark) }} ({{ $mark['team'] === 100 ? 'Biru' : 'Merah' }})">
                     <img src="{{ $mark['icon'] }}" alt="{{ $mark['label'] }}" class="size-5 object-contain">
                 </button>
             @endforeach
