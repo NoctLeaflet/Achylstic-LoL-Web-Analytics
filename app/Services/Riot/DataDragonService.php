@@ -82,19 +82,29 @@ class DataDragonService
         return $file ? $this->asset('champion', "{$file}.png") : null;
     }
 
+    /**
+     * File name of a champion's artwork (splash, loading, tile). Same as the icon name except for
+     * Fiddlesticks: the current art is "FiddleSticks", while "Fiddlesticks" is a leftover from before
+     * the rework (and has no tile at all). The CDN is case sensitive.
+     */
+    private function artFile(string $file): string
+    {
+        return rawurlencode(strcasecmp($file, 'Fiddlesticks') === 0 ? 'FiddleSticks' : $file);
+    }
+
     /** The wide splash art of a champion's base skin. These are not versioned. */
     public function championSplash(?string $championName, ?int $championId = null): ?string
     {
         $file = $championId ? ($this->championFiles()[$championId] ?? null) : null;
         $file ??= $championName;
 
-        return $file ? $this->baseUrl().'/cdn/img/champion/splash/'.rawurlencode($file).'_0.jpg' : null;
+        return $file ? $this->baseUrl().'/cdn/img/champion/splash/'.$this->artFile($file).'_0.jpg' : null;
     }
 
     /** The wide splash art of one skin of a champion (file name such as "Ahri"). Not versioned. */
     public function championSplashSkin(string $file, int $skin = 0): string
     {
-        return $this->baseUrl().'/cdn/img/champion/splash/'.rawurlencode($file).'_'.$skin.'.jpg';
+        return $this->baseUrl().'/cdn/img/champion/splash/'.$this->artFile($file).'_'.$skin.'.jpg';
     }
 
     /** The tall loading-screen art of a champion's base skin. Not versioned either. */
@@ -103,7 +113,7 @@ class DataDragonService
         $file = $championId ? ($this->championFiles()[$championId] ?? null) : null;
         $file ??= $championName;
 
-        return $file ? $this->baseUrl().'/cdn/img/champion/loading/'.rawurlencode($file).'_0.jpg' : null;
+        return $file ? $this->baseUrl().'/cdn/img/champion/loading/'.$this->artFile($file).'_0.jpg' : null;
     }
 
     /**
@@ -275,7 +285,7 @@ class DataDragonService
     /** The square tile of a champion skin. Not versioned. */
     public function championTile(string $file, int $skin = 0): string
     {
-        return $this->baseUrl().'/cdn/img/champion/tiles/'.rawurlencode($file).'_'.$skin.'.jpg';
+        return $this->baseUrl().'/cdn/img/champion/tiles/'.$this->artFile($file).'_'.$skin.'.jpg';
     }
 
     /**

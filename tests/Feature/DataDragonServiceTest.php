@@ -35,6 +35,22 @@ class DataDragonServiceTest extends TestCase
         $this->assertSame('https://ddragon.leagueoflegends.com/cdn/16.1.1/img/profileicon/588.png', $service->profileIcon(588));
     }
 
+    public function test_fiddlesticks_artwork_uses_the_current_file_name(): void
+    {
+        Http::fake([self::VERSIONS_URL => Http::response(['16.1.1'])]);
+
+        $service = app(DataDragonService::class);
+        $art = 'https://ddragon.leagueoflegends.com/cdn/img/champion';
+
+        $this->assertSame("{$art}/splash/FiddleSticks_0.jpg", $service->championSplash('Fiddlesticks'));
+        $this->assertSame("{$art}/splash/FiddleSticks_9.jpg", $service->championSplashSkin('Fiddlesticks', 9));
+        $this->assertSame("{$art}/loading/FiddleSticks_0.jpg", $service->championLoading('Fiddlesticks'));
+        $this->assertSame("{$art}/tiles/FiddleSticks_0.jpg", $service->championTile('Fiddlesticks'));
+        // The square icon keeps the normal spelling.
+        $this->assertSame('https://ddragon.leagueoflegends.com/cdn/16.1.1/img/champion/Fiddlesticks.png', $service->championIcon('Fiddlesticks'));
+        $this->assertSame("{$art}/splash/Ahri_0.jpg", $service->championSplash('Ahri'));
+    }
+
     public function test_empty_inputs_have_no_url(): void
     {
         Http::fake([self::VERSIONS_URL => Http::response(['16.1.1'])]);
