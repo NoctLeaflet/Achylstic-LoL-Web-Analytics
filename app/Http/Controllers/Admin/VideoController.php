@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Video;
+use App\Services\Youtube\VideoAnnouncer;
 use App\Services\Youtube\YoutubeFeed;
 use App\Services\Youtube\YoutubeFeedException;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,7 @@ class VideoController extends Controller
     {
         return view('admin.videos', [
             // The ones that still need a topic come first.
-            'videos' => Video::orderByRaw('topic IS NULL DESC')->orderByDesc('published_at')->get(),
+            'videos' => Video::orderByRaw('topic IS NULL DESC')->orderByDesc('topic_guessed')->orderByDesc('published_at')->get(),
             'topics' => (array) config('videos.topics'),
         ]);
     }
@@ -33,6 +34,8 @@ class VideoController extends Controller
         // Each form sends only its own field: the topic select, or the hide / show button.
         if ($request->has('topic')) {
             $video->topic = ($data['topic'] ?? '') === '' ? null : $data['topic'];
+            // Whatever the admin sends, including the same topic again, settles a guess.
+            $video->topic_guessed = false;
         }
 
         if ($request->has('hidden')) {
@@ -43,13 +46,15 @@ class VideoController extends Controller
         return redirect()->route('admin.videos')->with('status', 'Video disimpan.');
     }
 
-    public function sync(YoutubeFeed $feed): RedirectResponse
+    public function sync(YoutubeFeed $feed, VideoAnnouncer $announcer): RedirectResponse
     {
         try {
-            $new = $feed->sync();
+            $new = $feed->sync()->count();
         } catch (YoutubeFeedException $e) {
             return redirect()->route('admin.videos')->withErrors(['sync' => $e->getMessage()]);
         }
+
+        $announcer->announce();
 
         return redirect()->route('admin.videos')->with('status', $new > 0 ? "{$new} video baru diambil." : 'Tidak ada video baru.');
     }

@@ -24,6 +24,12 @@
             @endif
         </a>
 
+        <a href="{{ route('fun.bingo') }}" style="border-left-color:#34d399" class="fx-lift block rounded-2xl border border-l-4 border-emerald-700/60 bg-gradient-to-br from-emerald-950/50 to-slate-900 p-5 transition hover:border-emerald-400 sm:col-span-2">
+            <span class="text-3xl" aria-hidden="true">🍀</span>
+            <span class="mt-2 block text-lg font-semibold text-white">Bingo Rebutan <span class="ml-1 rounded-full bg-emerald-950 px-2 py-0.5 align-middle text-[11px] font-extrabold text-emerald-300">Baru</span></span>
+            <span class="mt-1 block text-sm text-slate-400">Satu papan 4×4 untuk semua. Siapa yang game-nya lebih dulu memenuhi tantangan, dia yang merebut kotaknya. Juara minggu ini jadi Raja Bingo.</span>
+        </a>
+
         <a href="{{ route('fun.quiz') }}" style="border-left-color:#a78bfa" class="fx-lift block rounded-2xl border border-l-4 border-slate-800 bg-slate-900 p-5 transition hover:border-pink-400">
             <span class="text-3xl" aria-hidden="true">🧠</span>
             <span class="mt-2 block text-lg font-semibold text-white">Kuis tentang grup</span>

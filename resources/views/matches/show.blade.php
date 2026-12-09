@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Match '.$match['match_id'].' · '.config('app.name'))
+@section('image', route('og.match', ['gameMatch' => $match['match_id'], 'v' => now()->format('YmdH')]))
 
 @section('content')
     <x-back-link :fallback="route('leaderboard')" />

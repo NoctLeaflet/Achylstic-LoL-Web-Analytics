@@ -170,6 +170,53 @@ class LeaderboardOverviewTest extends TestCase
         $this->assertSame(['day' => 'Sen', 'hour' => 12, 'games' => 2], $activity['busiest']);
     }
 
+    public function test_the_calendar_counts_games_per_date_in_wib_and_lists_every_month(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-09 03:00:00', 'UTC'));
+        $player = $this->makePlayer('Alpha');
+        // 2026-11-30 20:00 UTC is already 1 December 03:00 in WIB.
+        $this->addGame($player, ['win' => true], startedAt: Carbon::parse('2026-11-30 20:00:00', 'UTC'));
+        $this->addGame($player, ['win' => false], startedAt: Carbon::parse('2026-12-01 05:00:00', 'UTC'));
+        $this->addGame($player, ['win' => true], startedAt: Carbon::parse('2026-11-05 05:00:00', 'UTC'));
+        $this->addGame($player, ['win' => true], duration: 200, startedAt: Carbon::parse('2026-12-01 06:00:00', 'UTC'));   // remake
+
+        $months = app(ServerActivity::class)->build()['months'];
+
+        // Newest first: December, then November (the first month with a game).
+        $this->assertSame(['2026-12', '2026-11'], array_column($months, 'key'));
+        $this->assertSame('Desember 2026', $months[0]['label']);
+        $this->assertSame(['games' => 2, 'wins' => 1], $months[0]['days'][1]);
+        $this->assertSame(['games' => 0, 'wins' => 0], $months[0]['days'][2]);
+        $this->assertCount(31, $months[0]['days']);
+        $this->assertCount(30, $months[1]['days']);
+        // 1 December 2026 is a Tuesday: one empty square before it.
+        $this->assertSame(1, $months[0]['offset']);
+        $this->assertSame(['games' => 2, 'wins' => 1, 'busiest' => ['day' => 1, 'games' => 2]], array_intersect_key($months[0], array_flip(['games', 'wins', 'busiest'])));
+        $this->assertSame(1, $months[1]['games']);
+    }
+
+    public function test_the_calendar_has_no_gap_months_and_is_empty_without_games(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-09 03:00:00', 'UTC'));
+        $this->assertSame([], app(ServerActivity::class)->build()['months']);
+
+        $player = $this->makePlayer('Alpha');
+        $this->addGame($player, startedAt: Carbon::parse('2026-09-10 05:00:00', 'UTC'));
+
+        $this->assertSame(['2026-12', '2026-11', '2026-10', '2026-09'], array_column(app(ServerActivity::class)->build()['months'], 'key'));
+    }
+
+    public function test_the_page_has_the_date_tab_with_the_calendar(): void
+    {
+        $player = $this->makePlayer('Alpha');
+        $this->addSnapshot($player, RankedQueue::Solo, 'GOLD', 'IV', 10);
+        $this->addGame($player, ['win' => true]);
+
+        $this->get('/leaderboard?period=all')->assertOk()
+            ->assertSeeInOrder(['Per jam', 'Per tanggal', 'Bulan sebelumnya', 'Bulan berikutnya'])
+            ->assertSee(ServerActivity::MONTHS[now()->setTimezone(ServerActivity::TIMEZONE)->month - 1]);
+    }
+
     public function test_the_page_only_reads_the_database(): void
     {
         $player = $this->makePlayer('Alpha');

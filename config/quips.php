@@ -549,6 +549,30 @@ return [
         'Silakan saling bunuh, tapi tetap saling sayang.',
     ],
 
+    // A bingo square was taken. {name}, {square}.
+    'bingo_claim' => [
+        '{name} tidak menunggu undangan.',
+        'Yang lain masih baca soal, {name} sudah mengambil kotaknya.',
+        'Cepat tangan, cepat poin. {name} jelas paham aturannya.',
+        '{name} mencoret satu kotak dari papan bersama.',
+        'Kotak ini sudah ada pemiliknya. Selamat, {name}.',
+        'Siapa cepat dia dapat, dan {name} yang cepat.',
+        'Papan makin sempit. {name} makin tenang.',
+        'Satu kotak lagi jadi milik {name}. Yang lain tinggal rebut sisanya.',
+    ],
+
+    // A new guide video on Belajar > Video.
+    'video_new' => [
+        'Satu guide baru, satu kesalahan lebih sedikit di Rift.',
+        'Nonton dulu sebelum queue berikutnya.',
+        'Durasinya pendek, ilmunya tidak.',
+        'Catatan kecil yang bisa menyelamatkan satu game.',
+        'Sambil nunggu queue, boleh sambil belajar.',
+        'Guide baru, siapa tahu langsung kepakai malam ini.',
+        'Jangan cuma disimpan, ditonton juga ya.',
+        'Biar tidak mati konyol di game berikutnya.',
+    ],
+
     'live_bet' => [
         'Jangan lupa pasang taruhan!',
         'Menang atau kalah? Pasang tebakanmu.',

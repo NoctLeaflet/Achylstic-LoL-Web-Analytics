@@ -1,4 +1,4 @@
-{{-- "When the Server Plays": a weekday x hour heatmap and a per-hour bar chart, in WIB. Fits the side column. --}}
+{{-- "When the Server Plays": a weekday x hour heatmap and a per-hour bar chart, or (second tab) a calendar per month with the games of every date, in WIB. Fits the side column. --}}
 @php
     $activityDays = \App\Services\Stats\ServerActivity::DAYS;
     $maxHour = max(collect($serverActivity['hours'])->max('games'), 1);
@@ -6,10 +6,16 @@
     $hourLabel = fn (int $h) => sprintf('%02d.00', $h);
     $slot = fn (int $h) => sprintf('%02d.00', $h)."\u{2013}".sprintf('%02d.00', ($h + 1) % 24);
     $wins = collect($serverActivity['hours'])->sum('wins');
+    $months = $serverActivity['months'];
+    $monthLabels = array_column($months, 'label');
+    $todayKey = now()->setTimezone(\App\Services\Stats\ServerActivity::TIMEZONE)->format('Y-m-d');
 @endphp
 
 <section aria-labelledby="server-plays"
          x-data="{
+             view: 'hour',
+             month: 0,
+             months: @js($monthLabels),
              tip: null,
              show(el, data) {
                  const r = el.getBoundingClientRect();
@@ -25,6 +31,12 @@
     @if ($serverActivity['total'] === 0)
         <p class="mt-3 rounded-xl border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">Belum ada match tersimpan.</p>
     @else
+        <div class="mt-3 inline-flex rounded-full border border-slate-700 bg-slate-900 p-0.5 text-xs font-bold" role="group" aria-label="Tampilan">
+            <button type="button" @click="view = 'hour'; hide()" :aria-pressed="view === 'hour'" :class="view === 'hour' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'" class="rounded-full px-3.5 py-1 transition">Per jam</button>
+            <button type="button" @click="view = 'date'; hide()" :aria-pressed="view === 'date'" :class="view === 'date' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'" class="rounded-full px-3.5 py-1 transition">Per tanggal</button>
+        </div>
+
+        <div x-show="view === 'hour'">
         @if ($busiest)
             <p class="mt-2 text-sm text-slate-300">
                 Paling ramai <span class="font-semibold text-white">{{ $busiest['day'] }} {{ $hourLabel($busiest['hour']) }}-{{ $hourLabel(($busiest['hour'] + 1) % 24) }}</span> &middot; {{ $busiest['games'] }} main
@@ -106,6 +118,101 @@
                     <span>{{ $hour % 6 === 0 ? sprintf('%02d', $hour) : '' }}</span>
                 @endforeach
             </div>
+        </div>
+        </div>
+
+        {{-- Calendar: a month at a time, newest first --}}
+        <div x-show="view === 'date'" x-cloak>
+            <div class="mt-3 flex items-center justify-between gap-2">
+                <button type="button" @click="month++; hide()" :disabled="month >= months.length - 1" aria-label="Bulan sebelumnya"
+                        class="grid size-8 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 disabled:opacity-30">&lsaquo;</button>
+                <p class="text-sm font-semibold text-white" x-text="months[month]" aria-live="polite"></p>
+                <button type="button" @click="month--; hide()" :disabled="month <= 0" aria-label="Bulan berikutnya"
+                        class="grid size-8 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 disabled:opacity-30">&rsaquo;</button>
+            </div>
+
+            @foreach ($months as $mi => $m)
+                @php
+                    $mLosses = $m['games'] - $m['wins'];
+                    $count = count($m['days']);
+                    $maxDay = max(collect($m['days'])->max('games'), 1);
+                    $dayName = fn (int $day) => $activityDays[($m['offset'] + $day - 1) % 7];
+                @endphp
+                <div x-show="month === {{ $mi }}" x-cloak>
+                    <div class="mt-2 rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+                        <p class="text-xs text-slate-400">
+                            Bulan ini <span class="font-semibold text-white">{{ $m['games'] }}</span> main ·
+                            <span class="font-semibold text-emerald-400">{{ $m['wins'] }}</span> menang ·
+                            <span class="font-semibold text-rose-400">{{ $mLosses }}</span> kalah
+                            @if ($m['busiest'])
+                                <br>Paling ramai <span class="font-semibold text-white">{{ $dayName($m['busiest']['day']) }}, {{ $m['busiest']['day'] }}</span> &middot; {{ $m['busiest']['games'] }} main
+                            @endif
+                        </p>
+
+                        <div class="mt-2 grid grid-cols-7 gap-1 text-center text-[10px] text-slate-500">
+                            @foreach ($activityDays as $dayLabel)
+                                <span>{{ $dayLabel }}</span>
+                            @endforeach
+                        </div>
+                        <div class="mt-1 grid grid-cols-7 gap-1">
+                            @for ($blank = 0; $blank < $m['offset']; $blank++)
+                                <span aria-hidden="true"></span>
+                            @endfor
+                            @foreach ($m['days'] as $day => $cell)
+                                @php
+                                    $losses = $cell['games'] - $cell['wins'];
+                                    $alpha = round(0.3 + 0.7 * min($cell['games'], 8) / 8, 2);
+                                    $rgb = $cell['wins'] > $losses ? '52,211,153' : ($cell['wins'] < $losses ? '251,113,133' : '148,163,184');
+                                    $isToday = $m['key'].'-'.sprintf('%02d', $day) === $todayKey;
+                                    $dateTip = ['title' => $dayName($day).', '.$day.' '.$m['label'], 'games' => $cell['games'], 'wins' => $cell['wins'], 'losses' => $losses];
+                                @endphp
+                                <span @class(['flex aspect-square items-start justify-start rounded-md p-1 text-[10px] font-semibold leading-none', 'bg-slate-800/50 text-slate-500' => $cell['games'] === 0, 'cursor-pointer text-slate-950' => $cell['games'] > 0, 'ring-2 ring-amber-300' => $isToday])
+                                      @if ($cell['games'] > 0) style="background-color: rgba({{ $rgb }}, {{ $alpha }})" @endif
+                                      tabindex="0" aria-label="{{ $dayName($day) }}, {{ $day }} {{ $m['label'] }}: {{ $cell['games'] }} main, {{ $cell['wins'] }} menang, {{ $losses }} kalah"
+                                      @mouseenter="show($el, @js($dateTip))" @focus="show($el, @js($dateTip))" @click="show($el, @js($dateTip))"
+                                      @mouseleave="hide()" @blur="hide()">{{ $day }}</span>
+                            @endforeach
+                        </div>
+
+                        <p class="mt-3 flex items-center gap-2 text-[11px] text-slate-500">
+                            Bad day
+                            <span class="h-2 w-20 rounded-full" style="background: linear-gradient(90deg, rgb(251,113,133), rgb(148,163,184), rgb(52,211,153))"></span>
+                            Good day
+                        </p>
+                    </div>
+
+                    <div class="mt-3 rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <h3 class="text-sm font-semibold text-white">Per tanggal</h3>
+                            <p class="text-[11px] text-slate-500">Hijau = menang, merah = kalah.</p>
+                        </div>
+                        <div class="mt-3 grid gap-px" style="grid-template-columns: repeat({{ $count }}, minmax(0, 1fr))">
+                            @foreach ($m['days'] as $day => $cell)
+                                @php
+                                    $losses = $cell['games'] - $cell['wins'];
+                                    $dateTip = ['title' => $dayName($day).', '.$day.' '.$m['label'], 'games' => $cell['games'], 'wins' => $cell['wins'], 'losses' => $losses];
+                                @endphp
+                                <div class="flex h-32 cursor-pointer flex-col justify-end rounded-sm hover:bg-slate-800/60 focus-visible:bg-slate-800/60" tabindex="0"
+                                     aria-label="{{ $day }} {{ $m['label'] }}: {{ $cell['games'] }} main, {{ $cell['wins'] }} menang, {{ $losses }} kalah"
+                                     @mouseenter="show($el, @js($dateTip))" @focus="show($el, @js($dateTip))" @click="show($el, @js($dateTip))"
+                                     @mouseleave="hide()" @blur="hide()">
+                                    @if ($cell['games'] > 0)
+                                        <div class="flex flex-col" style="height: {{ round($cell['games'] / $maxDay * 100) }}%">
+                                            <div class="min-h-px rounded-t-sm bg-rose-400/80" style="flex-grow: {{ $losses }}"></div>
+                                            <div class="min-h-px bg-emerald-400/80" style="flex-grow: {{ $cell['wins'] }}"></div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="mt-1 grid gap-px text-[10px] text-slate-500" style="grid-template-columns: repeat({{ $count }}, minmax(0, 1fr))">
+                            @foreach ($m['days'] as $day => $cell)
+                                <span class="overflow-visible whitespace-nowrap">{{ $day === 1 || $day % 5 === 0 ? $day : '' }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endforeach
         </div>
     @endif
 

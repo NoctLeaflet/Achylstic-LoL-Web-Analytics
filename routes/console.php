@@ -148,6 +148,13 @@ Schedule::command('predictions:settle')
     ->withoutOverlapping(10)
     ->appendOutputTo(storage_path('logs/riot-sync.log'));
 
+// Bingo Rebutan: gives the squares to the first games, pays them and tells Discord; settles finished weeks.
+// Only reads the database (and sends to Discord), so it can run often.
+Schedule::command('bingo:settle')
+    ->everyFiveMinutes()
+    ->withoutOverlapping(10)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
 // Champion mastery changes slowly: once a day is plenty.
 Schedule::command('riot:sync-mastery')
     ->dailyAt('04:00')

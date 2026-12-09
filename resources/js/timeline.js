@@ -92,6 +92,29 @@ export function registerTimeline(Alpine) {
             return [centre[0] + Math.cos(angle) * radius, centre[1] + Math.sin(angle) * radius];
         },
 
+        // The route of the chosen player up to the current minute: [x%, y%] of every minute so far.
+        route() {
+            if (this.player === null) {
+                return [];
+            }
+
+            const spots = [];
+
+            for (let minute = 0; minute <= this.minute; minute++) {
+                const spot = data.positions[minute]?.[this.player - 1];
+
+                if (spot) {
+                    spots.push(spot);
+                }
+            }
+
+            return spots;
+        },
+
+        routeLine() {
+            return this.route().map(([x, y]) => `${x},${y}`).join(' ');
+        },
+
         // An object, not a string: a style string would replace the attribute and undo x-show.
         place(spot) {
             return spot ? { left: `${spot[0]}%`, top: `${spot[1]}%` } : {};

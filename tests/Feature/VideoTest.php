@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class VideoTest extends TestCase
@@ -141,7 +142,7 @@ class VideoTest extends TestCase
         $admin = Admin::create(['username' => 'boss', 'password' => 'a-long-test-password-1']);
         $video = $this->video('aaa111', 'Satu');
 
-        $this->actingAs($admin, 'admin')->get('/admin/video')->assertOk()->assertSee('Satu')->assertSee('1 belum punya topik');
+        $this->actingAs($admin, 'admin')->get('/admin/video')->assertOk()->assertSee('Satu')->assertSee('1 perlu dicek');
 
         $this->actingAs($admin, 'admin')->patch("/admin/video/{$video->id}", ['topic' => 'macro'])->assertSessionHasNoErrors();
         $this->assertSame('macro', $video->fresh()->topic);
@@ -159,6 +160,139 @@ class VideoTest extends TestCase
 
         $this->actingAs($admin, 'admin')->patch("/admin/video/{$video->id}", ['topic' => 'tidak-ada'])->assertSessionHasErrors('topic');
         $this->assertNull($video->fresh()->topic);
+    }
+
+    public function test_a_new_video_gets_a_topic_guessed_from_its_title(): void
+    {
+        $this->fakeFeed($this->feed(
+            ['a1', 'Apasih Crash dan Bouce Wave? #lol', '2026-12-05T03:00:00+00:00'],
+            ['a2', 'Dimana Sih Deep Ward di Taroh?', '2026-12-04T03:00:00+00:00'],
+            ['a3', 'Dragon Dulu Ato Gank Bot Lane dulu?', '2026-12-03T03:00:00+00:00'],
+            ['a4', 'Rotasi ADC ke MID Lane', '2026-12-02T03:00:00+00:00'],
+            ['a5', 'Apa SIh Freeze Lane Itu?', '2026-12-01T03:00:00+00:00'],
+            ['a6', 'Apa Sih Split Push itu?', '2026-11-30T03:00:00+00:00'],
+            ['a7', 'Skin Nambah Skill??', '2026-11-29T03:00:00+00:00'],
+            ['a8', 'Catat Flash Musuh', '2026-11-28T03:00:00+00:00'],
+        ));
+
+        $this->artisan('videos:sync')->assertSuccessful();
+
+        $topics = Video::pluck('topic', 'video_id')->all();
+        $this->assertSame(['a1' => 'wave', 'a2' => 'vision', 'a3' => 'jungle', 'a4' => 'macro', 'a5' => 'laning', 'a6' => 'macro', 'a7' => 'item', 'a8' => null], $topics);
+        // Only a topic that was guessed is marked as such.
+        $this->assertSame(7, Video::where('topic_guessed', true)->count());
+        $this->assertFalse(Video::where('video_id', 'a8')->value('topic_guessed'));
+    }
+
+    public function test_the_admin_confirms_a_guess_by_sending_the_topic_again(): void
+    {
+        $admin = Admin::create(['username' => 'boss', 'password' => 'a-long-test-password-1']);
+        $video = $this->video('aaa111', 'Satu', 'wave');
+        $video->update(['topic_guessed' => true]);
+
+        $this->actingAs($admin, 'admin')->get('/admin/video')->assertOk()->assertSee('Tebakan, benar?')->assertSee('1 perlu dicek');
+
+        $this->actingAs($admin, 'admin')->patch("/admin/video/{$video->id}", ['topic' => 'wave']);
+
+        $this->assertFalse($video->fresh()->topic_guessed);
+        $this->actingAs($admin, 'admin')->get('/admin/video')->assertDontSee('Tebakan, benar?')->assertSee('0 perlu dicek');
+    }
+
+    private function webhook(): void
+    {
+        config(['services.discord.webhook_url' => 'https://discord.com/api/webhooks/123456/abc-def', 'app.url' => 'https://achylstic.online']);
+        URL::forceRootUrl('https://achylstic.online');
+    }
+
+    public function test_a_fresh_video_is_announced_once_with_its_thumbnail_and_the_site_link(): void
+    {
+        $this->webhook();
+        $this->fakeFeed($this->feed(['fresh11', 'Kapan Sih Kita Harus Recall? #lol', now()->subHours(2)->toIso8601String()]));
+        Http::fake(['discord.com/*' => Http::response('', 204)]);
+
+        $this->artisan('videos:sync')->expectsOutputToContain('Diumumkan ke Discord: 1')->assertSuccessful();
+        // The second sync has nothing new to say.
+        $this->artisan('videos:sync')->doesntExpectOutputToContain('Diumumkan')->assertSuccessful();
+
+        Http::assertSentCount(3);
+        Http::assertSent(function ($request) {
+            if (! str_contains($request->url(), 'discord.com')) {
+                return false;
+            }
+
+            $embed = $request['embeds'][0];
+
+            return $embed['title'] === '🎬 Video guide baru!'
+                && str_contains($embed['description'], 'Kapan Sih Kita Harus Recall?')
+                && str_contains($embed['description'], 'achylstic.online/belajar/video')
+                && str_contains($embed['description'], 'youtube.com/shorts/fresh11')
+                && $embed['image']['url'] === 'https://i.ytimg.com/vi/fresh11/hqdefault.jpg'
+                && ! str_contains($embed['description'], '#lol');
+        });
+        $this->assertNotNull(Video::sole()->announced_at);
+    }
+
+    public function test_old_videos_are_marked_but_not_announced(): void
+    {
+        $this->webhook();
+        $this->fakeFeed($this->feed(['old1111', 'Video lama', now()->subDays(20)->toIso8601String()]));
+        Http::fake(['discord.com/*' => Http::response('', 204)]);
+
+        $this->artisan('videos:sync')->doesntExpectOutputToContain('Diumumkan')->assertSuccessful();
+
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'discord.com'));
+        $this->assertNotNull(Video::sole()->announced_at);
+    }
+
+    public function test_a_failed_announcement_is_tried_again_and_a_missing_webhook_announces_nothing(): void
+    {
+        $this->fakeFeed($this->feed(['fresh22', 'Baru', now()->subHour()->toIso8601String()]));
+
+        // No webhook: nothing is sent and the video stays pending.
+        $this->artisan('videos:sync')->assertSuccessful();
+        $this->assertNull(Video::sole()->announced_at);
+
+        $this->webhook();
+        // Discord refuses the first time and accepts the second.
+        Http::fake(['discord.com/*' => Http::sequence()->push('', 400)->push('', 204)]);
+        $this->artisan('videos:sync')->assertSuccessful();
+        $this->assertNull(Video::sole()->announced_at);
+
+        $this->artisan('videos:sync')->expectsOutputToContain('Diumumkan ke Discord: 1')->assertSuccessful();
+        $this->assertNotNull(Video::sole()->announced_at);
+    }
+
+    public function test_the_panduan_page_links_a_term_to_the_videos_that_explain_it(): void
+    {
+        $this->video('wave111', 'Apasih Crash dan Bouce Wave?');
+        $this->video('frz2222', 'Apa SIh Freeze Lane Itu?');
+        $this->video('hid3333', 'Freeze versi tersembunyi', hidden: true);
+
+        $page = $this->get('/belajar/panduan')->assertOk()
+            // The Wave card gets the video with "wave" in its title, the Freeze card the one with "freeze".
+            ->assertSee('Apasih Crash dan Bouce Wave?')
+            ->assertSee('Apa SIh Freeze Lane Itu?')
+            ->assertDontSee('Freeze versi tersembunyi')
+            ->assertSee('video=wave111', false)
+            ->assertSee('video=frz2222', false);
+
+        // A term nobody made a video about shows no link.
+        $page->assertDontSee('video=hid3333', false);
+    }
+
+    public function test_the_panduan_page_works_without_any_video(): void
+    {
+        $this->get('/belajar/panduan')->assertOk()->assertDontSee('video=', false);
+    }
+
+    public function test_a_video_link_opens_that_video_in_the_player_and_an_unknown_one_is_ignored(): void
+    {
+        $this->video('open111', 'Video yang dibuka');
+        $this->video('hid4444', 'Tersembunyi', hidden: true);
+
+        $this->get('/belajar/video?video=open111')->assertOk()->assertSee('x-data="{ playing: JSON.parse(', false)->assertSee('open111', false);
+        $this->get('/belajar/video?video=hid4444')->assertOk()->assertSee('x-data="{ playing: null }"', false);
+        $this->get('/belajar/video?video=ngawur')->assertOk()->assertSee('x-data="{ playing: null }"', false);
     }
 
     public function test_the_admin_can_fetch_new_videos_by_hand(): void

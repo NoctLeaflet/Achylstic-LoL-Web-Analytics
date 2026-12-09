@@ -71,7 +71,7 @@ class LeaderboardController extends Controller
             'topChampions' => array_slice($this->sortedByGames($champions->forGroup()), 0, 5),
             'duos' => $this->bestDuos($pairs, $playerIds),
             'roleWinrates' => $roleWinrates->build(),
-            'serverActivity' => $activity->build(),
+            'serverActivity' => $activity->cached(),
             'quips' => $playerQuips->forPlayers(collect($rows)->pluck('player')),
             'records' => $records->build(),
             // Friends in a game right now, by player id (the table is filled by riot:sync-live).

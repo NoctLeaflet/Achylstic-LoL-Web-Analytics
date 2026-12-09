@@ -10,6 +10,8 @@
     @php
         $metaDescription = trim($__env->yieldContent('description')) ?: 'Pantau rank, bandingkan performa, dan lihat detail match League of Legends untuk satu grup teman: leaderboard, grafik LP, duo, dan banyak lagi.';
         $metaTitle = trim($__env->yieldContent('title')) ?: config('app.name');
+        // Pages that have a picture of their own (player, match) set @section('image'); the rest use the site picture.
+        $metaImage = trim($__env->yieldContent('image')) ?: asset('og-image.png');
     @endphp
     <meta name="description" content="{{ $metaDescription }}">
     <meta name="theme-color" content="#020617">
@@ -18,10 +20,11 @@
     <meta property="og:title" content="{{ $metaTitle }}">
     <meta property="og:description" content="{{ $metaDescription }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <meta property="og:image" content="{{ $metaImage }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="{{ config('app.name') }}, League of Legends Analysis">
+    <meta property="og:image:alt" content="{{ $metaTitle }}">
+    <meta name="twitter:image" content="{{ $metaImage }}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" href="{{ asset('icon-192.png') }}" sizes="192x192">

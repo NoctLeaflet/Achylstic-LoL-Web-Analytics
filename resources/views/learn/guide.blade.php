@@ -159,6 +159,11 @@
                                 <b class="text-[15px]" style="color: {{ $group['color'] }}">{{ $term }}</b>@if ($abbr)<span class="ml-1.5 text-[11px] font-semibold text-slate-500">{{ $abbr }}</span>@endif
                                 <p class="mt-0.5 text-[13px] text-slate-300">{{ $meaning }}</p>
                                 <q class="mt-1.5 block rounded-lg bg-slate-950/70 px-2.5 py-1.5 text-xs italic text-slate-400" style="quotes: none"><span class="not-italic" aria-hidden="true">💬</span> "{{ $example }}"</q>
+                                @foreach ($relatedVideos[$term] ?? [] as $video)
+                                    <a href="{{ route('learn.videos', ['video' => $video->video_id]) }}" class="mt-1.5 flex items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-2.5 py-1.5 text-xs font-semibold text-violet-200 transition hover:border-violet-400 hover:bg-violet-500/20">
+                                        <span aria-hidden="true">▶</span><span class="min-w-0 flex-1 truncate">{{ $video->title }}</span>
+                                    </a>
+                                @endforeach
                             </div>
                         @endforeach
                     </div>

@@ -7,12 +7,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /** A guide video (Short) of the channel, copied from its feed. The topic and the hidden flag are set by the admin. */
-#[Fillable(['video_id', 'title', 'published_at', 'topic', 'hidden'])]
+#[Fillable(['video_id', 'title', 'published_at', 'topic', 'topic_guessed', 'hidden', 'announced_at'])]
 class Video extends Model
 {
     protected function casts(): array
     {
-        return ['published_at' => 'datetime', 'hidden' => 'boolean'];
+        return ['published_at' => 'datetime', 'hidden' => 'boolean', 'topic_guessed' => 'boolean', 'announced_at' => 'datetime'];
     }
 
     /** @param  Builder<Video>  $query */

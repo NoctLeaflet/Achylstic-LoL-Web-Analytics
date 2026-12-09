@@ -1,6 +1,6 @@
 {{-- Tabs shared by the "Seru" pages. --}}
 @php
-    $funTabs = [['fun', '🎲 Seru'], ['fun.guess', '🎯 Tebak champion'], ['fun.quiz', '🧠 Kuis grup'], ['fun.roulette', '🎰 Roulette'], ['fun.wheel', '🎡 Roda hadiah'], ['fun.gacha', '🎁 Gacha'], ['fun.board', '🏅 Papan skor']];
+    $funTabs = [['fun', '🎲 Seru'], ['fun.guess', '🎯 Tebak champion'], ['fun.quiz', '🧠 Kuis grup'], ['fun.bingo', '🍀 Bingo'], ['fun.roulette', '🎰 Roulette'], ['fun.wheel', '🎡 Roda hadiah'], ['fun.gacha', '🎁 Gacha'], ['fun.board', '🏅 Papan skor']];
 @endphp
 <nav class="mb-4 no-scrollbar flex gap-0.5 overflow-x-auto border-b border-slate-800" aria-label="Menu seru">
     @foreach ($funTabs as [$route, $label])

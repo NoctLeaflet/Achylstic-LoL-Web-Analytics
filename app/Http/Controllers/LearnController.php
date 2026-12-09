@@ -9,6 +9,7 @@ use App\Services\Learn\ItemUsage;
 use App\Services\Riot\DataDragonService;
 use App\Services\Stats\GuideCallouts;
 use App\Services\Stats\ItemClasses;
+use App\Services\Youtube\RelatedVideos;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -48,7 +49,11 @@ class LearnController extends Controller
         $topic = $request->query('topik');
         $topic = is_string($topic) && isset($topics[$topic]) ? $topic : null;
 
+        // ?video=ID opens that video at once (the links from the Panduan page); an unknown id is ignored.
+        $open = $all->firstWhere('video_id', $request->query('video'));
+
         return view('learn.videos', [
+            'open' => $open === null ? null : ['id' => $open->video_id, 'title' => $open->title, 'url' => $open->watchUrl()],
             'videos' => $topic === null ? $all : $all->where('topic', $topic)->values(),
             'total' => $all->count(),
             'topics' => collect($topics)->map(fn (array $info, string $key) => $info + ['count' => $all->where('topic', $key)->count()])->all(),
@@ -137,10 +142,14 @@ class LearnController extends Controller
         return view('learn.runes', ['trees' => $trees, 'tree' => $tree]);
     }
 
-    public function guide(GuideCallouts $callouts): View
+    public function guide(GuideCallouts $callouts, RelatedVideos $related): View
     {
+        $terms = (array) config('belajar.terms');
+
         return view('learn.guide', [
-            'terms' => config('belajar.terms'),
+            'terms' => $terms,
+            // The guide videos that explain a term, shown on its card.
+            'relatedVideos' => $related->forTerms(collect($terms)->flatMap(fn (array $group) => array_column($group['items'], 0))->all()),
             'mistakes' => $callouts->attach(config('belajar.mistakes')),
             'roles' => $callouts->attachToRoles(config('belajar.roles')),
         ]);

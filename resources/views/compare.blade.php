@@ -180,6 +180,48 @@
             </div>
         </section>
 
+        {{-- Where each player stands, dies and kills, side by side (summoner's rift games only) --}}
+        @unless (in_array($queue, [\App\Enums\MatchQueue::Aram, \App\Enums\MatchQueue::AramMayhem], true))
+            @php
+                $heatMapUrl = ($ddragonVersion = app(\App\Services\Riot\DataDragonService::class)->version()) ? 'https://ddragon.leagueoflegends.com/cdn/'.$ddragonVersion.'/img/map/map11.png' : null;
+                $heatPlayers = $players->values()->map(fn ($p) => ['name' => $p->name, 'url' => route('players.heatmap', $p)])->all();
+            @endphp
+            <section class="mt-6" aria-labelledby="heat-heading" x-data="compareHeatmap(@js($heatPlayers), @js($queueParam))">
+                <h2 id="heat-heading" class="text-lg font-semibold text-white">🔥 Peta panas</h2>
+                <p class="mb-3 text-xs text-slate-500">Dari game Summoner's Rift yang tersimpan. Merah dan kuning = sering di sana.</p>
+
+                <div class="flex flex-wrap gap-1.5" role="group" aria-label="Jenis peta">
+                    @foreach (\App\Services\Stats\PlayerHeatmap::MODES as $key => $label)
+                        <button type="button" @click="pick('{{ $key }}')" :aria-pressed="mode === '{{ $key }}'"
+                                :class="mode === '{{ $key }}' ? 'border-amber-400 bg-amber-500/20 text-white' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'"
+                                class="rounded-full border px-3 py-1 text-xs font-bold transition">{{ $label }}{{ $key === 'early' ? ' (menit 1–5)' : '' }}</button>
+                    @endforeach
+                    <span x-show="loading" x-cloak class="self-center text-xs text-slate-400">Memuat…</span>
+                </div>
+                <p x-show="failed" x-cloak class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">Peta panas gagal dimuat. Coba muat ulang halaman.</p>
+
+                <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($players as $i => $heatPlayer)
+                        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+                            <p class="flex items-center gap-2 text-sm font-semibold text-white">
+                                <span class="size-2.5 shrink-0 rounded-full" style="background: {{ $colors[$heatPlayer->id] ?? '#94a3b8' }}" aria-hidden="true"></span>
+                                <a href="{{ route('players.show', ['player' => $heatPlayer, 'queue' => $queueParam]) }}" class="truncate hover:text-sky-300">{{ $heatPlayer->name }}</a>
+                                <span class="ml-auto shrink-0 text-xs font-normal text-slate-400"><span x-text="results[{{ $i }}].games"></span> game</span>
+                            </p>
+                            <div class="relative mt-2 aspect-square w-full overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+                                @if ($heatMapUrl)
+                                    <img src="{{ $heatMapUrl }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover opacity-70">
+                                @endif
+                                <canvas x-ref="map{{ $i }}" class="absolute inset-0 size-full" role="img" aria-label="Peta panas {{ $heatPlayer->name }}"></canvas>
+                                <p x-show="loaded && results[{{ $i }}].count === 0" x-cloak class="absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-lg bg-slate-950/90 p-2 text-center text-xs text-slate-300">Belum ada data.</p>
+                            </div>
+                            <p class="mt-2 min-h-8 text-xs text-slate-300" x-text="results[{{ $i }}].insight"></p>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endunless
+
         {{-- One bar chart per metric (the scales differ too much for a single chart) --}}
         <section class="mt-6" aria-labelledby="bars-heading">
             <h2 id="bars-heading" class="mb-3 text-lg font-semibold text-white">Perbandingan per metrik</h2>

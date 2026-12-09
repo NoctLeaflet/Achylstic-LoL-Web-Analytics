@@ -70,14 +70,13 @@ return [
             'per_two_minutes' => 100,
         ],
         // Game modes whose matches are fetched, stored and shown (match-v5 queue ids):
-        // 420 Solo/Duo, 440 Flex, 400 Normal Draft, 450 ARAM, 2400 ARAM Mayhem.
+        // 420 Solo/Duo, 440 Flex, 400 Normal Draft, 450 ARAM.
         // Add 480 for Swiftplay. Every mode costs one extra request per player per sync.
         //
-        // 2400 (ARAM Mayhem) was left out at first: when checked on 2026-11-22, Riot's match-v5 returned
-        // no ARAM Mayhem game for any of the 9 players. It was switched on on 2026-12-07 because the
-        // group plays Mayhem and the weekly ARAM Mayhem event counts it. If Riot still returns none,
-        // it only costs one extra request per player per sync; remove it here to save that.
-        'tracked_queues' => [420, 440, 400, 450, 2400],
+        // 2400 (ARAM Mayhem) is left out on purpose: Riot's match-v5 does not return Mayhem games to the
+        // API (checked on 2026-11-22 and again in December), so listing it only wastes one request per
+        // player per sync. The code still handles it if Riot ever starts returning them: add 2400 here.
+        'tracked_queues' => [420, 440, 400, 450],
     ],
 
     /*

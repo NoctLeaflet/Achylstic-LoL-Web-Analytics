@@ -97,6 +97,14 @@
                 <div class="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
                     <img src="{{ $mapUrl }}" alt="Peta Summoner's Rift" loading="lazy" class="absolute inset-0 size-full object-cover opacity-70">
 
+                    {{-- Route of the chosen player: a line through where they stood each minute --}}
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 z-[5] size-full" aria-hidden="true" x-show="player !== null && route().length > 1" x-cloak>
+                        <polyline :points="routeLine()" fill="none" stroke="#fff" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".85" vector-effect="non-scaling-stroke" style="stroke-width:2px"/>
+                        <template x-for="(spot, i) in route()" :key="i">
+                            <circle :cx="spot[0]" :cy="spot[1]" r="0.9" fill="#2dd4bf" stroke="#0f172a" stroke-width="0.3"/>
+                        </template>
+                    </svg>
+
                     @foreach ($events as $index => $event)
                         @continue($event['spot'] === null)
                         <button type="button" x-show="onMap({{ $index }})" x-cloak @click="pick({{ $index }})"

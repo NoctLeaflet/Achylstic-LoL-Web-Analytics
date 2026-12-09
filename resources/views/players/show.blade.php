@@ -3,6 +3,9 @@
 @section('title', $player->name.' · '.config('app.name'))
 @section('description', $player->name.' ('.$player->riot_id.'): '.($current ? \App\Services\Stats\RankScore::label($current->tier, $current->rank, $current->league_points).' di '.$headerQueue->label().', ' : '').'statistik, grafik LP, dan match terakhir.')
 
+{{-- The "v" changes every hour so chat apps pick up a fresh picture --}}
+@section('image', route('og.player', ['player' => $player, 'v' => now()->format('YmdH')]))
+
 @section('width', 'max-w-[78rem]')
 
 @section('content')
@@ -436,6 +439,11 @@
     </aside>
 
     <div class="min-w-0 xl:col-start-1">
+    {{-- Where the player stands and dies; Summoner's Rift only --}}
+    @unless (in_array($queue, [\App\Enums\MatchQueue::Aram, \App\Enums\MatchQueue::AramMayhem], true))
+        @include('partials.heatmap')
+    @endunless
+
     {{-- Recent matches, drawn like the match history (without the avatar: it is this player's page) --}}
     <section class="mt-6" aria-labelledby="matches-heading">
         <div class="mb-3 flex items-baseline justify-between gap-3">

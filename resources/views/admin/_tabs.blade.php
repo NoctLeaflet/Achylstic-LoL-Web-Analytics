@@ -2,7 +2,7 @@
 @php
     $waitingMembers = \App\Models\Member::where('status', \App\Models\Member::WAITING)->count();
     $waitingLoans = \App\Models\Loan::where('status', \App\Models\Loan::PENDING)->count();
-    $waitingVideos = \App\Models\Video::whereNull('topic')->where('hidden', false)->count();
+    $waitingVideos = \App\Models\Video::where('hidden', false)->where(fn ($query) => $query->whereNull('topic')->orWhere('topic_guessed', true))->count();
     $sections = [
         'player' => ['👥 Player', route('admin.dashboard'), 0],
         'member' => ['🙋 Member', route('admin.members'), $waitingMembers],

@@ -3,11 +3,13 @@
 namespace App\Services\Shop;
 
 use App\Models\Bet;
+use App\Models\BingoBoard;
 use App\Models\ChallengeWin;
 use App\Models\Member;
 use App\Models\MemberItem;
 use App\Models\RegionHolding;
 use App\Services\Admin\AdminOverview;
+use App\Services\Bingo\Bingo;
 use App\Services\Challenges\ChallengeCatalog;
 use App\Services\Wallet\InsufficientCoins;
 use App\Services\Wallet\Wallet;
@@ -33,6 +35,10 @@ final class Shop
     {
         if ($key === null || $key === config('shop.default_title')) {
             return null;
+        }
+
+        if ($key === config('bingo.title.key')) {
+            return ['label' => config('bingo.title.label'), 'icon' => config('bingo.title.icon'), 'rarity' => 'weekly'];
         }
 
         if (str_starts_with($key, self::WEEKLY_PREFIX)) {
@@ -109,6 +115,20 @@ final class Shop
             ];
         }
 
+        // The Raja Bingo title is held by the winner of the latest Bingo week, until the next winner.
+        $crowns = BingoBoard::where('king_member_id', $member->id)->whereNotNull('settled_at');
+        $weekly[] = [
+            'icon' => config('bingo.title.icon'),
+            'name' => config('bingo.title.label'),
+            'description' => 'Juara Bingo Rebutan minggu lalu. Gelarnya dipegang sampai ada juara baru',
+            'key' => 'bingo',
+            'item' => config('bingo.title.key'),
+            'owned' => app(Bingo::class)->kingId() === $member->id,
+            'wins' => (clone $crowns)->count(),
+            'last' => (clone $crowns)->max('week_start'),
+            'equipped' => $member->title_key === config('bingo.title.key'),
+        ];
+
         return ['titles' => $titles, 'weekly' => $weekly, 'frames' => $frames];
     }
 
@@ -145,7 +165,11 @@ final class Shop
         $column = $kind === MemberItem::TITLE ? 'title_key' : 'frame_key';
         $default = config("shop.default_$kind");
 
-        if ($kind === MemberItem::TITLE && str_starts_with($key, self::WEEKLY_PREFIX)) {
+        if ($kind === MemberItem::TITLE && $key === config('bingo.title.key')) {
+            if (app(Bingo::class)->kingId() !== $member->id) {
+                $this->fail('Gelar Raja Bingo dipegang juara minggu lalu.');
+            }
+        } elseif ($kind === MemberItem::TITLE && str_starts_with($key, self::WEEKLY_PREFIX)) {
             $mission = substr($key, strlen(self::WEEKLY_PREFIX));
 
             if (! isset(ChallengeCatalog::MISSIONS[$mission]) || ! $this->wonWeekly($member, $mission)) {

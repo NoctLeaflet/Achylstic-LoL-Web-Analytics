@@ -28,7 +28,7 @@
         </nav>
 
         {{-- The player is only built when a video is chosen, so no YouTube code loads before that. --}}
-        <div x-data="{ playing: null }" @keydown.escape.window="playing = null">
+        <div x-data="{ playing: @js($open) }" @keydown.escape.window="playing = null">
             <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 @foreach ($videos as $i => $video)
                     <button type="button" @click="playing = {{ \Illuminate\Support\Js::from($playable[$i]) }}" aria-haspopup="dialog" aria-label="Putar: {{ $video->title }}"

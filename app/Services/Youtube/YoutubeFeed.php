@@ -4,6 +4,7 @@ namespace App\Services\Youtube;
 
 use App\Models\Video;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -17,11 +18,11 @@ final class YoutubeFeed
     private const URL = 'https://www.youtube.com/feeds/videos.xml';
 
     /**
-     * @return int how many videos are new
+     * @return Collection<int, Video> the videos that are new
      *
      * @throws YoutubeFeedException
      */
-    public function sync(): int
+    public function sync(): Collection
     {
         $channel = (string) config('videos.channel_id');
 
@@ -49,7 +50,7 @@ final class YoutubeFeed
             throw new YoutubeFeedException('Isi feed YouTube tidak bisa dibaca.');
         }
 
-        $new = 0;
+        $new = collect();
 
         foreach ($feed->entry as $entry) {
             $id = (string) $entry->children('yt', true)->videoId;
@@ -59,11 +60,22 @@ final class YoutubeFeed
                 continue;
             }
 
-            $video = Video::updateOrCreate(
-                ['video_id' => $id],
-                ['title' => self::cleanTitle((string) $entry->title), 'published_at' => Carbon::parse($published)],
-            );
-            $new += $video->wasRecentlyCreated ? 1 : 0;
+            $video = Video::firstOrNew(['video_id' => $id]);
+            $isNew = ! $video->exists;
+            $video->title = self::cleanTitle((string) $entry->title);
+            $video->published_at = Carbon::parse($published);
+
+            if ($isNew) {
+                // A new video gets a guess from its title; the admin confirms or changes it.
+                $video->topic = VideoTopics::guess($video->title);
+                $video->topic_guessed = $video->topic !== null;
+            }
+
+            $video->save();
+
+            if ($isNew) {
+                $new->push($video);
+            }
         }
 
         return $new;

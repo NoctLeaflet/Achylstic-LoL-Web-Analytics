@@ -6,12 +6,15 @@ use App\Enums\MatchQueue;
 use App\Enums\RankedQueue;
 use App\Events\RankChanged;
 use App\Models\Achievement;
+use App\Models\BingoBoard;
+use App\Models\BingoSquare;
 use App\Models\ChallengeWin;
 use App\Models\GameMatch;
 use App\Models\LiveGame;
 use App\Models\MatchParticipant;
 use App\Models\Player;
 use App\Models\RankSnapshot;
+use App\Models\Video;
 use App\Services\Achievements\AchievementCatalog;
 use App\Services\Betting\Bets;
 use App\Services\Challenges\ChallengeCatalog;
@@ -220,6 +223,77 @@ final class DiscordMessages
             'description' => implode("\n", $lines),
             'color' => self::SKY,
             'url' => $this->siteUrl('monthly', ['bulan' => $month]),
+        ]);
+    }
+
+    /**
+     * A new guide video, with its thumbnail and the link to Belajar > Video.
+     *
+     * @return array<string, mixed>
+     */
+    public function video(Video $video): array
+    {
+        $line = $this->quips->pick(['video_new'], []) ?? 'Guide baru sudah tayang.';
+        $site = $this->siteUrl('learn.videos', []);
+        $links = ($site === null ? '' : "\n\n▶️ **Tonton di Achylstic:** {$site}")."\n📺 [Buka di YouTube]({$video->watchUrl()})";
+
+        return $this->embed([
+            'title' => '🎬 Video guide baru!',
+            'description' => "**{$this->escape($video->title)}**\n{$line}".($video->topicLabel() === null ? '' : "\n🏷️ {$video->topicLabel()}").$links,
+            'color' => self::PURPLE,
+            'url' => $site ?? $video->watchUrl(),
+            'image' => ['url' => $video->thumbnail()],
+        ]);
+    }
+
+    /**
+     * A bingo square that was just taken.
+     *
+     * @return array<string, mixed>
+     */
+    public function bingoClaim(BingoSquare $square, string $name, int $filled): array
+    {
+        $info = $square->challengeInfo();
+        $reward = (array) config('bingo.reward');
+        $line = $this->quips->pick(['bingo_claim'], ['name' => $name, 'square' => $info['title']]) ?? 'Satu kotak lagi berpindah tangan.';
+        $coins = (int) $reward['square'] + $square->lines * (int) $reward['line'] + ($square->final ? (int) $reward['last'] : 0);
+
+        $extra = ($square->lines > 0 ? "\n🎉 **Garis penuh!**".($square->lines > 1 ? " ×{$square->lines}" : '') : '').($square->final ? "\n🏁 **Kotak pamungkas!**" : '');
+
+        return $this->embed([
+            'title' => '🍀 Kotak Bingo direbut!',
+            'description' => "**{$this->escape($name)}** merebut {$info['icon']} **{$this->escape($info['title'])}**"
+                ."\nPakai {$this->escape((string) $square->champion_name)} ({$square->score})\n{$line}{$extra}"
+                ."\n\n🪙 +{$coins} Poro Coin · papan {$filled}/16",
+            'color' => $square->lines > 0 || $square->final ? self::AMBER : self::GREEN,
+            'url' => $this->siteUrl('fun.bingo', []),
+        ]);
+    }
+
+    /**
+     * The result of a settled bingo week.
+     *
+     * @param  list<array{name: string, squares: int, lines: int, points: int}>  $rows  ranked, best first
+     * @return array<string, mixed>
+     */
+    public function bingoResult(BingoBoard $board, array $rows): array
+    {
+        $ranks = (array) config('bingo.reward.ranks');
+        $medals = ['🥇', '🥈', '🥉'];
+        $lines = [];
+
+        foreach (array_slice($rows, 0, 5) as $i => $row) {
+            $prize = isset($ranks[$i + 1]) ? " · 🪙 +{$ranks[$i + 1]}" : '';
+            $lines[] = ($medals[$i] ?? '▫️')." **{$this->escape($row['name'])}** — {$row['squares']} kotak".($row['lines'] > 0 ? ", {$row['lines']} garis" : '').$prize;
+        }
+
+        $title = config('bingo.title.icon').' '.config('bingo.title.label');
+
+        return $this->embed([
+            'title' => '🍀 Bingo minggu ini selesai!',
+            'description' => "{$title}: **{$this->escape($rows[0]['name'])}**\n\n".implode("\n", $lines),
+            'color' => self::AMBER,
+            'url' => $this->siteUrl('fun.bingo', []),
         ]);
     }
 
