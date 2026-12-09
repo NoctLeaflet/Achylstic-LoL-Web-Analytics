@@ -6,6 +6,7 @@
         ['learn.items', 'Item', '🛡️', ['learn.items']],
         ['learn.runes', 'Rune', '🔮', ['learn.runes']],
         ['learn.guide', 'Panduan', '🧭', ['learn.guide']],
+        ['learn.videos', 'Video', '🎬', ['learn.videos']],
     ];
 @endphp
 <nav class="mb-4 flex gap-0.5 overflow-x-auto border-b border-slate-800 no-scrollbar" aria-label="Menu belajar">

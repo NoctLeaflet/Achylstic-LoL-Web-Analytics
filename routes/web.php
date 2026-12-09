@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\PlayerController as AdminPlayerController;
 use App\Http\Controllers\Admin\SyncController;
+use App\Http\Controllers\Admin\VideoController as AdminVideoController;
 use App\Http\Controllers\BetController;
 use App\Http\Controllers\BuildController;
 use App\Http\Controllers\ChallengeController;
@@ -60,6 +61,7 @@ Route::get('/builds', [BuildController::class, 'index'])->name('builds');
 Route::get('/builds/{championId}', [BuildController::class, 'show'])->whereNumber('championId')->name('builds.show');
 // General knowledge: champions, items and runes come from Data Dragon (cached), not from the database.
 Route::get('/belajar', [LearnController::class, 'hub'])->name('learn');
+Route::get('/belajar/video', [LearnController::class, 'videos'])->name('learn.videos');
 Route::get('/belajar/champion', [LearnController::class, 'champions'])->name('learn.champions');
 Route::get('/belajar/champion/{championId}', [LearnController::class, 'champion'])->whereNumber('championId')->name('learn.champion');
 Route::get('/belajar/item/{itemId?}', [LearnController::class, 'items'])->whereNumber('itemId')->name('learn.items');
@@ -148,6 +150,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('anggota/{member}/akun-tambahan', [AdminMemberController::class, 'addPlayer'])->name('members.alts.add');
         Route::delete('anggota/{member}/akun-tambahan/{player}', [AdminMemberController::class, 'removePlayer'])->name('members.alts.remove');
         Route::post('anggota/{member}/reset-password', [AdminMemberController::class, 'resetPassword'])->name('members.reset');
+        Route::get('video', [AdminVideoController::class, 'index'])->name('videos');
+        Route::patch('video/{video}', [AdminVideoController::class, 'update'])->name('videos.update');
+        Route::post('video/ambil', [AdminVideoController::class, 'sync'])->name('videos.sync');
         Route::get('bank', [AdminBankController::class, 'index'])->name('bank');
         Route::post('bank/beri-koin', [AdminBankController::class, 'grant'])->name('bank.grant');
         Route::post('bank/{loan}/setujui', [AdminBankController::class, 'approve'])->name('bank.approve');

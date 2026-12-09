@@ -1,11 +1,13 @@
-{{-- The three sections of the admin area. Pass $active: player | member | bank. --}}
+{{-- The three sections of the admin area. Pass $active: player | member | bank | video. --}}
 @php
     $waitingMembers = \App\Models\Member::where('status', \App\Models\Member::WAITING)->count();
     $waitingLoans = \App\Models\Loan::where('status', \App\Models\Loan::PENDING)->count();
+    $waitingVideos = \App\Models\Video::whereNull('topic')->where('hidden', false)->count();
     $sections = [
         'player' => ['👥 Player', route('admin.dashboard'), 0],
         'member' => ['🙋 Member', route('admin.members'), $waitingMembers],
         'bank' => ['🏦 Bank', route('admin.bank'), $waitingLoans],
+        'video' => ['🎬 Video', route('admin.videos'), $waitingVideos],
     ];
 @endphp
 <nav class="mt-3.5 flex gap-1 overflow-x-auto border-b border-slate-800 no-scrollbar" aria-label="Bagian admin">

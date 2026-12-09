@@ -54,6 +54,24 @@
         @endif
     </div>
 
+    @if ($videos->isNotEmpty())
+        <div class="mt-5">
+            <div class="flex items-baseline justify-between gap-3">
+                <h2 class="text-lg font-semibold text-white">🎬 Video guide terbaru</h2>
+                <a href="{{ route('learn.videos') }}" class="text-xs font-bold text-violet-300 hover:text-violet-200">Semua video &rarr;</a>
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                @foreach ($videos as $video)
+                    <a href="{{ route('learn.videos') }}" class="fx-lift group relative block aspect-[9/16] max-h-64 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 hover:border-violet-500 sm:max-h-none">
+                        <img src="{{ $video->thumbnail() }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
+                        <span class="absolute inset-0 bg-linear-to-t from-slate-950 via-slate-950/20 to-transparent" aria-hidden="true"></span>
+                        <span class="absolute inset-x-2.5 bottom-2.5 block text-[13px] font-bold leading-snug text-white">{{ $video->title }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     @if ($championCount === 0)
         <p class="mt-6 rounded-xl border border-amber-900 bg-amber-950/40 p-4 text-sm text-amber-200">Data champion belum bisa diambil dari Data Dragon. Coba lagi beberapa menit lagi.</p>
     @endif

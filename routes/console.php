@@ -67,6 +67,12 @@ Schedule::command('champions:fix-names')
     ->withoutOverlapping(10)
     ->appendOutputTo(storage_path('logs/riot-sync.log'));
 
+// New guide videos of the YouTube channel (public feed, no key). Hourly is plenty: a video is only news once published.
+Schedule::command('videos:sync')
+    ->hourlyAt(50)
+    ->withoutOverlapping(10)
+    ->appendOutputTo(storage_path('logs/riot-sync.log'));
+
 // Winners of the weekly challenges. Daily, so a missed Monday is caught up; only finished weeks
 // without stored winners are filled in.
 Schedule::command('challenges:close')

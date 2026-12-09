@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Video;
 use App\Services\Learn\ChampionGroup;
 use App\Services\Learn\ItemText;
 use App\Services\Learn\ItemUsage;
@@ -35,6 +36,23 @@ class LearnController extends Controller
             'term' => $terms[$day % max(count($terms), 1)] ?? null,
             // The same champion all day, a different one tomorrow.
             'champion' => $champions === [] ? null : $champions[($day * 7) % count($champions)],
+            'videos' => Video::shown()->orderByDesc('published_at')->limit(4)->get(),
+        ]);
+    }
+
+    /** The guide videos, newest first, with the topic filter. */
+    public function videos(Request $request): View
+    {
+        $all = Video::shown()->orderByDesc('published_at')->get();
+        $topics = (array) config('videos.topics');
+        $topic = $request->query('topik');
+        $topic = is_string($topic) && isset($topics[$topic]) ? $topic : null;
+
+        return view('learn.videos', [
+            'videos' => $topic === null ? $all : $all->where('topic', $topic)->values(),
+            'total' => $all->count(),
+            'topics' => collect($topics)->map(fn (array $info, string $key) => $info + ['count' => $all->where('topic', $key)->count()])->all(),
+            'topic' => $topic,
         ]);
     }
 
